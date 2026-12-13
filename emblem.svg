@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Daily Office emblem">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="42%" r="60%">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#efe3c8"/>
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="60" r="57" fill="#8a1f22"/>
+  <circle cx="60" cy="60" r="52.5" fill="none" stroke="#d9b35b" stroke-width="1.6"/>
+  <circle cx="60" cy="60" r="47" fill="url(#g)"/>
+  <g fill="none" stroke="#d9b35b" stroke-width="1" opacity=".9">
+    <circle cx="60" cy="60" r="43.5"/>
+  </g>
+  <!-- cross fleury -->
+  <g fill="#8a1f22">
+    <path d="M55 22h10v27h27v10H65v39H55V59H28V49h27z"/>
+    <path d="M60 14c4 4 6 7 6 10h-12c0-3 2-6 6-10zM60 106c4-4 6-7 6-10h-12c0 3 2 6 6 10zM20 54c4-4 7-6 10-6v12c-3 0-6-2-10-6zM100 54c-4-4-7-6-10-6v12c3 0 6-2 10-6z"/>
+  </g>
+  <g fill="#d9b35b">
+    <circle cx="60" cy="54" r="4.2"/>
+  </g>
+  <g fill="#8a1f22" opacity=".85">
+    <circle cx="38" cy="32" r="2"/><circle cx="82" cy="32" r="2"/><circle cx="38" cy="80" r="2"/><circle cx="82" cy="80" r="2"/>
+  </g>
+</svg>
