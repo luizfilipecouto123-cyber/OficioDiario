@@ -273,6 +273,17 @@ html[data-dir=back]::view-transition-new(page){animation:inL .38s var(--ease) bo
 .dvi .t{flex:1;line-height:1.25}.dvi .t small{display:block;color:var(--faint);font-size:var(--fs-xs);margin-top:1px}.dvi .ar{color:var(--faint);flex:none}
 .dvi:hover,.dvi:focus-visible{background:var(--tint)}
 #devvseg{margin:14px auto 2px}
+/* the Method: each moment of the day, its steps in order */
+.mths{margin-top:14px}.mth{border-radius:var(--r2);background:var(--card2);border:1px solid var(--hair);margin:0 0 12px;overflow:hidden}
+.mth.now{border-color:var(--dc);box-shadow:0 0 0 1px var(--dc) inset}
+.mhd{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;min-height:56px}
+.mhd .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff;background:var(--dc)}
+.mhd .t{flex:1;font-size:var(--fs-lg);line-height:1.25}.mhd .t small{display:block;color:var(--dc);font-size:var(--fs-2xs);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.mhd .go{display:flex;align-items:center;gap:4px;color:var(--red);font-size:var(--fs-sm);font-variant:small-caps;letter-spacing:.04em;flex:none}
+.mst{list-style:none;counter-reset:st;margin:0;padding:0 0 6px;border-top:1px solid var(--hair)}
+.mst li{counter-increment:st}.mst li button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 14px;min-height:40px;font-size:var(--fs-md);color:var(--soft)}
+.mst li button::before{content:counter(st);width:22px;height:22px;border-radius:50%;border:1px solid var(--dc);color:var(--dc);display:grid;place-items:center;font-size:var(--fs-2xs);flex:none;margin-left:7px;margin-right:9px}
+.mst li button:hover,.mst li button:focus-visible{background:var(--tint)}
 .dev:hover .ar{transform:translateX(3px);color:var(--red)}
 
 /* =========================================================

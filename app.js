@@ -74,12 +74,12 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 
 // ---------- icons (observances) ----------
 const ICON = {
-  mass: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="Mass of obligation"><title>Mass of obligation</title><circle cx="8" cy="8" r="7.5" fill="#c49a3c"/><path d="M5 4h6c0 2.4-1.2 3.8-2.3 4.2V11h1.6v1.3H5.7V11h1.6V8.2C6.2 7.8 5 6.4 5 4z" fill="#fff"/></svg>`,
-  fast: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="Fast and abstinence"><title>Fast and abstinence</title><circle cx="8" cy="8" r="7.5" fill="#2f5d9e"/><circle cx="8" cy="8" r="4" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M4.5 11.5l7-7" stroke="#fff" stroke-width="1.6"/></svg>`,
-  abstain: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="Abstinence"><title>Abstinence</title><circle cx="8" cy="8" r="7.5" fill="#2f5d9e"/><path d="M3.2 8c1.6-2 3.4-2.8 5.4-2.8 1.6 0 2.8.8 3.8 1.8l1.4-1.4v4.8L12.4 9c-1 1-2.2 1.8-3.8 1.8C6.6 10.8 4.8 10 3.2 8z" fill="#fff"/></svg>`,
-  penance: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="Day of penance"><title>Day of penance</title><circle cx="8" cy="8" r="7.5" fill="#5b2a86"/><path d="M7 3.5h2v3h3v2H9v4H7v-4H4v-2h3z" fill="#fff"/></svg>`,
-  ember: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="Ember Day"><title>${t('Ember Day')}</title><circle cx="8" cy="8" r="7.5" fill="#b3261e"/><path d="M8 3c1.8 2 3.2 3.6 3.2 5.6A3.2 3.2 0 0 1 8 11.8a3.2 3.2 0 0 1-3.2-3.2c0-1.2.6-2.1 1.4-2.8 0 1 .5 1.7 1.2 2C7.1 6.4 7.2 4.6 8 3z" fill="#fff"/></svg>`,
-  rogation: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="Rogation Day"><title>${t('Rogation Day')}</title><circle cx="8" cy="8" r="7.5" fill="#4f7d2b"/><path d="M8 13V4M8 6.5c-1.6-.2-2.4-1.2-2.6-2.4 1.4.1 2.4.9 2.6 2.4zm0 0c1.6-.2 2.4-1.2 2.6-2.4-1.4.1-2.4.9-2.6 2.4zm0 3c-1.6-.2-2.4-1.2-2.6-2.4 1.4.1 2.4.9 2.6 2.4zm0 0c1.6-.2 2.4-1.2 2.6-2.4-1.4.1-2.4.9-2.6 2.4z" stroke="#fff" stroke-width="1.1" fill="#fff"/></svg>`
+  mass: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="${LX('Mass of obligation', 'Missa de preceito')}"><title>${LX('Mass of obligation', 'Missa de preceito')}</title><circle cx="8" cy="8" r="7.5" fill="#c49a3c"/><path d="M5 4h6c0 2.4-1.2 3.8-2.3 4.2V11h1.6v1.3H5.7V11h1.6V8.2C6.2 7.8 5 6.4 5 4z" fill="#fff"/></svg>`,
+  fast: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="${LX('Fast and abstinence', 'Jejum e abstinência')}"><title>${LX('Fast and abstinence', 'Jejum e abstinência')}</title><circle cx="8" cy="8" r="7.5" fill="#2f5d9e"/><circle cx="8" cy="8" r="4" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M4.5 11.5l7-7" stroke="#fff" stroke-width="1.6"/></svg>`,
+  abstain: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="${LX('Abstinence', 'Abstinência')}"><title>${LX('Abstinence', 'Abstinência')}</title><circle cx="8" cy="8" r="7.5" fill="#2f5d9e"/><path d="M3.2 8c1.6-2 3.4-2.8 5.4-2.8 1.6 0 2.8.8 3.8 1.8l1.4-1.4v4.8L12.4 9c-1 1-2.2 1.8-3.8 1.8C6.6 10.8 4.8 10 3.2 8z" fill="#fff"/></svg>`,
+  penance: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="${LX('Day of penance', 'Dia de penitência')}"><title>${LX('Day of penance', 'Dia de penitência')}</title><circle cx="8" cy="8" r="7.5" fill="#5b2a86"/><path d="M7 3.5h2v3h3v2H9v4H7v-4H4v-2h3z" fill="#fff"/></svg>`,
+  ember: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="${t('Ember Day')}"><title>${t('Ember Day')}</title><circle cx="8" cy="8" r="7.5" fill="#b3261e"/><path d="M8 3c1.8 2 3.2 3.6 3.2 5.6A3.2 3.2 0 0 1 8 11.8a3.2 3.2 0 0 1-3.2-3.2c0-1.2.6-2.1 1.4-2.8 0 1 .5 1.7 1.2 2C7.1 6.4 7.2 4.6 8 3z" fill="#fff"/></svg>`,
+  rogation: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="${t('Rogation Day')}"><title>${t('Rogation Day')}</title><circle cx="8" cy="8" r="7.5" fill="#4f7d2b"/><path d="M8 13V4M8 6.5c-1.6-.2-2.4-1.2-2.6-2.4 1.4.1 2.4.9 2.6 2.4zm0 0c1.6-.2 2.4-1.2 2.6-2.4-1.4.1-2.4.9-2.6 2.4zm0 3c-1.6-.2-2.4-1.2-2.6-2.4 1.4.1 2.4.9 2.6 2.4zm0 0c1.6-.2 2.4-1.2 2.6-2.4-1.4.1-2.4.9-2.6 2.4z" stroke="#fff" stroke-width="1.1" fill="#fff"/></svg>`
 };
 const ICONKEYS = ['mass', 'fast', 'abstain', 'penance', 'ember', 'rogation'];
 // labels are looked up when used, never at load time: the Portuguese data arrives after this file runs
@@ -131,7 +131,7 @@ function route() {
   else if (h[0] === 'mart' || h[0] === 'missa') { state.view = h[0]; if (h[1] && /^\d{4}-\d\d-\d\d$/.test(h[1])) state.date = E.parse(h[1]); if (h[0] === 'missa' && /^(62|no)$/.test(h[2] || '')) UI.mass = h[2]; }
   else if (h[0] === 'log') { state.view = 'log'; state.lm = /^\d{4}-\d\d$/.test(h[1] || '') ? h[1] : null; }
   else if (h[0] === 'bib') { state.view = 'bib'; state.ref = decodeURIComponent(h.slice(1).join('/')); }
-  else if (h[0] === 'dev') { state.view = 'dev'; state.dev = h[1] || null; state.devPart = h[2] != null ? +h[2] : null; }
+  else if (h[0] === 'dev') { state.view = 'dev'; state.dev = h[1] || null; state.devPart = h[2] != null ? +h[2] : null; state.devHour = /^(terce|sext|none)$/.test(h[3]) ? h[3] : null; }
   else {
     if (h[0] && /^\d{4}-\d\d-\d\d$/.test(h[0])) state.date = E.parse(h[0]); else if (!h[0]) state.date = state.date || today();
     state.view = h[1] ? 'office' : 'home'; state.office = h[1] || null; state.hour = h[2] || null;
@@ -231,7 +231,7 @@ function swipe(el, onL, onR) {
 // ---------- views: Today ----------
 function strip(d) {
   const td = E.iso(today());
-  let o = `<div class="stripw"><button class="calb" data-cal aria-label="Calendar">${SV.cal}<span>${t('Month')}</span></button><div class="strip" id="strip">`;
+  let o = `<div class="stripw"><button class="calb" data-cal aria-label="${LX('Calendar', 'Calendário')}">${SV.cal}<span>${t('Month')}</span></button><div class="strip" id="strip">`;
   for (let i = -10; i <= 10; i++) {
     const x = E.add(d, i), c = withOpt(false, () => E.celebration(x)), k = E.iso(x);
     o += `<button class="${i === 0 ? 'on' : ''} ${k === td ? 'td' : ''}" data-d="${k}" title="${esc(NM(c))}"><span class="w">${WDS[x.getUTCDay()]}</span><span class="n">${x.getUTCDate()}</span><span class="m">${MON[x.getUTCMonth()].slice(0, 3)}</span><span class="dot k-${colourOf(c)}"></span></button>`;
@@ -279,7 +279,7 @@ function altRow(d, key) {
   const P = isPT(), fam = { morning: 1, terce: 2, sext: 2, none: 2, evening: 3, compline: 4 }[key], L = [];
   if (DV.family && fam != null) L.push([`#/dev/family/${fam}`, (P ? 'Ofício Familiar' : 'Family Prayer') + ' · ' + DX(DV.family.parts[fam].t)]);
   const dp = DV.diurnum && /^(terce|sext|none)$/.test(key) ? diurnumPart(d) : null;
-  if (dp != null) L.push([`#/dev/diurnum/${dp}`, (P ? 'Diurno' : 'Diurnum') + ' · ' + DX(DV.diurnum.parts[dp].t)]);
+  if (dp != null) L.push([`#/dev/diurnum/0/${key}`, (P ? 'Diurno' : 'Diurnum') + ' · ' + DX(DV.diurnum.parts[dp].t)]);
   if (!L.length) return '';
   return `<div class="alts"><span class="altl">${P ? 'Em lugar desta Hora, pode rezar-se' : 'In place of this Hour'}</span>${L.map(([h, l]) => `<button class="alt" data-gt="${h}">${esc(l)} ${SV.arrow}</button>`).join('')}</div>`;
 }
@@ -358,9 +358,11 @@ function choices(root, rerender) {
         if (/^la-/.test(k)) { UI.v.lang = v; save(); setters.forEach(s => { if (s.g !== g && /^la-/.test(s.k)) s.set(v); }); }
       });
     }
-    setters.push({ g, k, set: v => { if (has(v)) show(v, true); } });
+    setters.push({ g, k, set: (v, fx = true) => { if (has(v)) show(v, fx); } });
     show(cur);
   });
+  // Directory 45: with Compline following, the Nunc dimittis is said in Compline, so Evensong takes the New Testament Canticle
+  const ndLink = (on, fx) => { const s = setters.find(x => x.k === 'compline-later'); if (s) s.set(on || OPT.compline ? 'nt' : 'nunc', fx); };
   root.querySelectorAll('.iog').forEach(g => {
     const k = g.dataset.k, np = g.dataset.np;
     const body = document.createElement('div'); body.className = 'iob';
@@ -383,8 +385,10 @@ function choices(root, rerender) {
       const v = !cur;
       if (np) TMP['io:' + k] = v; else { UI.v['io:' + k] = v; save(); }
       show(v); readingRefresh(); pdvCount(root);
+      if (k === 'compline-follow') ndLink(v, true);
     };
     show(cur);
+    if (k === 'compline-follow') ndLink(cur, false);
   });
   pdvCount(root);
   root.querySelectorAll('.osel').forEach(g => {
@@ -632,7 +636,7 @@ function officeBody(d, off, sh, mem) {
   const idx = SEQ.findIndex(s => s[0] === off && (s[1] || null) === (off === 'daytime' ? hr : null));
   const nx = idx >= 0 && idx < SEQ.length - 1 ? SEQ[idx + 1] : ['morning'], nd = idx === SEQ.length - 1 ? E.add(d, 1) : d;
   const pc = E.celebration(E.add(d, -1)), ncel = E.celebration(E.add(d, 1));
-  o += `<div class="dnav"><button data-prev><small>‹ Previous day</small><span>${esc(fmtS(E.add(d, -1)))} · ${esc(stripLabel(pc))}</span></button><button class="nx" data-next><small>Next day ›</small><span>${esc(fmtS(E.add(d, 1)))} · ${esc(stripLabel(ncel))}</span></button><button class="cont" data-cont><small>${t('Continue with')}</small><span>${OTITLE[nx[1] || nx[0]]}${nd !== d ? ' · ' + esc(fmtS(nd)) : ''} →</span></button></div>`;
+  o += `<div class="dnav"><button data-prev><small>‹ ${LX('Previous day', 'Dia anterior')}</small><span>${esc(fmtS(E.add(d, -1)))} · ${esc(stripLabel(pc))}</span></button><button class="nx" data-next><small>${LX('Next day', 'Dia seguinte')} ›</small><span>${esc(fmtS(E.add(d, 1)))} · ${esc(stripLabel(ncel))}</span></button><button class="cont" data-cont><small>${t('Continue with')}</small><span>${OTITLE[nx[1] || nx[0]]}${nd !== d ? ' · ' + esc(fmtS(nd)) : ''} →</span></button></div>`;
   $('#app').innerHTML = o;
   const T = $('#officeText');
   enhance(T); choices(T, keepScroll(office));
@@ -1152,7 +1156,7 @@ function calendar() {
   const first = E.mk(Y, M, 1), start = E.add(first, -first.getUTCDay());
   const sel = state.date, td = E.iso(today());
   const pv = M === 1 ? `${Y - 1}-12` : `${Y}-${String(M - 1).padStart(2, '0')}`, nx = M === 12 ? `${Y + 1}-01` : `${Y}-${String(M + 1).padStart(2, '0')}`;
-  let o = `<div class="calhd"><h1><small>${LX('Yr', 'Ano')} ${cycleOf(sel)}</small>${MON[M - 1]} ${Y}</h1><div class="navb"><button class="btn sm" data-m="${pv}" aria-label="Previous month">${SV.left}</button><button class="btn sm" data-tday ${td.slice(0, 7) === ym ? 'disabled' : ''}>${t('Today')}</button><button class="btn sm" data-m="${nx}" aria-label="Next month">${SV.arrow}</button><button class="btn sm" data-ics title="Download the year as a calendar file">${SV.dl} .ics</button></div></div>`;
+  let o = `<div class="calhd"><h1><small>${LX('Yr', 'Ano')} ${cycleOf(sel)}</small>${MON[M - 1]} ${Y}</h1><div class="navb"><button class="btn sm" data-m="${pv}" aria-label="${LX('Previous month', 'Mês anterior')}">${SV.left}</button><button class="btn sm" data-tday ${td.slice(0, 7) === ym ? 'disabled' : ''}>${t('Today')}</button><button class="btn sm" data-m="${nx}" aria-label="${LX('Next month', 'Próximo mês')}">${SV.arrow}</button><button class="btn sm" data-ics title="${LX('Download the year as a calendar file', 'Baixar o ano como arquivo de calendário')}">${SV.dl} .ics</button></div></div>`;
   o += `<div class="calbody"><div><div class="grid" id="grid">${WDS.map(w => `<div class="wd">${w}</div>`).join('')}`;
   for (let i = 0; i < 42; i++) {
     const x = E.add(start, i); if (i >= 35 && x.getUTCMonth() !== M - 1) break;
@@ -1301,7 +1305,7 @@ function novLabel(n) {
   return P ? `${T}: ${n.day}.º dia de ${n.len}` : `${T}: day ${n.day} of ${n.len}`;
 }
 // the devotions of the day in four kinds, each with its own colour and sign
-const DEVKIND = { tradicoes: 0, rosario: 3, ladainhas: 2, oriente: 1, novenas: 0, 'tenebrae-wed': 1, tenebrae: 1, 'easter-evening': 1, ember: 1, lent: 1, viasacra: 1, horas: 1, advent: 1, oracoes: 2, eucaristia: 4, meses: 2, brigida: 4, psalterio: 4, auxiliadores: 5, week: 2, lady: 3, 'sarum-rosary': 3, chaplet: 3, family: 4, diurnum: 4 };
+const DEVKIND = { metodo: 4, tradicoes: 0, rosario: 3, ladainhas: 2, oriente: 1, novenas: 0, 'tenebrae-wed': 1, tenebrae: 1, 'easter-evening': 1, ember: 1, lent: 1, viasacra: 1, horas: 1, advent: 1, oracoes: 2, eucaristia: 4, meses: 2, brigida: 4, psalterio: 4, auxiliadores: 5, week: 2, lady: 3, 'sarum-rosary': 3, chaplet: 3, family: 4, diurnum: 4 };
 const devGroup = k => DEVKIND[k] != null ? DEVKIND[k] : 5;
 const DEVSTY = [['#a0742b', 'cal'], ['#7b4ea3', 'book'], ['#6f8d99', 'bell'], ['#5a7fb0', 'star'], ['#8a5a2b', 'cross'], ['#8a5a2b', 'star']];
 function devsFor(d) {
@@ -1434,9 +1438,55 @@ function devBlocks(B) {
   }
   return o;
 }
+// the Diurnum said as one Hour: the hymn of the Hour, the Psalms of the weekday, a Reading and a Collect are choices on the page,
+// set by themselves from the hour (state.devHour, else the clock) and the day (diurnumPart), and changed by the reader for this day only
+const VGH = (k, def, opts) => `<div class="vg" data-k="${k}" data-def="${def}" data-np="1">${opts.map(([v, l, h]) => `<div class="vo" data-v="${v}" data-l="${esc(l)}">${h}</div>`).join('')}</div>`;
+let DIUKEY = '';
+function diurnumHTML(v) {
+  const d = state.date, P = v.parts, B = P[0].b, L = isPT();
+  const hr = state.devHour || (/^(terce|sext|none)$/.test(autoMinor()) ? autoMinor() : 'sext'), dp = diurnumPart(d) || 1;
+  const key = E.iso(d) + hr; if (key !== DIUKEY) { DIUKEY = key; Object.keys(TMP).filter(x => /^diu-/.test(x)).forEach(x => delete TMP[x]); }
+  const HN = { terce: LX('Terce', 'Terça'), sext: LX('Sext', 'Sexta'), none: LX('None', 'Noa') }, HK = ['terce', 'sext', 'none'];
+  let o = '', i = 0;
+  const upto = f => { const s = i; while (i < B.length && !f(B[i])) i++; return B.slice(s, i); };
+  // opening, to the first hymn
+  o += devBlocks(upto(b => b[0] === '###'));
+  // three hymns, one for each Hour
+  const hy = []; while (i < B.length && B[i][0] === '###') { const h = [B[i++]]; while (i < B.length && B[i][0] === 'HY') h.push(B[i++]); hy.push(h); }
+  o += VGH('diu-hy', hr, hy.map((h, j) => [HK[j], HN[HK[j]], devBlocks(h)]));
+  // the Psalms: the weekday's set on the page, the others as choices
+  o += devBlocks(upto(b => b[0] === 'LINK'));
+  while (i < B.length && B[i][0] === 'LINK') i++;
+  o += VGH('diu-ps', String(dp), P.map((p, j) => j && [String(j), DX(p.t), devBlocks(p.b.filter(b => b[0] !== 'LINK' && !(b[0] === '!' && /^Continue|^Continu/.test(b[1]))))]).filter(Boolean));
+  // the Reading: one of two
+  o += devBlocks(upto(b => b[0] === 'P'));
+  const rd = []; while (i < B.length && B[i][0] === 'P') rd.push(B[i++]);
+  o += VGH('diu-rd', '0', rd.map((b, j) => [String(j), (L ? 'Leitura ' : 'Reading ') + (j + 1), devBlocks([b])]));
+  // the Prayers, to the Collects; the Collect fits the Hour: the Holy Ghost at Terce, the Cross at Sext, peace at None
+  o += devBlocks(upto(b => b[0] === 'C'));
+  const co = []; while (i < B.length && B[i][0] === 'C') co.push(B[i++]);
+  const cd = devCollect();
+  const copts = co.map((b, j) => [String(j), (L ? 'Coleta ' : 'Collect ') + (j + 1), devBlocks([b])]);
+  if (cd) copts.push(['day', LX('Of the day', 'Do dia'), `<p class="rub">${esc(cd.title)}</p><p>${cd.text}</p>`]);
+  o += VGH('diu-co', { terce: co.length > 3 ? '3' : '0', sext: '0', none: co.length > 2 ? '2' : '0' }[hr], copts);
+  return o + devBlocks(B.slice(i));
+}
 // by kind, not by tradition: where a text comes from is told in its own heading and notes
 const DEVLIB = [['Shorter Offices', 'Ofícios breves', ['family', 'diurnum', 'lady']], ['Rosaries and Chaplets', 'Rosários e coroinhas', ['rosario', 'sarum-rosary', 'chaplet', 'saomiguel']], ['Prayers and Litanies', 'Orações e ladainhas', ['oracoes', 'eucaristia', 'horas', 'ladainhas', 'psalterio', 'brigida', 'auxiliadores', 'oriente']], ['Through the Year', 'Ao longo do ano', ['meses', 'tradicoes', 'novenas', 'week', 'advent', 'lent', 'viasacra', 'ember']], ['Holy Week & Easter', 'Semana Santa e Páscoa', ['tenebrae-wed', 'tenebrae', 'easter-evening']]];
 const DEVSUB = () => LX('Shorter offices, rosaries and chaplets, prayers, litanies, the Jesus Psalter, the Way of the Cross, novenas, the months and the customs of the year', 'Ofícios breves, rosários e coroinhas, orações, ladainhas, o Saltério de Jesus, a Via Sacra, novenas, os meses e as tradições do ano');
+// the Method (devotion 'metodo', built by tools/metodo.py): each moment of the day as a card with its steps in order;
+// the card opens the whole sequence, a step opens it at that step; the moment of the hour comes first
+function methodHTML(DD) {
+  const M = DD.dev.metodo; if (!M) return '';
+  const h = nowHour(), now = h < 11 ? 0 : h < 18 ? 1 : 2;
+  const IC = [SV.star, SV.bell, SV.cross, SV.book, SV.book, SV.cross, SV.cross], CO = ['#a0742b', '#6f8d99', '#3f4a7a', '#8a5a2b', '#6b4e8a', '#3a3a3a', '#4d6b53'];
+  const order = [now, ...M.parts.map((_, i) => i).filter(i => i !== now)];
+  return `<div class="mths">` + order.map(i => {
+    const p = M.parts[i], steps = p.b.filter(b => b[0] === '##');
+    return `<section class="mth${i === now ? ' now' : ''}" style="--dc:${CO[i]}"><button class="mhd" data-gt="#/dev/metodo/${i}"><span class="ic">${IC[i]}</span><span class="t">${esc(DX(p.t))}${i === now ? `<small>${LX('Now', 'Agora')}</small>` : ''}</span><span class="go">${LX('Pray', 'Rezar')} ${SV.arrow}</span></button>` +
+      (steps.length ? `<ol class="mst">${steps.map(b => { const lab = (isPT() ? b[2] : b[1]); return `<li><button data-gt="#/dev/metodo/${i}" data-seek="${esc(lab)}">${esc(lab.replace(/^\d+\.\s*/, ''))}</button></li>`; }).join('')}</ol>` : '') + `</section>`;
+  }).join('') + `</div>`;
+}
 // the Devocionário: the prayers of every devotion, classified by subject (devotions.json 'devoc', built by tools/devocionario.py);
 // a subject opens to its prayers, and each opens its page at the prayer (SEEK); a field finds a prayer by its words
 const DVOPEN = new Set();
@@ -1470,10 +1520,11 @@ function devPage() {
   const A = $('#app'), DD = E.D.dev;
   if (!DD) { A.innerHTML = `<p class="rub">${t('Devotions')}: data not loaded.</p>`; return; }
   if (!state.dev || !DD.dev[state.dev]) {
-    const [bl, bf] = backFrom(t('Today'), () => go(state.date)), mode = UI.devv === 'books' ? 'books' : 'theme';
-    let o = `<div class="topbar"><button class="back" data-back>${SV.left} ${esc(bl)}</button><span></span></div><div class="ohead"><div class="nm">${LX('Prayer Book', 'Devocionário')}</div><div class="rk">${mode === 'theme' ? LX('Every prayer of this book, by subject', 'Todas as orações deste livro, por assunto') : DEVSUB()}</div><div class="rule"></div></div>`;
-    o += segHTML('devv', [['theme', LX('By subject', 'Por assunto')], ['books', LX('Whole devotions', 'Devoções completas')]], mode, 'id="devvseg"');
-    if (mode === 'books') o += DEVLIB.map(([en, pt, ks]) => { const K = ks.filter(k => DD.dev[k]); return K.length ? `<h2 class="label">${isPT() ? pt : en}</h2><div class="devs">${K.map(k => devCard(k, null)).join('')}</div>` : ''; }).join('');
+    const [bl, bf] = backFrom(t('Today'), () => go(state.date)), mode = UI.devv === 'books' || UI.devv === 'theme' ? UI.devv : 'method';
+    let o = `<div class="topbar"><button class="back" data-back>${SV.left} ${esc(bl)}</button><span></span></div><div class="ohead"><div class="nm">${LX('Prayer Book', 'Devocionário')}</div><div class="rk">${mode === 'method' ? LX('The prayers of the Christian, in order, for each moment', 'As orações do cristão, em ordem, para cada momento') : mode === 'theme' ? LX('Every prayer of this book, by subject', 'Todas as orações deste livro, por assunto') : DEVSUB()}</div><div class="rule"></div></div>`;
+    o += segHTML('devv', [['method', LX('Method', 'Método')], ['theme', LX('By subject', 'Por assunto')], ['books', LX('Devotions', 'Devoções')]], mode, 'id="devvseg"');
+    if (mode === 'method') o += methodHTML(DD);
+    else if (mode === 'books') o += DEVLIB.map(([en, pt, ks]) => { const K = ks.filter(k => DD.dev[k]); return K.length ? `<h2 class="label">${isPT() ? pt : en}</h2><div class="devs">${K.map(k => devCard(k, null)).join('')}</div>` : ''; }).join('');
     else o += devocHTML(DD);
     o += `<p class="note c small">${t('Devotions proper to the day are also shown on the day’s page.')}</p>`;
     A.innerHTML = o;
@@ -1481,15 +1532,16 @@ function devPage() {
     A.querySelectorAll('[data-k="devv"]').forEach(b => b.onclick = () => { UI.devv = b.dataset.v; save(); devPage(); }); thumbs(A);
     A.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { if (b.dataset.seek) SEEK = b.dataset.seek; location.hash = b.dataset.gt; });
     if (mode === 'theme') devocBind(A);
+    A.querySelectorAll('.mths [data-seek]').forEach(b => b.onclick = e => { e.stopPropagation(); SEEK = b.dataset.seek; location.hash = b.dataset.gt; });
     return;
   }
   const v = DD.dev[state.dev], P = v.parts, pi = state.devPart != null && P[state.devPart] ? state.devPart : 0, part = P[pi];
   let o = `<div class="topbar"><button class="back" data-back>${SV.left} ${LX('Prayer Book', 'Devocionário')}</button><span></span></div><div class="ohead"><div class="nm">${esc(DX(v.title))}</div>${v.sub ? `<div class="rk">${esc(DX(v.sub))}</div>` : ''}<div class="rule"></div></div>`;
-  if (P.length > 1) o += `<div class="devparts">${P.map((p, i) => `<button data-dp="${i}" class="${i === pi ? 'on' : ''}">${esc(DX(p.t))}</button>`).join('')}</div>`;
+  if (P.length > 1 && !(state.dev === 'diurnum' && pi === 0)) o += `<div class="devparts">${P.map((p, i) => `<button data-dp="${i}" class="${i === pi ? 'on' : ''}">${esc(DX(p.t))}</button>`).join('')}</div>`;
   o += `<div class="ohctl"><button class="btn sm tocbtn" data-toc>${SV.list} ${t('Contents')}</button><button class="btn sm" data-exp>${SV.share} ${t('Export')}</button></div>`;
   // the part's title heads the text, unless the text opens with that same heading
   const b0 = part.b[0], opens = b0 && b0[0] === '##' && [b0[1], b0[2]].some(x => x && x.trim().toLowerCase() === String(DX(part.t)).trim().toLowerCase());
-  o += `<article class="office" id="officeText">${P.length > 1 && DX(part.t) && !opens ? `<h2 class="sec">${esc(DX(part.t))}</h2>` : ''}${(DEVGP = !/^tenebrae/.test(state.dev), devBlocks(part.b))}</article>` + doneBarHTML();
+  o += `<article class="office" id="officeText">${P.length > 1 && DX(part.t) && !opens ? `<h2 class="sec">${esc(DX(part.t))}</h2>` : ''}${(DEVGP = !/^tenebrae/.test(state.dev), state.dev === 'diurnum' && pi === 0 ? diurnumHTML(v) : devBlocks(part.b))}</article>` + doneBarHTML();
   A.innerHTML = o;
   enhance($('#officeText')); choices($('#officeText'), keepScroll(devPage));
   A.querySelector('[data-back]').onclick = () => { location.hash = '#/dev'; };
@@ -1835,7 +1887,7 @@ function hymnsPage() {
     return;
   }
   const [bl, bf] = backFrom(t('Library'), () => { location.hash = '#/lib'; });
-  A.innerHTML = `<div class="topbar"><button class="back" data-back>${SV.left} ${esc(bl)}</button><span></span></div><div class="ohead"><div class="nm">${t('The Hymns')}</div><div class="rk">${list.length} ${LX('hymns of the Office', 'hinos do Ofício')}</div><div class="rule"></div></div><div class="hsearch ${state.hq ? 'has' : ''}"><input id="hq" type="search" placeholder="${LX('First line, Latin title, season or metre…', 'Primeiro verso, título latino, tempo ou metro…')}" value="${esc(state.hq || '')}" autocomplete="off"><button class="clr" aria-label="Clear">${SV.x}</button></div><div class="hcount" id="hc"></div><div id="hl" class="hlist"></div>`;
+  A.innerHTML = `<div class="topbar"><button class="back" data-back>${SV.left} ${esc(bl)}</button><span></span></div><div class="ohead"><div class="nm">${t('The Hymns')}</div><div class="rk">${list.length} ${LX('hymns of the Office', 'hinos do Ofício')}</div><div class="rule"></div></div><div class="hsearch ${state.hq ? 'has' : ''}"><input id="hq" type="search" placeholder="${LX('First line, Latin title, season or metre…', 'Primeiro verso, título latino, tempo ou metro…')}" value="${esc(state.hq || '')}" autocomplete="off"><button class="clr" aria-label="${LX('Clear', 'Limpar')}">${SV.x}</button></div><div class="hcount" id="hc"></div><div id="hl" class="hlist"></div>`;
   A.querySelector('[data-back]').onclick = bf;
   const hi = (s, q) => q ? esc(s).replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>') : esc(s);
   const draw = () => {
@@ -2230,7 +2282,7 @@ function readingSheet() {
   const TH = [['auto', t('Auto'), 'linear-gradient(135deg,#fffdf9 50%,#1c1916 50%)', '#a54546'], ['light', t('Light'), '#fffdf9', '#241f1d'], ['sepia', t('Sepia'), '#f8eed9', '#3b2e21'], ['dark', t('Dark'), '#1c1916', '#ece5d8']];
   const LH = [[1.4, t('Compact')], [1.55, t('Normal')], [1.75, t('Airy')]];
   const html = `<div class="bslbl">${t('Theme')}</div><div class="themes">${TH.map(([v, l, bg, fg]) => `<button data-th="${v}" class="${UI.theme === v ? 'on' : ''}"><i style="background:${bg};color:${fg}">Aa</i>${l}</button>`).join('')}</div>
-    <div class="bslbl">${t('Text size')}</div><div class="sz"><span class="a1">A</span><input type="range" id="fsr" min="14" max="28" step="1" value="${UI.fs}" aria-label="Text size"><span class="a2">A</span></div>
+    <div class="bslbl">${t('Text size')}</div><div class="sz"><span class="a1">A</span><input type="range" id="fsr" min="14" max="28" step="1" value="${UI.fs}" aria-label="${LX('Text size', 'Tamanho do texto')}"><span class="a2">A</span></div>
     <div class="bslbl">${t('Line spacing')}</div><div class="fld">${segHTML('lh', LH, UI.lh, 'id="lhseg"')}</div>
     <div class="prev">${LX('<span class="dcx">O</span> LORD, open thou our lips; and our mouth shall show forth thy praise. Glory be to the Father, and to the Son, and to the Holy Ghost.', '<span class="dcx">S</span>ENHOR, abri os nossos lábios; e a nossa boca anunciará o vosso louvor. Glória ao Pai e ao Filho e ao Espírito Santo.')}</div>
     <div class="bslbl">${t('Language')}</div><div class="fld">${segHTML('lang', [['en', 'English'], ['pt', 'Português']], UI.lang, 'id="langseg"')}</div>
@@ -2257,7 +2309,7 @@ function readingSheet() {
 }
 function panel() {
   const items = (arr) => arr.map(([h, ic, l]) => `<button class="ln" data-gt="${h}">${ic}<span>${l}</span></button>`).join('');
-  $('#panel').innerHTML = `<div class="phd"><img src="emblem.svg" alt=""><button class="ib" id="closeMenu" aria-label="Close">${SV.x}</button></div>
+  $('#panel').innerHTML = `<div class="phd"><img src="emblem.svg" alt=""><button class="ib" id="closeMenu" aria-label="${LX('Close', 'Fechar')}">${SV.x}</button></div>
   <h3>${LX('You', 'Você')}</h3>${items([['#/me', SV.user, LX('Profile and rule', 'Perfil e regra')], ['#/log', SV.check.replace(/16/g, '20'), LX('Prayer log', 'Registro de orações')], ['#/journal', SV.pen.replace(/16/g, '20'), LX('Journal', 'Diário')], ['#/bprog', SV.book, LX('The Bible in the Office', 'A Bíblia no Ofício')]])}
   <h3>${t('Preferences')}</h3>
   <div class="row"><label>${t('Officiant')}</label>${segHTML('lay', [[true, t('Lay Officiant')], [false, t('Priest or Deacon')]], OPT.lay, 'data-obj="opt"')}</div>
