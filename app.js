@@ -33,6 +33,8 @@ function nowHour() { return new Date().getHours(); }
 function autoHalf() { return nowHour() < 15 ? 'morning' : 'evening'; }
 function autoMinor() { const h = nowHour(); return h < 11 ? 'terce' : h < 14 ? 'sext' : h < 19 ? 'none' : 'compline'; }
 
+// on the public site only (its own host or GitHub Pages; never inside claude.ai), keep a copy for use without a connection
+if ('serviceWorker' in navigator && /^(xn--ofciododia-l8a\.com\.br|www\.xn--ofciododia-l8a\.com\.br|[\w-]+\.github\.io)$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 async function load() {
   // one path for every build: all data in hand first, then the engine is started once, already in the chosen language
   let data = window.__DATA;
@@ -239,11 +241,20 @@ function strip(d) {
   // away from today, a way back sits on the strip, not among the labels of the day
   return o + '</div>' + (E.iso(d) !== td ? `<button class="btn sm backtoday show" data-today>↺ ${t('Back to today')}</button>` : '') + '</div>';
 }
-function officeLabel(p, office, hour) {
-  if (office === 'morning') return t('Mattins of');
-  if (office === 'evening') return p.firstEvensong ? t('First Evensong of') : (p.cel.hasFE || p.cel.prec <= 7 || p.cel.t.sunday ? t('Second Evensong of') : t('Evensong of'));
-  if (office === 'compline') return t('Compline of');
-  return { terce: t('Terce of'), sext: t('Sext of'), none: t('None of') }[hour] || t('Daytime Prayer of');
+function officeLabel(p, office, hour, name) {
+  const l = office === 'morning' ? t('Mattins of')
+    : office === 'evening' ? (p.firstEvensong ? t('First Evensong of') : (p.cel.hasFE || p.cel.prec <= 7 || p.cel.t.sunday ? t('Second Evensong of') : t('Evensong of')))
+    : office === 'compline' ? t('Compline of')
+    : ({ terce: t('Terce of'), sext: t('Sext of'), none: t('None of') }[hour] || t('Daytime Prayer of'));
+  return isPT() && name ? l.replace(/ de$/, ' ' + ptOf(name)) : l;
+}
+// "de" with the article the name takes: do Quarto Domingo, da Natividade, da Sexta-feira, de São José, de Nossa Senhora
+function ptOf(name) {
+  const w = (name.split(/[\s,]/)[0] || '').toLowerCase();
+  if (/^(s[ãa]o|santo|santa|santos|santas|beato|beata|bem-aventurad[oa]s?|nossa|todos|todas|fi[ée]is|jesus|cristo|maria|nosso)$/.test(w)) return 'de';
+  if (/-feira$/.test(w) || /^(oitava|semana|vigília|festa|solenidade|comemoração|dedicação|ascensão|epifania|anunciação|apresentação|assunção|transfiguração|exaltação|natividade|visitação|purificação|circuncisão|conversão|cátedra|imaculada|sagrada|santíssima|maternidade|páscoa|quaresma|paixão|ressurreição|segunda|terça|quarta|quinta|sexta|véspera|quinquagésima|sexagésima|septuagésima|virgem)$/.test(w)) return 'da';
+  if (/^(domingo|sábado|primeiro|segundo|terceiro|quarto|quinto|sexto|sétimo|oitavo|nono|décimo|vigésimo|último|sagrado|santíssimo|preciosíssimo|batismo|corpo|natal|dia|tríduo|pentecostes|advento|tempo|sábado|nascimento|martírio|preciosíssimo|coração)$/.test(w)) return 'do';
+  return 'de';
 }
 const OTITLE_EN = { morning: 'Mattins', evening: 'Evensong', compline: 'Compline', terce: 'Terce', sext: 'Sext', none: 'None' };
 const OTITLE = new Proxy(OTITLE_EN, { get: (o, k) => k in o ? t(o[k]) : undefined });
@@ -254,7 +265,7 @@ function ocard(d, office, hour, now, mem) {
   const com = c.commemorations.filter(x => !x.ember);
   return `<button class="ocard${mem ? ' mem' : ''}" style="--lc:var(--c-${colourOf(c)})" data-o="${office}" ${hour || mem ? `data-h="${mem ? 'mem' : hour}"` : ''}>
     <span class="hd"><span class="ti">${OTITLE[hour || office]}</span>${!mem && logHas(E.iso(d), HOURCOL[hour || office]) ? `<span class="okc" title="${esc(LX('Prayed', 'Rezado'))}">${SV.check}</span>` : now ? '<span class="now">' + t('Now') + '</span>' : ''}</span>
-    <span class="of">${officeLabel(p, office, hour)}</span><span class="nm">${esc(NM(c))}</span>
+    <span class="of">${officeLabel(p, office, hour, NM(c))}</span><span class="nm">${esc(NM(c))}</span>
     ${refs ? `<span class="refs">${esc(refs)}</span>` : ''}
     ${com.length ? `<span class="notes">${t('Commemoration: ')}<b>${com.map(x => esc(CT(x))).join('; ')}</b></span>` : ''}
     <span class="go">${SV.arrow}</span></button>`;
@@ -628,7 +639,7 @@ function officeBody(d, off, sh, mem) {
   try { html = window.DWOffice.render(p, hr); } catch (e) { console.error(e); html = `<p class="rub">Error composing this Office: ${esc(e.message)}</p>`; }
   const c = off === 'evening' || off === 'compline' ? p.cel : p.c;
   let o = `<div class="topbar"><button class="back" data-back>${SV.left} ${esc(fmtS(d))}</button><button class="btn sm" data-cal>${SV.cal.replace(/22/g, '16')} ${t('Calendar')}</button></div>`;
-  o += `<div class="ohead" style="--lc:var(--c-${colourOf(c)})"><div class="of">${officeLabel(p, off, hr)}</div><div class="nm">${esc(NM(c))}</div><div class="rk">${esc(rankLine(c))}</div><div class="dt">${esc(fmt(d))}</div><div class="rule"></div></div>`;
+  o += `<div class="ohead" style="--lc:var(--c-${colourOf(c)})"><div class="of">${officeLabel(p, off, hr, NM(c))}</div><div class="nm">${esc(NM(c))}</div><div class="rk">${esc(rankLine(c))}</div><div class="dt">${esc(fmt(d))}</div><div class="rule"></div></div>`;
   o += `<div class="ohctl">${off === 'daytime' ? segHTML('h', ['terce', 'sext', 'none'].map(h => [h, OTITLE[h]]), hr, 'id="hourseg"') : ''}<button class="btn sm tocbtn" data-toc>${SV.list} ${t('Contents')}</button><button class="btn sm" data-exp>${SV.share} ${t('Export')}</button></div>`;
   o += `<article class="office" id="officeText">${html}</article>` + doneBarHTML();
   state.curHour = hr || off;
