@@ -873,18 +873,37 @@ function rankW(cal, r) { if (cal === 'v62') return [9, 1, 2, 4, 6][r] || 9; retu
 const calRank = ([cal, r]) => cal === 'mart' || cal === 'v62' && !r ? rankName(cal, r).replace(/^./, c => c.toUpperCase()) : (cal === 'v62' ? LX('1962: ', '1962: ') : LX(CALNM[cal][0], CALNM[cal][1]) + ': ') + rankName(cal, r);
 const SN = x => (SOB && x.s && SOB.pages[x.s] ? SOB.pages[x.s].n : x.n)[isPT() ? 0 : 1];
 // the saints of a day, one per page, the greater rank first (an Ordinariate entry of another region is left out)
+// Of the calendar in use: in English the Ordinariate's; in Portuguese the Ordinariate's as kept in Brazil, brought up to date with the memorials
+// of the present General Calendar it lacks. Beside it, today's saints of 1962 (old) and, on a day with neither, the one of the Martyrology (mart).
 function saintsOf(d) {
-  if (!SOB) return [];
-  const reg = OPT.region;
-  return (SOB.days[E.md(d)] || []).map(x => Object.assign({}, x, { c: x.c.filter(z => z[0] !== 'ord' || !z[3] || !z[3].length || z[3].includes(reg)) })).filter(x => x.c.length)
+  const R = { list: [], old: [], mart: [], main: null, from: 'cal' }; if (!SOB) return R;
+  const br = OPT.region === 'BR', all = SOB.days[E.md(d)] || [], pick = f => all.map(x => Object.assign({}, x, { c: x.c.filter(f) })).filter(x => x.c.length)
     .map(x => Object.assign(x, { w: Math.min(...x.c.map(([c, r]) => rankW(c, r))) })).sort((a, b) => a.w - b.w);
+  R.list = pick(z => z[0] === 'ord' ? E.regionOK(z[3] || []) : z[0] === 'no' && br);
+  const has = x => R.list.some(y => x.s ? y.s === x.s : y.n[1] === x.n[1]);
+  R.old = pick(z => z[0] === 'v62' && z[1] >= 1).filter(x => !has(x));
+  R.mart = pick(z => z[0] === 'mart');
+  if (R.list.length) R.main = R.list[0]; else if (R.old.length) { R.main = R.old[0]; R.from = 'v62'; } else if (R.mart.length) { R.main = R.mart[0]; R.from = 'mart'; }
+  return R;
 }
-// on the day's card: the saint of the day, always, with a link to the page and to the other saints
+// when 1962 keeps a saint: his days in that calendar (the class 0 entries, which 1960 had dropped, are left out)
+function in62(slug, d) {
+  const pg = SOB && SOB.pages[slug]; if (!pg) return '';
+  const D = [...new Set((pg.cv || []).filter(z => z[1] === 'v62' && z[2] >= 1).map(z => z[0]))].sort();
+  if (!D.length) return LX('Not in the calendar of 1962', 'Não consta no calendário de 1962');
+  if (d && D.includes(E.md(d))) return LX('In 1962: on this same day', 'Em 1962: neste mesmo dia');
+  return LX('In 1962: ', 'Em 1962: ') + D.map(PDAY).join(LX(' and ', ' e '));
+}
+// on the day's card: the saint of the day in the calendar in use, always; under him, his day in 1962, and whom 1962 keeps today
 function saintLine(d, c) {
-  const S = saintsOf(d); if (!S.length) return '';
-  const s = S[0], pg = SOB.pages[s.s], fe = pg && pg.k === 'feast';
-  // shown every day, also when the saint is the celebration of the day (the user's model: the name under the date, then "Saiba mais")
-  return `<div class="saintl"><button class="sn" data-gt="#/dev/santo"><small>${fe ? LX('Feast of the day', 'Festa do dia') : LX('Saint of the day', 'Santo do dia')}${S.length > 1 ? ` · ${LX(`and ${S.length - 1} more`, `e mais ${S.length - 1}`)}` : ''}</small><span>${esc(SN(s))}</span></button>${s.s ? `<button class="btn sm" data-sob="${s.s}">${LX('Learn more', 'Saiba mais')} ${SV.arrow}</button>` : ''}</div>`;
+  const S = saintsOf(d), s = S.main; if (!s) return '';
+  const pg = SOB.pages[s.s], fe = pg && pg.k === 'feast', n = S.from === 'cal' ? S.list.length : S.from === 'v62' ? S.old.length : 1;
+  const lab = (fe ? LX('Feast of the day', 'Festa do dia') : LX('Saint of the day', 'Santo do dia')) + (S.from === 'v62' ? LX(' · calendar of 1962', ' · calendário de 1962') : S.from === 'mart' ? LX(' · Roman Martyrology', ' · Martirológio Romano') : '') + (n > 1 ? ` · ${LX(`and ${n - 1} more`, `e mais ${n - 1}`)}` : '');
+  const o = S.from === 'cal' && S.old[0];
+  // a saint shown from 1962 or the Martyrology: his day in the present calendar, when he has one
+  const now = S.from === 'cal' || !pg ? [] : [...new Set((pg.cv || []).filter(z => z[1] === 'ord' || z[1] === 'no').map(z => z[0]))];
+  const sub = S.from !== 'cal' ? (now.length ? `<div class="saint62"><span>${LX('In the present calendar: ', 'No calendário atual: ')}${esc(now.map(PDAY).join(LX(' and ', ' e ')))}</span></div>` : '') : `<div class="saint62"><span>${esc(in62(s.s, d))}</span>${o ? `<span>${LX('Today in 1962: ', 'Hoje em 1962: ')}${o.s ? `<button class="lk62" data-sob="${o.s}">${esc(SN(o))}</button>` : esc(SN(o))}</span>` : ''}</div>`;
+  return `<div class="saintl"><button class="sn" data-gt="#/dev/santo"><small>${lab}</small><span>${esc(SN(s))}</span></button>${s.s ? `<button class="btn sm" data-sob="${s.s}">${LX('Learn more', 'Saiba mais')} ${SV.arrow}</button>` : ''}</div>${sub}`;
 }
 const PDAY = md => { const [m, d] = md.split('-').map(Number); return isPT() ? `${d} de ${MESES[m - 1]}` : `${MONTHS[m - 1]} ${d}`; };
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -928,8 +947,8 @@ function sobrePage() {
       const CO = { ord: 0, no: 1, v62: 2, mart: 3 }, cv = (pg.cv || []).slice().sort((a, b) => ((b[0] === E.md(state.date)) - (a[0] === E.md(state.date))) || (CO[a[1]] - CO[b[1]]) || (rankW(a[1], a[2]) - rankW(b[1], b[2]))); // the day the reader is on first, then the rank of the Ordinariate's calendar, then the present Roman, then 1962
       const top = cv[0], when = top ? nextMD(top[0]) : null;
       const KIND = { season: ['Liturgical season', 'Tempo litúrgico'], feast: ['Feast', 'Festa'], rank: ['Rank of the day', 'Grau do dia'], office: ['The Office', 'O Ofício'], term: ['Term', 'Termo'], saint: ['Saint', 'Santo'] };
-      let o = back + `<header class="sobh"${col ? ` style="--lc:var(--c-${col})"` : ''}><div class="sobtop"><span class="sobrk">${col ? '<span class="dot"></span>' : ''}${esc(top ? rankName(top[1], top[2]).replace(/^./, c => c.toUpperCase()) + (col ? ' · ' + LX(...COLNM[col]) : '') : LX(...(KIND[pg.k] || KIND.term)))}</span>${when ? `<button class="chip datec" data-go="${E.iso(when)}">${SV.cal.replace(/22/g, '14')}${esc(PDAY(top[0]))} ${SV.arrow}</button>` : ''}</div>` +
-        `<h1>${esc(pg.k === 'saint' && pg.e[L] ? pg.n[L].split(', ')[0] : pg.n[L])}</h1>${pg.e[L] ? `<div class="sobep">${esc(pg.e[L])}</div>` : ''}${x.span || x.places ? `<div class="sobsp">${esc([x.span && x.span[lg], x.places && x.places[lg]].filter(Boolean).join(' · '))}</div>` : ''}</header>`;
+      let o = back + `<header class="sobh"${col ? ` style="--lc:var(--c-${col})"` : ''}><div class="sobtop"><span class="sobrk">${col ? '<span class="dot"></span>' : ''}${esc(top ? (top[1] === 'v62' ? calRank([top[1], top[2]]) : rankName(top[1], top[2])).replace(/^./, c => c.toUpperCase()) + (col ? ' · ' + LX(...COLNM[col]) : '') : LX(...(KIND[pg.k] || KIND.term)))}</span>${when ? `<button class="chip datec" data-go="${E.iso(when)}">${SV.cal.replace(/22/g, '14')}${esc(PDAY(top[0]))} ${SV.arrow}</button>` : ''}</div>` +
+        `<h1>${esc(pg.k === 'saint' && pg.e[L] ? pg.n[L].split(', ')[0] : pg.n[L])}</h1>${pg.e[L] ? `<div class="sobep">${esc(pg.e[L])}</div>` : ''}${x.span || x.places ? `<div class="sobsp">${esc([x.span && x.span[lg], x.places && x.places[lg]].filter(Boolean).join(' · '))}</div>` : ''}${saint && top && top[1] !== 'v62' ? `<div class="sobsp">${esc(in62(k, state.date))}</div>` : ''}</header>`;
       const tabs = saint ? [['h', LX('Life', 'História')], ['f', LX('Facts', 'Ficha')], ['l', LX('Liturgy', 'Liturgia')]] : null;
       const tab = tabs && tabs.some(t => t[0] === SOBTAB) ? SOBTAB : 'h';
       if (tabs) o += `<div class="sobtabs" role="tablist">${tabs.map(([v, l]) => `<button role="tab" data-tab="${v}" class="${v === tab ? 'on' : ''}" aria-selected="${v === tab}">${l}</button>`).join('')}</div>`;
@@ -965,14 +984,16 @@ function santoPage() {
   const bind = () => { A.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/dev'); };
   bind();
   sobreLoad().then(() => {
-    const S = saintsOf(d), files = [...new Set(S.filter(x => x.s && SOB.pages[x.s]).map(x => SOB.pages[x.s].f))];
+    const S = saintsOf(d), L0 = S.list.concat(S.old, S.list.length || S.old.length ? [] : S.mart), files = [...new Set(L0.filter(x => x.s && SOB.pages[x.s]).map(x => SOB.pages[x.s].f))];
     return Promise.all(files.map(f => sobFile(f).then(F => [f, F]))).then(FS => {
       if (state.view !== 'dev' || state.dev !== 'santo' || E.iso(state.date) !== di) return;
       const F = Object.fromEntries(FS);
-      let b = S.length ? '' : `<p class="rub">${LX('No saint of the calendars today: the Martyrology gives the saints of the day.', 'Nenhum santo nos calendários hoje: o Martirológio dá os santos do dia.')}</p>`;
-      S.forEach(x => {
+      let b = L0.length ? '' : `<p class="rub">${LX('No saint of the calendars today: the Martyrology gives the saints of the day.', 'Nenhum santo nos calendários hoje: o Martirológio dá os santos do dia.')}</p>`;
+      if (!S.list.length && L0.length) b += `<p class="rub">${S.old.length ? LX('The calendar in use has no saint today; that of 1962 has:', 'O calendário em uso não tem santo hoje; o de 1962 tem:') : LX('The calendars have no saint today; the Martyrology gives:', 'Os calendários não têm santo hoje; o Martirológio traz:')}</p>`;
+      L0.forEach((x, i) => {
+        if (i && i === S.list.length) b += `<h2 class="label">${LX('Today in the calendar of 1962', 'Hoje no calendário de 1962')}</h2>`;
         const pg = x.s && SOB.pages[x.s], body = pg && F[pg.f] && F[pg.f][x.s];
-        b += `<h2 class="sec">${esc(SN(x))}</h2><p class="rub">${esc(x.c.map(calRank).join(' · '))}</p>`;
+        b += `<h2 class="sec">${esc(SN(x))}</h2><p class="rub">${esc(x.c.map(calRank).concat(S.list.includes(x) && x.s ? [in62(x.s, d)] : []).join(' · '))}</p>`;
         if (pg) b += `<p>${esc(pg.m[P ? 0 : 1])}</p>` + LNK('#/sobre/' + x.s, LX('Read the life', 'Ler a vida'));
         if (body && body.collect) b += collectHTML(body.collect);
       });
@@ -1568,7 +1589,7 @@ function devsFor(d) {
   return out.filter(([k]) => E.D.dev && E.D.dev.dev[k]).sort((a, b) => devGroup(a[0]) - devGroup(b[0]));
 }
 function devCard(k, part, nv) {
-  if (k === 'santo') { const S = saintsOf(state.date || today()), [dc, ic] = DEVSTY[devGroup(k)]; return `<button class="dev" data-gt="#/dev/santo" style="--dc:${dc}"><span class="ic">${SV[ic]}</span><span class="t">${LX('Saint of the Day', 'Santo do dia')}<small>${esc(S.length ? S.map(x => SN(x)).join('; ') : LX('The Roman Martyrology of the day', 'O Martirológio Romano do dia'))}</small></span><span class="ar">${SV.arrow}</span></button>`; }
+  if (k === 'santo') { const S = saintsOf(state.date || today()), [dc, ic] = DEVSTY[devGroup(k)]; return `<button class="dev" data-gt="#/dev/santo" style="--dc:${dc}"><span class="ic">${SV[ic]}</span><span class="t">${LX('Saint of the Day', 'Santo do dia')}<small>${esc(S.main ? (S.from === 'cal' ? S.list : S.from === 'v62' ? S.old : S.mart).map(x => SN(x)).join('; ') : LX('The Roman Martyrology of the day', 'O Martirológio Romano do dia'))}</small></span><span class="ar">${SV.arrow}</span></button>`; }
   const v = E.D.dev.dev[k], P = isPT(), dm = x => x.getUTCDate() + '/' + (x.getUTCMonth() + 1);
   const pt = nv ? (nv.tomorrow ? (P ? 'Começa amanhã' : 'Begins tomorrow') : nv.day === 1 ? (P ? `Começa hoje, até ${dm(nv.end)}` : `Begins today, until ${dm(nv.end)}`) : (P ? `${nv.day}.º dia de ${nv.len}` : `Day ${nv.day} of ${nv.len}`)) : part != null && v.parts[part] ? DX(v.parts[part].t) : DX(v.sub);
   const ttl = nv ? DX(nv.p.t) : DX(v.title);

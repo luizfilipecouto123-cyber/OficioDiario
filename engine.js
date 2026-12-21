@@ -678,5 +678,5 @@ function psalmRef(s) {
 // ---------- lifecycle: init() takes every data file at once (pt included); reset() after any change of OPT
 function reset() { applyLang(); indexPropers(); for (const k in YC) delete YC[k]; for (const k in TRC) delete TRC[k]; }
 function init(data) { Object.assign(D, data); PROP_EN = null; PROP_LANG = null; HY_EN = null; reset(); }
-G.DWEngine = { commonPT, ptTitle, ptTemporal, cnbbName, D, OPT, observances, mk, add, diff, iso, parse, md, easter, frame, temporal, celebration, plan, propT, propS, weekdayProp, lectDay, sanctLect, psalmRef, titleCase, norm, WDL, WD, ORDN, init, reset };
+G.DWEngine = { regionOK, commonPT, ptTitle, ptTemporal, cnbbName, D, OPT, observances, mk, add, diff, iso, parse, md, easter, frame, temporal, celebration, plan, propT, propS, weekdayProp, lectDay, sanctLect, psalmRef, titleCase, norm, WDL, WD, ORDN, init, reset };
 })(typeof window !== 'undefined' ? window : globalThis);
