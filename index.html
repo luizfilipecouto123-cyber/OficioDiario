@@ -232,6 +232,20 @@ html[data-dir=back]::view-transition-new(page){animation:inL .38s var(--ease) bo
 .trad{font-size:.9em;color:var(--soft);border-left:2px solid var(--hair);padding-left:10px;margin-top:-4px}
 .cnbbl{margin:6px 0 0;font-size:var(--fs-xs);color:var(--soft);opacity:.85;font-style:italic}
 .dayhero .more{margin:10px 0 0;font-size:var(--fs-sm);color:var(--soft)}
+/* a name that opens its page "Sobre": the text keeps its look, a small ⓘ after it */
+button.sob{font:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;line-height:inherit;padding:0;background:none;border:0;cursor:pointer}
+button.sob.chip{padding:3px 11px;background:var(--tint);border:1px solid var(--hair)}
+button.sob.chip.rk{background:var(--red-a);border-color:var(--red-b)}
+.sobi{display:inline-block;width:.78em;height:.78em;margin-left:.3em;vertical-align:.05em;border-radius:50%;border:1.3px solid currentColor;opacity:.55;position:relative}
+.sobi::after{content:"i";position:absolute;inset:0;display:grid;place-items:center;font:italic 600 .62em/1 'Alegreya',serif}
+.h1b .sobi{width:.5em;height:.5em;border-width:1.5px}
+button.sob:hover .sobi,button.sob:focus-visible .sobi{opacity:1}
+/* the saint of the day on the day's card */
+.saintl{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 0 0;border-top:1px dashed var(--line)}
+.saintl .sn{flex:1;min-width:0;text-align:left;padding:0;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}
+.saintl .sn small{display:block;font-family:var(--sc);font-size:var(--fs-xs);letter-spacing:.06em;color:var(--red)}
+.saintl .sn span{display:block;font-size:var(--fs-lg);line-height:1.25}
+.saintl .btn{flex:none;color:var(--red);border-color:var(--red-b)}
 .dayhero .more b{font-weight:600;color:var(--ink)}
 .dayhero .obs{margin:12px 0 0;padding:10px 0 0;border-top:1px dashed var(--line);font-size:var(--fs-sm);display:grid;gap:6px}
 .dayhero .obs p{margin:0;display:flex;gap:8px;align-items:flex-start}
@@ -314,6 +328,32 @@ html[data-dir=back]::view-transition-new(page){animation:inL .38s var(--ease) bo
 .ohead .nm{font-size:var(--fs-h1);font-weight:700;line-height:1.12;margin:2px 0 6px}
 .ohead .rk{color:var(--red);font-family:var(--sc);font-size:var(--fs-md);letter-spacing:.05em}
 .ohead .dt{font-size:var(--fs-sm);color:var(--faint);margin-top:4px}
+/* a page "Sobre" */
+.sobh{padding:18px 0 6px;--lc:var(--red)}
+.sobtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sobrk{display:inline-flex;align-items:center;gap:8px;font-family:var(--sc);font-size:var(--fs-sm);letter-spacing:.07em;color:var(--red)}
+.sobrk .dot{width:9px;height:9px;border-radius:50%;background:var(--lc);box-shadow:0 0 0 1px var(--line)}
+button.chip.datec{cursor:pointer;color:var(--ink);min-height:32px}.chip.datec svg{flex:none}
+.sobh h1{margin:10px 0 2px;font-size:var(--fs-h1);line-height:1.12;font-weight:700}
+.sobep{font-size:var(--fs-lg);color:var(--soft);font-style:italic}
+.sobsp{margin-top:4px;font-size:var(--fs-sm);color:var(--faint)}
+.sobtabs{display:flex;gap:22px;margin:16px 0 4px;border-bottom:1px solid var(--line)}
+.sobtabs button{min-width:44px;padding:10px 0 9px;background:none;border:0;border-bottom:2.5px solid transparent;margin-bottom:-1px;font:inherit;font-size:var(--fs-md);color:var(--soft);cursor:pointer}
+.sobtabs button.on{color:var(--red);border-bottom-color:var(--red);font-weight:600}
+.sobq{margin:18px 0;padding:18px 18px 14px;border-radius:var(--r);border:1px solid var(--red-b);background:var(--red-a);text-align:center}
+.sobq blockquote{margin:0;font-style:italic;font-size:1.12em;line-height:1.4}
+.sobq blockquote::before{content:"“";display:block;color:var(--red);font-size:1.6em;line-height:.8}
+.sobq figcaption{margin-top:8px;font-size:var(--fs-sm);color:var(--faint)}
+.office .sobsum{font-size:1.08em;line-height:1.5;color:var(--ink)}
+.ficha{margin:14px 0;display:grid;gap:0}
+.ficha .fr{display:grid;grid-template-columns:7.5em 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.ficha dt{font-family:var(--sc);font-size:var(--fs-sm);letter-spacing:.05em;color:var(--red)}
+.ficha dd{margin:0;line-height:1.45}
+.ficha .lk{padding:0;background:none;border:0;font:inherit;color:var(--red);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.office .coll{text-indent:0}
+details.lat{margin:.4rem 0 1rem}details.lat .latin{margin:.4rem 0 0;font-style:italic;color:var(--soft)}
+button.sob.h1b{padding:4px 0;margin:-4px 0}a.dpn{padding-top:4px;padding-bottom:4px;margin-top:-4px;margin-bottom:-4px}.sobb{padding-top:6px}.withm{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}.withm .btn{flex:1 1 140px;justify-content:center}.massword{display:block}
+details.lat summary{cursor:pointer;color:var(--red);font-size:var(--fs-sm);font-family:var(--sc);letter-spacing:.05em}
 .ohead .rule{width:120px;height:12px;margin:14px auto 0;background:radial-gradient(circle,var(--red) 0 2.5px,transparent 3px) center/12px 12px no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
 .ohctl{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 0}
 @media (min-width:1120px){body.has-toc .tocbtn{display:none}}
@@ -617,6 +657,8 @@ details.acc[open]>.accb{animation:up .35s var(--ease)}
 [hidden]{display:none!important}
 /* Directory 26: when Compline follows Evensong on the same page, the Anthem is said once, at the end of Compline */
 .iog[data-k="compline-follow"].in ~ .iog[data-k="marian-evening"]{display:none}
+/* Directory 28 and 30: with the Mass, the Office after the Psalms is the Mass's, and the rest is not said */
+.iog[data-k="with-mass"].in ~ *{display:none}
 .office h4.noh{font-family:var(--sc);font-weight:500;font-size:.92em;letter-spacing:.08em;color:var(--red);text-align:center;margin:1.4em 0 .3em}
 .mlist{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
 .mlist button{min-height:40px;padding:7px 12px;text-align:left;border:1px solid var(--hair);border-radius:8px;background:var(--card2);color:var(--ink);font-size:var(--fs-md);line-height:1.25}

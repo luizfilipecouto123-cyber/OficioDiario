@@ -386,6 +386,22 @@ function foreOffice(p) {
   return SEC('The Fore-Office', 'fore') + o;
 }
 
+// Directory 27–30: the Office joined to the Mass of the day, as a part to switch on after the Psalms. It holds the Directory's own words,
+// the Collect of the Mass, the Liturgy of the Word (the readings of the day are put in by app.js, in the form chosen on the Mass page)
+// and what the Office gives after Communion; when it is on, the rest of the Office is not said (CSS: the parts after it are hidden).
+function withMass(off, p) {
+  const dir = B('directory', off === 'morning' ? 41 : 43); if (!dir || p.cel.t.triduum) return '';
+  const txt = dir.h.replace(/^(\s*(?:<[^>]+>\s*)*)\d+\.\s*/, '$1');
+  let h = `<p class="rub">${txt}</p>`;
+  h += SEC('The Collect of the Mass', 'mass-collect') + p.collects.slice(0, 1).map(collectHTML).join('');
+  h += SEC('The Liturgy of the Word', 'mass-word') + `<div class="massword" data-d="${E.iso(p.date)}"><p class="rub">${LX('The readings of the Mass of the day are being loaded…', 'Carregando as leituras da Missa do dia…')}</p></div>`;
+  h += rub(LX('The Mass continues. The Suffrages are made in place of the Prayers of the People, and are followed by the Penitential Rite.', 'A Missa continua. Os Sufrágios fazem-se em lugar da Oração dos fiéis e são seguidos do Rito penitencial.'));
+  if (off === 'morning') h += SEC('After Communion: Benedictus', 'mass-benedictus') + blk('morning', 112) + antHTML(p.antiphon) + rng('morning', 114, 114) + antHTML(p.antiphon);
+  else h += SEC('After Communion: Magnificat', 'mass-magnificat') + blk('evening', 29) + antHTML(p.antiphon) + rng('evening', 31, 32) + antHTML(p.antiphon);
+  h += rub(LX('The Postcommunion follows, and the Mass ends as usual.', 'Segue-se a Oração depois da Comunhão, e a Missa termina como de costume.'));
+  if (off === 'evening') h += rub(LX('When Evening Prayer is celebrated with Mass, Compline is said as a separate office.', 'Quando as Vésperas se celebram com a Missa, as Completas dizem-se como Ofício separado.'));
+  return IO('with-mass', 0, 'With the Mass of the day', h, true);
+}
 function morning(p) {
   const M = 'morning', t = p.cel.t, w = t.w; let o = '';
   p.noGP = !GPOK; p.noGPresp = t.passiontide;
@@ -406,6 +422,7 @@ function morning(p) {
   }
   // Psalms
   o += SEC('The Psalms Appointed', 'psalms') + rng(M, 65, 65) + psalmsHTML(p, !p.noGP);
+  o += withMass(M, p);
   // First Lesson
   o += SEC('The First Lesson', 'lesson1') + lessonHTML(M, 66, p.lessons[0], 'The First Lesson') + notesHTML(p);
   // Canticle after the first lesson
@@ -491,6 +508,7 @@ function evening(p) {
   o += opening(V, p);
   if (!t.triduum) o += rng(V, 15, 16) + VG('phos', 'a', [['a', 'O Gracious Light', rng(V, 17, 17)], ['b', 'Hail, gladdening Light', rng(V, 19, 19)], ['la', 'Iucunda lux', LA(19)]]);
   o += SEC('The Psalms Appointed', 'psalms') + rng(V, 21, 21) + psalmsHTML(p, !p.noGP);
+  o += withMass(V, p);
   o += SEC('The First Lesson', 'lesson1') + lessonHTML(V, 22, p.lessons[0], 'The First Lesson') + notesHTML(p);
   if (p.hymn) o += hymnHTML(p.hymn, 'A hymn may be sung before the Magnificat:', p.cel);
   o += SEC('Magnificat', 'magnificat') + blk(V, 29) + antHTML(p.antiphon) + LAT('magnificat', rng(V, 31, 32), 21) + antHTML(p.antiphon);
