@@ -436,16 +436,11 @@ function hourPick(d, i) {
   const p = $('#hpan'); p.classList.add('abre-se'); p.scrollIntoView({ block: 'nearest', behavior: UI.mov === false || matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }
 function hourBind(d) { $$('.horas li[data-h]').forEach(x => x.firstElementChild.onclick = e => { const i = +x.dataset.h; if (i === HSEL.i || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); hourPick(d, i); }); }
-// another form that may be said in place of the Hour: Family Prayer for every Hour, the Diurnum for the Minor Hours of the day
-function diurnumPart(d) { const c = withOpt(false, () => E.plan(d, 'morning')).c, tt = c.t || {}, w = d.getUTCDay(); if (tt.triduum) return null; return w === 0 ? (tt.easter ? 2 : 1) : w === 6 ? (tt.ember || tt.lent ? 9 : 8) : w + 2; }
-// the Diurnum's Psalms go by the day of the week; said in full, or "Tuesday" (terça-feira) reads like the Hour (Terça)
-const diuSub = x => LX('Psalms for ' + x, 'Salmos: ' + x.toLowerCase());
+// another form that may be said in place of the Hour: Family Prayer. The Diurnum is not offered here, by the user's wish: its Psalms are a choice in the Hour, and it stands in the Prayer Book
 function altForms(d, key) {
   const DV = E.D.dev && E.D.dev.dev, L = [], di = E.iso(d); if (!DV) return L;
   const P = isPT(), fam = { morning: 1, terce: 2, sext: 2, none: 2, evening: 3, compline: 4 }[key];
   if (DV.family && fam != null) L.push([hourHref(di, HRS.findIndex(h => (h[1] || h[0]) === key)) + '/familia', P ? 'Ofício Familiar' : 'Family Prayer', DX(DV.family.parts[fam].t)]);
-  const dp = DV.diurnum && /^(terce|sext|none)$/.test(key) ? diurnumPart(d) : null;
-  if (dp != null) L.push([`#/${di}/daytime/${key}/diurno`, P ? 'Diurno' : 'Diurnum', diuSub(DX(DV.diurnum.parts[dp].t))]);
   return L;
 }
 function altRow(d, key, form) {
@@ -2748,7 +2743,7 @@ function startPagePT() {
   <h2 class="sec">Como usar esta página</h2>
   <ol class="roman">
     <li>A página <b>Hoje</b> traz as Horas do dia: as <b>Horas maiores</b>, Matinas e Vésperas, e as <b>Horas menores</b>, Terça, Sexta, Noa e Completas. O botão do painel, no alto, abre logo a Hora do momento, ou retoma a que ficou pelo meio.</li>
-    <li>Na lista, a Hora escolhida mostra, embaixo dela, os modos de rezá-la: a própria Hora, o <b>Ofício Familiar</b>, a memória facultativa em Matinas e Vésperas, quando a há, e, para Terça, Sexta e Noa, em geral também o <b>Diurno</b>. Um toque escolhe outra Hora; um segundo toque a abre.</li>
+    <li>Na lista, a Hora escolhida mostra, embaixo dela, os modos de rezá-la: a própria Hora, o <b>Ofício Familiar</b> e, em Matinas e Vésperas, a memória facultativa, quando a há. Um toque escolhe outra Hora; um segundo toque a abre.</li>
     <li>Para passar a outro dia, deslize o painel ou toque na fileira de dias; o <b>Calendário</b> mostra o mês inteiro. Um toque no nome da cor do dia explica as cores litúrgicas.</li>
     <li>A <b>Biblioteca</b> reúne o que se abre fora da ordem do dia: a Ladainha, o Ângelus, as devoções, o Saltério, a Bíblia, os hinos, o Martirológio. Um <b>?</b> ao lado de um título explica o termo.</li>
     <li>Onde o livro oferece uma escolha, ela aparece no próprio lugar: uma fileira de opções, ou uma chave que se liga para dizer uma parte e se desliga para omiti-la. Em geral, a sua escolha fica guardada.</li>
@@ -2781,7 +2776,7 @@ function startPage() {
   <h2 class="sec">Using this page</h2>
   <ol class="roman">
     <li>The page <b>Today</b> holds the Hours of the day: the <b>Major Hours</b>, Mattins and Evensong, and the <b>Minor Hours</b>, Terce, Sext, None and Compline. The button in the panel at the top opens at once the Hour of the moment, or takes up again the one left unfinished.</li>
-    <li>In the list, the Hour selected shows under it the ways to pray it: the Hour itself, <b>Family Prayer</b>, the optional memorial at Mattins and Evensong, when there is one, and, for Terce, Sext and None, as a rule the <b>Diurnum</b> as well. A tap selects another Hour; a second tap opens it.</li>
+    <li>In the list, the Hour selected shows under it the ways to pray it: the Hour itself, <b>Family Prayer</b> and, at Mattins and Evensong, the optional memorial, when there is one. A tap selects another Hour; a second tap opens it.</li>
     <li>To move to another day, swipe the panel or tap the row of days; the <b>Calendar</b> shows the whole month. A tap on the name of the day’s colour explains the liturgical colours.</li>
     <li>The <b>Library</b> gathers what is opened outside the order of the day: the Litany, the Angelus, the devotions, the Psalter, the Bible, the hymns, the Martyrology. A <b>?</b> beside a heading explains the term.</li>
     <li>Where the book gives a choice, it is offered where it occurs: a row of options to pick from, or a switch, turned on to say a part and off to leave it out. As a rule your choice is remembered.</li>
