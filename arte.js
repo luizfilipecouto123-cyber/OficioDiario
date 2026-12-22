@@ -214,8 +214,8 @@ function acanto(h, o) {
     const fl = (x, yy, a, l, w, b, c) => { const z = blade(x, yy, a, l, w, { bend: q * b, lobes: 4, p: .8 }); g += `<path d="${z.d}" stroke="none" style="${BG}"/><path class="a-o" d="${z.d}" stroke="none" style="fill:var(--art-${c},currentColor);fill-opacity:var(--art-leaf-o,.55)"/>` + L(z.d) + L(z.rib, 'stroke-opacity=".6"'); };
     // a voluta sai da haste para o lado côncavo e termina em botão de ouro
     const vx = X(-1), sp = spiral(vx, y + 1.5, D(148), 11, 1.45, -q); s += L(sp.d) + O(circ(sp.end[0], sp.end[1], 3));
-    fl(X(11.5), y + 11, D(-24), 23, 13, 48, i % 2 ? 'a' : 'b');
-    fl(X(16.4), y + 24, D(18), 17, 11, 40, i % 2 ? 'b' : 'a');
+    fl(X(11.5), y + 11, D(-24), 23, 13, 48, 'abc'[i * 2 % 3]);
+    fl(X(16.4), y + 24, D(18), 17, 11, 40, 'abc'[(i * 2 + 1) % 3]);
     g += L(`M${X(10)} ${y + 37}Q${X(20)} ${y + 40} ${X(25)} ${y + 47}`, 'stroke-opacity=".8"') + O(circ(X(26), y + 49, 1.9)); }
   return { W, H, s: L(st, 'stroke-width="1.8"') + s + g };
 }
@@ -263,7 +263,20 @@ const I = {
   latim: 'M5 4.6h14v14.8H5zM8.6 8.2v7.6h3.6M14.6 8.2h2M14.6 15.8h2M15.6 8.2v7.6',
   regras: 'M7 3.2h12v14.4a3 3 0 0 1-3 3H6.6a2.4 2.4 0 0 0 2.4-2.4V3.2M7 3.2a2.4 2.4 0 0 0-2.4 2.4V8H9M12 8h4M12 11.6h4M12 15.2h4',
   comecar: 'M12 3l1.9 7.1L21 12l-7.1 1.9L12 21l-1.9-7.1L3 12l7.1-1.9z',
-  santo: 'M12 12.2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 15.4a6.4 6.4 0 1 0-4.6-1.9M5 21c.8-3.2 3.4-5 7-5s6.2 1.8 7 5'
+  santo: 'M12 12.2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 15.4a6.4 6.4 0 1 0-4.6-1.9M5 21c.8-3.2 3.4-5 7-5s6.2 1.8 7 5',
+  sol: 'M7 16a5 5 0 0 1 10 0M3 19.5h18M12 5.2v2.6M5 8.6l1.8 1.8M19 8.6l-1.8 1.8M2.8 15h1.8M19.4 15h1.8',
+  lua: 'M19.5 14.4A8 8 0 1 1 10.2 4.2a6.4 6.4 0 0 0 9.3 10.2zM17.5 4v4M15.5 6h4',
+  paixao: 'M12 2.8v18.4M5.8 8.6h12.4M8.6 8.6a3.4 3.4 0 1 0 6.8 0 3.4 3.4 0 1 0-6.8 0',
+  cristo: 'M12 3v18M12 3.4h2.6a2.7 2.7 0 0 1 0 5.4H12M6.4 9.4l11.2 9.2M17.6 9.4L6.4 18.6',
+  oriente: 'M12 2.8v18.4M9.4 5.8h5.2M6.4 9.4h11.2M9 15l6 2.6',
+  trindade: 'M12 3.4l8.6 15.4H3.4zM12 10.4a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8z',
+  chama: 'M12 2.8c3.6 4 6 6.6 6 10.8a6 6 0 0 1-12 0C6 9.4 8.4 6.8 12 2.8zM12 19.6a2.6 2.6 0 0 1-2.6-2.6c0-1.6 1.2-2.6 2.6-4.2 1.4 1.6 2.6 2.6 2.6 4.2a2.6 2.6 0 0 1-2.6 2.6z',
+  casa: 'M3.6 11.6L12 5l8.4 6.6M6 10v10h12V10M10 20v-5.4a2 2 0 0 1 4 0V20M12 5V2.2M10.8 3.3h2.4',
+  esquadro: 'M5 4v16h15zM8.6 12.4v4h4.2z',
+  anjo: 'M12 8.4a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6zM12 11c-1.8 0-2.9 1.4-3.1 3.4L8 21h8l-.9-6.6C14.9 12.4 13.8 11 12 11zM8.8 13C6.2 12.8 3.8 10.6 3 6.4c3 .2 5.6 1.8 6.8 4.8M15.2 13c2.6-.2 5-2.4 5.8-6.6-3 .2-5.6 1.8-6.8 4.8',
+  chave: 'M12 13.4v7.8M12 17.4h3M12 20.4h2.2M12 13.4a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2zM12 6.2V3.4M8.4 9.8H5.6M18.4 9.8h-2.8',
+  oleo: 'M9.4 3h5.2M10.4 3v4.6C8 8.8 6.6 11.2 6.6 14a5.4 5.4 0 0 0 10.8 0c0-2.8-1.4-5.2-3.8-6.4V3M12 11v5.4M9.8 13h4.4',
+  calendario: 'M4 5.6h16V20H4zM4 10h16M8.4 3.4v4M15.6 3.4v4M12 12.2v5M9.9 14.2h4.2'
 };
 const icon = (k, s) => `<svg class="dwicon" width="${s || 24}" height="${s || 24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${k === 'novena' ? 3 : 1.5}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${I[k] || I.livro}"/>${IX[k] || ''}</svg>`;
 const IX = { rosario: '<circle cx="12" cy="9" r="6.4" stroke-width="2.7" stroke-dasharray=".01 4.02"/>', hinos: '<path stroke="none" fill="currentColor" d="M4.6 12.2l3.6-1.6v3.4l-3.6 1.6zM10.2 9.7l3.6-1.6v3.4l-3.6 1.6zM15.8 4.8l3.6-1.6v3.4l-3.6 1.6z"/><path d="M19.4 6v10.5"/>' };
