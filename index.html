@@ -30,7 +30,7 @@
    Tokens
    ========================================================= */
 :root{
-  --ink:#241f1d; --soft:#615955; --faint:#958b85;
+  --ink:#241f1d; --soft:#615955; --faint:#756b65;
   --red:#a54546; --deep:#821919; --fill:#a54546; --red-a:rgba(165,69,70,.10); --red-b:rgba(165,69,70,.22);
   --gold:#b8913a;
   --card:#fffdf9; --card2:#faf6ef; --page:#ece4d4; --line:#d9cfbf; --hair:#ebe3d6; --tint:#f5efe4;
@@ -45,14 +45,14 @@
   --c-white:#ffffff; --c-gold:#c29a3f; --c-silver:#a9adb5; --c-whitem:#8fb0dc; --c-red:#b3261e; --c-violet:#5b2a86; --c-rose:#d77fa0; --c-green:#2e7d32; --c-black:#2b2b2b; --c-blue:#2f5d9e;
   --safe-b:env(safe-area-inset-bottom,0px);
   /* type scale: every interface size comes from here (text inside the Office uses em, relative to --fs) */
-  --fs-2xs:.66rem; --fs-xs:.74rem; --fs-sm:.84rem; --fs-md:.92rem; --fs-base:1rem; --fs-lg:1.12rem; --fs-xl:1.35rem; --fs-h1:clamp(1.45rem,4.8vw,2rem);
+  --ui:1; --fs-2xs:calc(.75rem * var(--ui)); --fs-xs:calc(.79rem * var(--ui)); --fs-sm:calc(.86rem * var(--ui)); --fs-md:calc(.93rem * var(--ui)); --fs-base:calc(1rem * var(--ui)); --fs-lg:calc(1.12rem * var(--ui)); --fs-xl:calc(1.35rem * var(--ui)); --fs-h1:clamp(1.45rem,4.8vw,2rem);
   /* controls: one height, one radius, one font for every choice in the interface */
-  --ctl-h:34px; --ctl-r:14px; --ctl-font:var(--sc); --ctl-fs:var(--fs-sm); --ctl-ls:.04em;
+  --ctl-h:40px; --ctl-r:14px; --ctl-font:var(--sc); --ctl-fs:var(--fs-sm); --ctl-ls:.04em;
 }
-[data-theme=dark]{--fill:#a8443f;--ink:#ece5d8;--soft:#b9ae9f;--faint:#8b8176;--red:#e3918a;--deep:#b8504c;--red-a:rgba(227,145,138,.12);--red-b:rgba(227,145,138,.28);
+[data-theme=dark]{--fill:#a8443f;--ink:#ece5d8;--soft:#b9ae9f;--faint:#a0968a;--red:#e3918a;--deep:#b8504c;--red-a:rgba(227,145,138,.12);--red-b:rgba(227,145,138,.28);
   --gold:#d9b35b;--card:#1c1916;--card2:#221e1a;--page:#100e0c;--line:#3a332c;--hair:#2b2621;--tint:#25201b;
   --sh1:0 1px 2px rgba(0,0,0,.4),0 8px 22px -8px rgba(0,0,0,.6);--sh2:0 18px 50px -10px rgba(0,0,0,.8);--c-white:#f4f0e6;--c-black:#9a9a9a;--c-gold:#d9b35b;--c-silver:#c3c7ce;--c-whitem:#7f9ccc}
-[data-theme=sepia]{--ink:#3b2e21;--soft:#6c5b47;--faint:#998670;--card:#f8eed9;--card2:#f3e7cd;--page:#e3d3b2;--line:#d2bd95;--hair:#e6d6b5;--tint:#f0e2c4}
+[data-theme=sepia]{--ink:#3b2e21;--soft:#6c5b47;--faint:#78674f;--card:#f8eed9;--card2:#f3e7cd;--page:#e3d3b2;--line:#d2bd95;--hair:#e6d6b5;--tint:#f0e2c4}
 
 /* =========================================================
    Base
@@ -92,7 +92,7 @@ header.top .in{max-width:1180px;height:100%;margin:0 auto;display:flex;align-ite
 .hnav a.on{color:var(--red)}
 .hnav a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:var(--fill)}
 .reading .hnav{display:none}
-.ib{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;flex:none;color:var(--ink);transition:background .2s,transform .15s}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;flex:none;color:var(--ink);transition:background .2s,transform .15s}
 .ib:hover{background:var(--red-a)}
 .ib:active{transform:scale(.92)}
 .lsw{display:flex;flex:none;align-items:center;gap:0;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card);position:relative}
@@ -161,7 +161,7 @@ footer.foot cite{font-style:italic}
 .btn.solid{background:var(--fill);border-color:var(--red);color:#fff;box-shadow:0 6px 14px -6px var(--red)}
 .btn.solid:hover{background:var(--deep);border-color:var(--deep)}
 .btn[disabled]{opacity:.4;pointer-events:none}
-.btn.sm{min-height:32px;padding:3px 12px;font-size:var(--fs-sm)}
+.btn.sm{min-height:40px;padding:5px 14px;font-size:var(--fs-sm)}
 .center{text-align:center}
 .label{font-family:var(--sc);font-weight:500;font-size:var(--fs-sm);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:30px 0 12px;display:flex;align-items:center;gap:12px}
 .label::after{content:"";flex:1;height:1px;background:var(--hair)}
@@ -203,35 +203,13 @@ html[data-dir=back]::view-transition-new(page){animation:inL .38s var(--ease) bo
    Home
    ========================================================= */
 .stripw{display:flex;align-items:stretch;margin:22px calc(var(--pad) * -1) 0;padding:0 var(--pad);gap:8px;position:relative}
-.stripw .calb{flex:0 0 auto;width:64px;border-radius:var(--r2);border:1px solid var(--red-b);color:var(--red);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:var(--sc);font-size:var(--fs-xs);letter-spacing:.04em;background:var(--card);transition:background .2s,transform .15s}
-.stripw .calb:hover{background:var(--red-a)}
-.stripw .calb:active{transform:scale(.95)}
 .strip{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 2px 6px;-webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 18px),transparent);mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 18px),transparent)}
 .strip::-webkit-scrollbar{display:none}
-.strip>button{scroll-snap-align:center;flex:0 0 auto;width:62px;padding:8px 0 7px;border-radius:var(--r2);text-align:center;background:var(--card2);border:1px solid var(--hair);position:relative;overflow:hidden;transition:background .25s,color .25s,transform .2s var(--spring),box-shadow .25s,border-color .25s}
-.strip>button:hover{transform:translateY(-2px);box-shadow:var(--sh1)}
-.strip>button .w{display:block;font-family:var(--sc);font-size:var(--fs-xs);letter-spacing:.06em;color:var(--faint)}
-.strip>button .n{display:block;font-size:var(--fs-xl);font-weight:700;line-height:1.1}
-.strip>button .m{display:block;font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:.08em}
-.strip>button .dot{position:absolute;left:7px;right:7px;top:3px;height:4px;border-radius:3px}
-.strip>button{padding-top:11px!important}
-.strip>button.td .n{color:var(--red)}
-.strip>button.on{background:var(--fill);border-color:var(--red);color:#fff;box-shadow:0 8px 18px -8px var(--red)}
-.strip>button.on .w,.strip>button.on .m,.strip>button.on.td .n{color:#fff}
-.strip>button.on .dot{box-shadow:0 0 0 1.5px #fff}
-.backtoday{position:absolute;right:calc(var(--pad) + 6px);top:-14px;z-index:2;opacity:0;transform:translateY(4px) scale(.95);pointer-events:none;transition:opacity .25s,transform .3s var(--spring)}
-.backtoday.show{opacity:1;transform:none;pointer-events:auto}
 
-.dayhero{position:relative;margin:20px 0 0;padding:20px 22px 18px 26px;border-radius:var(--r);background:linear-gradient(135deg,color-mix(in srgb,var(--lc) 10%,var(--card)) 0%,var(--card) 70%);border:1px solid var(--hair);overflow:hidden}
-.dayhero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--lc)}
-.dayhero .dd{font-family:var(--sc);font-size:var(--fs-sm);letter-spacing:.06em;color:var(--soft)}
-.dayhero h1{margin:4px 0 8px;font-size:var(--fs-h1);line-height:1.12;font-weight:700;letter-spacing:-.005em}
-.dayhero .meta{display:flex;flex-wrap:wrap;gap:6px}
 .rub.priv{margin:14px 0;padding:6px 10px;border-left:2px solid var(--line)}
 .trad b{font-weight:inherit} /* the translation is printed plain, whatever the original marks */
 .trad{font-size:.9em;color:var(--soft);border-left:2px solid var(--hair);padding-left:10px;margin-top:-4px}
 .cnbbl{margin:6px 0 0;font-size:var(--fs-xs);color:var(--soft);opacity:.85;font-style:italic}
-.dayhero .more{margin:10px 0 0;font-size:var(--fs-sm);color:var(--soft)}
 /* a name that opens its page "Sobre": the text keeps its look, a small ⓘ after it */
 button.sob{font:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;line-height:inherit;padding:0;background:none;border:0;cursor:pointer}
 button.sob.chip{padding:3px 11px;background:var(--tint);border:1px solid var(--hair)}
@@ -248,38 +226,8 @@ button.sob:hover .sobi,button.sob:focus-visible .sobi{opacity:1}
 .saint62{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px;font-size:var(--fs-sm);color:var(--soft);line-height:1.5}
 .lk62{padding:6px 0;margin:-6px 0;background:none;border:0;font:inherit;color:var(--red);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
 .saintl .btn{flex:none;color:var(--red);border-color:var(--red-b)}
-.dayhero .more b{font-weight:600;color:var(--ink)}
-.dayhero .obs{margin:12px 0 0;padding:10px 0 0;border-top:1px dashed var(--line);font-size:var(--fs-sm);display:grid;gap:6px}
-.dayhero .obs p{margin:0;display:flex;gap:8px;align-items:flex-start}
-.dayhero .obs svg{flex:none;margin-top:3px}
 
-.offices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:599px){.offices{grid-template-columns:1fr}}
-.ocard{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 16px 14px 18px;border-radius:var(--r);background:var(--card2);border:1px solid var(--hair);cursor:pointer;text-align:left;width:100%;
-  transition:transform .25s var(--spring),box-shadow .25s,border-color .25s,background .25s;overflow:hidden}
-.ocard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lc)}
-.ocard:hover{transform:translateY(-3px);box-shadow:var(--sh1);border-color:var(--line)}
-.ocard:active{transform:scale(.985)}
-.ocard .hd{display:flex;align-items:center;gap:8px}
-.ocard .ti{font-family:var(--sc);font-size:var(--fs-lg);letter-spacing:.04em;color:var(--red)}
-.ocard .now{font-family:var(--sc);font-size:var(--fs-2xs);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--gold);border-radius:999px;padding:1px 8px;animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 25%,transparent)}}
-.ocard .of{font-size:var(--fs-sm);color:var(--soft)}
-.ocard .nm{font-weight:600;line-height:1.2}
-.ocard .refs{font-size:var(--fs-xs);color:var(--faint);line-height:1.35}
-.ocard .go{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:#fff;transition:transform .3s var(--spring)}
-.ocard:hover .go{transform:translateX(3px)}
-.ocard .notes{font-size:var(--fs-xs);color:var(--soft)}
-.ocard .notes b{font-weight:600}
 
-.hours{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-radius:var(--r2);overflow:hidden;border:1px solid var(--red-b);background:var(--card);position:relative;isolation:isolate}
-.hours button{position:relative;z-index:1;padding:9px 6px 8px;font-family:var(--sc);font-size:var(--fs-md);letter-spacing:.05em;color:var(--red);line-height:1.12;transition:color .25s}
-.hours button+button{border-left:1px solid var(--red-b)}
-.hours button.cp{grid-column:1/-1;border-left:0;border-top:1px solid var(--red-b)}
-.hours button small{display:block;font-family:var(--body);font-style:italic;font-size:var(--fs-xs);letter-spacing:0;color:var(--faint);transition:color .25s}
-.hours button.on{color:#fff}.hours button.on small{color:rgba(255,255,255,.8)}
-.hours .thumb{position:absolute;z-index:0;background:var(--fill);transition:all .4s var(--spring)}
-.minorcard{margin-top:12px}
 .alts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 2px 0}
 .alts .altl{width:100%;font-family:var(--sc);font-size:var(--fs-xs);letter-spacing:.06em;color:var(--soft)}
 .alts .alt svg{width:12px;height:12px;opacity:.6}
@@ -648,7 +596,6 @@ details.acc[open]>.accb{animation:up .35s var(--ease)}
 .okc{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--fill);color:#fff;flex:none}
 .okc svg{width:13px;height:13px}
 /* Today: an Hour prayed carries its mark on its own button */
-.hours .hk{display:inline-flex;vertical-align:-1px;margin-right:3px}.hours .hk svg{width:12px;height:12px}
 /* the Psalter and the books of the Bible, opened from a sheet */
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-top:8px}
 .pgrid button{min-height:40px;border:1px solid var(--hair);border-radius:8px;background:var(--card2);color:var(--ink);font-family:var(--sc);font-size:var(--fs-sm);letter-spacing:.02em}
@@ -685,8 +632,6 @@ details.acc[open]>.accb{animation:up .35s var(--ease)}
 .gl:hover,.gl:focus-visible{color:var(--red)}
 .gldef{font-size:var(--fs-lg);line-height:1.5;margin:2px 0 10px}
 /* the day's links (journal, log) and what the rule still asks */
-.dpl .dpa{margin-left:auto;display:inline-flex;gap:12px}.dpl .dpa a.dpr{margin-left:0}
-.dpl .dpo{color:var(--red)}
 /* a note on a page: smaller than the text it explains */
 #app p.note{font-size:var(--fs-sm);color:var(--soft);line-height:1.5}
 a.btn{text-decoration:none}
@@ -694,8 +639,6 @@ a.btn{text-decoration:none}
 .fav{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--faint);transition:color .2s,background .2s}
 .fav:hover{background:var(--red-a);color:var(--red)}
 .fav.on{color:var(--gold)}.fav.on svg{fill:currentColor}
-.dayhero .fav{position:absolute;top:8px;right:8px}
-.dayhero .dd{padding-right:30px}
 /* profile and rule */
 .prof{display:flex;gap:16px;align-items:flex-start;margin:18px 0 6px;padding:16px;border:1px solid var(--hair);border-radius:var(--r);background:var(--card2)}
 .pav{flex:none;width:76px;height:76px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:var(--tint)}
@@ -722,10 +665,6 @@ a.btn{text-decoration:none}
 .jrow b{flex:none;font-family:var(--sc);font-weight:500;font-size:var(--fs-sm);color:var(--red);letter-spacing:.03em;min-width:92px}
 .jrow span{color:var(--soft);font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lnav .btn:disabled{opacity:.35;cursor:default}
-.dprog{margin:14px 0 0;padding:11px 12px 8px;border:1px solid var(--hair);border-radius:var(--r2);background:var(--card)}
-.dpl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:var(--fs-sm);color:var(--soft)}
-.dpl .dpn{flex-basis:100%;color:var(--ink);text-decoration:none;font-size:var(--fs-md)}.dpl .dpn b{color:var(--red);font-weight:600}
-.dpl a.dpr{margin-left:auto;display:inline-flex;align-items:center;gap:2px;color:var(--red);text-decoration:none;font-family:var(--sc);letter-spacing:.04em;min-height:32px}
 .lnav{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 6px}
 .lnav b{font-family:var(--sc);font-weight:500;letter-spacing:.05em;color:var(--red);font-size:var(--fs-lg);min-width:8.5em;text-align:center}
 .lsum{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:var(--fs-sm);color:var(--soft);margin:4px 0 10px;text-align:center}
@@ -763,14 +702,9 @@ a.btn{text-decoration:none}
   .office .iog::before,.office .iog::after{display:none}
   .office h2.sec{break-after:avoid}.office p{break-inside:avoid}
 }
-.ocard.mem{background:var(--card);border-style:dashed}
-.ocard.mem .ti{font-size:var(--fs-base)}
-.memhd{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:var(--fs-sm);color:var(--soft)}
-.memhd b{font-weight:600;color:var(--ink)}
 .calday .memrow{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 .calday .memrow .sub b{color:var(--ink);font-weight:600}
 .calday .memrow .acts{grid-template-columns:1fr 1fr;margin-top:8px}
-.hours.two{grid-template-columns:1fr 1fr}
 .k-white{background:var(--c-white);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--soft) 45%,transparent)}.k-red{background:var(--c-red)}.k-violet{background:var(--c-violet)}.k-rose{background:var(--c-rose)}.k-green{background:var(--c-green)}.k-black{background:var(--c-black)}.k-blue{background:var(--c-blue)}
 .k-gold{background:linear-gradient(135deg,#e6c873,#b88d2c 60%,#d8b558)}.k-silver{background:linear-gradient(135deg,#eceef1,#a4a9b1 60%,#cfd3d8)}
 .k-whitem{background:linear-gradient(90deg,var(--c-white) 0 64%,var(--c-blue) 64%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--soft) 45%,transparent)}
@@ -778,7 +712,6 @@ a.btn{text-decoration:none}
 [style*="--c-whitem)"]::before{background:linear-gradient(180deg,var(--c-white) 0 66%,var(--c-blue) 66%);box-shadow:inset -1px 0 0 var(--line),inset 0 0 0 1px var(--line)}
 p.colp{margin:0 0 .7em;line-height:1.4}p.colp i.lsw{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:8px;vertical-align:middle}
 [style*="--c-white"]::before{box-shadow:inset -1px 0 0 var(--line),inset 0 0 0 1px var(--line)}
-.strip>button.on .dot.k-white{box-shadow:none}
 .devparts{display:flex;gap:6px;overflow-x:auto;padding:2px 18px 10px;max-width:var(--w);margin:0 auto;scrollbar-width:none}.devparts::-webkit-scrollbar{display:none}
 /* navigation chips (the parts of a devotion, other texts for an Hour): one look */
 .devparts button,.alts .alt{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:var(--ctl-h);padding:5px 14px;border-radius:999px;border:1px solid var(--hair);background:var(--card2);color:var(--ink);font-family:var(--body);font-size:var(--fs-sm);white-space:nowrap;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
@@ -789,6 +722,203 @@ p.colp{margin:0 0 .7em;line-height:1.4}p.colp i.lsw{display:inline-block;width:1
 .bibtx p.bibnote{font-size:.75em;opacity:.6;font-style:italic;margin-top:.4em}
 .bibtx p.pst{font-style:italic;font-size:.88em;opacity:.8}
 .bibtx sup{font-size:.62em;color:var(--red);margin-right:.25em;font-feature-settings:"lnum"}.bibtx.bles p.lv{margin:0 0 .6em}.bibtx .chn{color:var(--red);font-weight:600;font-size:.85em}
+/* Ofício Divino · estética proposta. Entra depois do CSS atual de index.html e usa as variáveis dele.
+   Partes: 1 pano (cores do tempo) · 2 frontal do dia · 3 placa "rezar agora" · 4 lista das Horas · 5 linhas · 6 novena · 7 abertura da Hora · 8 inicial · 9 movimento */
+:root{
+  --marfim:#f9ebcf; --vinho:#7a1012; --ouro:#9a6f1c;
+  --t1:240ms; --t2:420ms; --t3:900ms; --sai:cubic-bezier(.4,0,1,1); --entra:cubic-bezier(.16,.84,.3,1);
+}
+[data-theme=dark]{--ouro:var(--gold)}
+/* 1. pano: data-lit recebe o valor de colourOf(c) */
+[data-lit]{--pano:#1f4a2c;--fio:#efe6c6;--fio2:#e0bd6c;--p-ink:#fbf4e2;--p-soft:#dcdcbf;--pl:var(--marfim);--pl-ink:var(--vinho);--pl-soft:#6b4a3a;--pl-fio:#a8741a;
+  --art-bg:var(--pano);--art-gold:var(--fio2);--art-flame:#f0c765}
+[data-lit=violet]{--pano:#3a1c57;--fio:#f3e6c4;--p-soft:#d9c9e4}
+[data-lit=red]{--pano:#7a1012;--fio:#f6e6c8;--p-soft:#f0cdbc}
+[data-lit=rose]{--pano:#8f3f5c;--fio:#fdeedd;--p-soft:#fbdde2;--fio2:#f3d38a}
+[data-lit=black]{--pano:#1f1c1b;--fio:#d9d2c4;--fio2:#c9b27a;--p-soft:#c3bbae}
+[data-lit=blue]{--pano:#173f70;--p-soft:#cddcef}
+[data-lit=gold],[data-lit=white],[data-lit=silver],[data-lit=whitem]{--pano:#f3e4bd;--fio:#6b4413;--fio2:#a06a14;--p-ink:#33210d;--p-soft:#6a4d26;--pl:var(--vinho);--pl-ink:#fff6e4;--pl-soft:#f2d3bd;--pl-fio:#e0b95e;--art-flame:#c4851c}
+[data-lit=white]{--pano:#f7f0df}
+[data-lit=silver]{--pano:#e9e9e6;--fio:#4a4f57;--fio2:#6f7682;--p-ink:#22252a;--p-soft:#4e535b}
+[data-lit=whitem]{--pano:#f5f1e6;--fio:#1d4a8c;--fio2:#2f66ad;--p-ink:#16294a;--p-soft:#44597c}
+/* no escuro os panos claros viram ouro sobre noite: a cor passa do fundo para o fio */
+[data-theme=dark] :is([data-lit=gold],[data-lit=white]){--pano:#2b2213;--fio:#ecd9ae;--fio2:#dcb45c;--p-ink:#fbf1da;--p-soft:#d3c29a;--pl:var(--marfim);--pl-ink:var(--vinho);--pl-soft:#6b4a3a;--pl-fio:#a8741a;--art-flame:#f0c765}
+[data-theme=dark] [data-lit=silver]{--pano:#23262b;--fio:#d5d9e0;--fio2:#aeb6c2;--p-ink:#f2f3f5;--p-soft:#bfc4cc;--pl:var(--marfim);--pl-ink:var(--vinho);--pl-soft:#6b4a3a;--pl-fio:#a8741a}
+[data-theme=dark] [data-lit=whitem]{--pano:#14233d;--fio:#cfe0f8;--fio2:#8fb0dc;--p-ink:#f1f5fc;--p-soft:#b9cbe6;--pl:var(--marfim);--pl-ink:var(--vinho);--pl-soft:#6b4a3a;--pl-fio:#a8741a}
+[data-theme=dark] [data-lit=violet]{--pano:#2f1747}
+[data-theme=dark] [data-lit=red]{--pano:#640e10}
+
+.dwart{display:block;width:100%;height:auto;overflow:visible}
+/* a franja do frontal */
+.franja{position:absolute;left:0;right:0;top:100%;height:13px;pointer-events:none;border-top:3px solid var(--pl-fio);
+  background:repeating-linear-gradient(90deg,var(--pl-fio) 0 1.5px,transparent 1.5px 4px);-webkit-mask:linear-gradient(#000 65%,transparent);mask:linear-gradient(#000 65%,transparent)}
+
+/* 2. frontal: o dia na sua cor; arte em fio ou pintura, no mesmo lugar */
+.frontal{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;margin:14px calc(var(--pad)*-1) 30px;padding:18px var(--pad) 20px;background:var(--pano);color:var(--p-ink)}
+.frontal .data{align-self:end;padding-bottom:6px;line-height:1.2;color:var(--p-soft);font-size:var(--fs-base)}
+.frontal .data b{display:block;font-size:4.9rem;line-height:.86;font-weight:700;letter-spacing:-.03em;color:var(--p-ink);font-variant-numeric:lining-nums;margin:0 0 8px -3px}
+.frontal .data span{display:block}
+.frontal .arte{width:clamp(168px,47vw,236px);margin:0 -6px 0 0;color:var(--fio)}
+.frontal h1{grid-column:1/-1;margin:16px 0 0;font-size:clamp(1.7rem,7.4vw,2.35rem);line-height:1.08;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.frontal h1 button{font:inherit;color:inherit;letter-spacing:inherit;text-align:left;min-height:44px}
+.frontal .grau{grid-column:1/-1;margin:6px 0 0;color:var(--p-soft);font-size:var(--fs-base);line-height:1.35}
+.frontal .fav{position:absolute;left:calc(var(--pad) - 12px);top:6px;width:44px;height:44px;color:var(--p-soft)}
+.frontal .fav.on{color:var(--fio2)}
+.frontal:has(.fav){padding-top:14px}
+/* com pintura: <picture class="pintura"><img loading="lazy" decoding="async" alt="…" width height></picture> + <small class="obra"> */
+.frontal .pintura{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.frontal .pintura img{width:100%;height:100%;object-fit:cover;object-position:var(--foco,50% 25%)}
+.frontal .pintura::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,9,7,.30),rgba(14,9,7,.55) 38%,rgba(14,9,7,.86) 66%)}
+.frontal.com-pintura{--p-ink:#fff8ea;--p-soft:#efe2cc;--fio2:#f0c765;--pl:var(--marfim);--pl-ink:var(--vinho);--pl-soft:#6b4a3a}
+.frontal.com-pintura .arte{visibility:hidden}
+.frontal .obra{grid-column:1/-1;margin-top:10px;font-size:var(--fs-xs);color:var(--p-soft)}
+
+/* 3. a placa: o único botão cheio da página */
+.placa{grid-column:1/-1;position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:72px;margin-top:20px;padding:10px 18px 10px 16px;text-align:left;text-decoration:none;border-radius:6px;background:var(--pl);color:var(--pl-ink);
+  box-shadow:inset 0 0 0 1px var(--pl-fio),inset 0 0 0 4px var(--pl),inset 0 0 0 5px var(--pl-fio);--art-gold:var(--pl-fio);transition:transform var(--t1) var(--ease)}
+.placa:active{transform:scale(.985)}
+.placa:focus-visible{outline:3px solid var(--p-ink);outline-offset:3px;border-radius:6px}
+.placa .dwart{width:50px;flex:none}
+.placa b{display:block;font-size:1.42rem;line-height:1.1;font-weight:700}
+.placa small{display:block;font-size:var(--fs-sm);line-height:1.3;color:var(--pl-soft);margin-top:2px}
+.placa>span{flex:1;min-width:0}
+
+/* 4. as Horas: uma lista só, na ordem do dia */
+.sect{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 4px;font-size:1.3rem;font-weight:700;line-height:1.2}
+.sect small{font-weight:400;font-size:var(--fs-md);color:var(--soft)}
+.sect .anel{display:flex;align-items:center;gap:9px;color:var(--soft);--art-gold:var(--ouro)}
+.sect .anel .dwart{width:34px}
+.horas,.linhas{list-style:none;margin:0;padding:0}
+.horas li+li,.linhas li+li{border-top:1px solid var(--hair)}
+.horas a,.linhas a,.linhas button{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 0;color:var(--ink);text-decoration:none;text-align:left}
+.horas .dwart{width:42px;flex:none;color:var(--soft)}
+.horas .n{flex:1;font-size:var(--fs-lg);line-height:1.2}
+.horas .q{font-size:var(--fs-md);color:var(--soft)}
+.horas .feita .n{color:var(--soft)}
+.horas .ok{width:22px;height:22px;color:var(--ouro);flex:none}
+.horas .agora{position:relative}.horas .agora .n{font-weight:700;color:var(--red)}.horas .agora .dwart{color:var(--red)}
+.horas .agora::before{content:"";position:absolute;left:calc(var(--pad)*-1);top:0;bottom:0;width:4px;background:var(--fill)}
+@media (min-width:720px){.horas{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;column-gap:36px}.horas li:nth-child(4){border-top:0}
+  .horas .agora::before{left:-14px}.frontal{padding-top:26px;padding-bottom:28px;grid-template-rows:auto auto 1fr}.frontal .arte{grid-row:1/4;grid-column:2;width:264px;align-self:center}.frontal h1,.frontal .grau{grid-column:1}.frontal:has(.fav){padding-top:26px}.frontal .fav{left:auto;right:8px}}
+
+/* 5. leituras, Biblioteca e devoções em linhas: ícone em traço, uma cor, sem quadrado colorido */
+.linhas .dwicon{flex:none;width:26px;height:26px;color:var(--red)}
+.linhas .t{flex:1;min-width:0;font-size:var(--fs-lg);line-height:1.22}
+.linhas small{display:block;font-size:var(--fs-sm);line-height:1.35;color:var(--soft);margin-top:1px}
+/* os cartões .dev que existem hoje tomam a mesma forma sem mudar o HTML */
+.devs{gap:0 32px}
+.dev{border:0;border-bottom:1px solid var(--hair);border-radius:0;background:none;padding:10px 0;min-height:60px}
+.dev:hover{transform:none;box-shadow:none;background:none}
+.dev .ic{width:26px;background:none;color:var(--red)}
+.dev .t small,.dev .ar{color:var(--soft)}
+.label{text-transform:none;letter-spacing:0;font-family:var(--body);font-weight:700;font-size:1.3rem;color:var(--ink)}.label::after{display:none}
+
+/* 6. novena: um ponto por dia */
+.nove{display:flex;gap:7px;margin-top:7px}
+.nove i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--faint)}
+.nove .f{background:var(--soft);box-shadow:none}
+.nove .h{background:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 28%,transparent)}
+
+/* 7. abertura da Hora: barra do pano, ramo na margem, nome da Hora. O texto começa depois e fica limpo */
+.abre{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:18px;margin:0 calc(var(--pad)*-1) 22px;padding:34px var(--pad) 0 calc(var(--pad) - 8px)}
+.abre .faixa{position:absolute;left:0;right:0;top:0;height:9px;background:var(--pano);transform-origin:50% 0}
+.abre .ramo{grid-row:1/4;color:color-mix(in srgb,var(--ink) 78%,var(--gold));--art-bg:var(--card);--art-gold:var(--gold);--art-a:var(--c-blue);--art-b:var(--ramo,var(--fill));max-height:276px;overflow:hidden}
+.abre[data-lit=violet]{--ramo:#7a4ea3}.abre[data-lit=green]{--ramo:#4f7a4a}.abre[data-lit=rose]{--ramo:#c86a8c}.abre[data-lit=black]{--ramo:#77706a}
+.abre .sinal{width:62px;color:var(--red);--art-bg:var(--card);--art-gold:var(--gold);margin-bottom:8px}
+.abre .sinal.vela{width:54px;margin-left:-8px;color:var(--soft);--art-flame:#d9982f}
+.abre h1{margin:0;font-size:clamp(2.3rem,10.5vw,3.1rem);line-height:1;font-weight:700;letter-spacing:-.015em}
+.abre .de{margin:8px 0 0;font-size:var(--fs-lg);line-height:1.3}
+.abre .grau{margin:6px 0 0;font-size:var(--fs-md);color:var(--soft)}
+.abre .acoes{display:flex;gap:8px;margin:16px 0 0}
+.abre .acoes .btn{min-height:44px}
+
+/* 8. inicial: moldura em SVG por baixo, a letra do texto por cima */
+.office .dc.fil{border:0;background:none;color:var(--red);--art-gold:var(--gold);--art-bg:var(--card)}
+.office .dc.fil::after{display:none}
+.office .dc.fil .dwart{position:absolute;inset:0}
+.office .dc.fil span{position:relative}
+
+/* 9. movimento: só transform, opacity e stroke-dashoffset. O repouso é sempre o estado final, visível sem animação */
+@keyframes bordar{0%{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}12%{opacity:1}100%{stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes surgir{from{opacity:0}}
+@keyframes assentar{from{opacity:0;transform:translateY(10px)}}
+@keyframes descer{from{transform:scaleY(0)}}
+@keyframes acender{from{opacity:0;transform:scale(.2)}}
+@keyframes chama{0%,100%{transform:none}25%{transform:scale(.96,1.05) skewX(-2deg)}55%{transform:scale(1.03,.95) skewX(2deg)}80%{transform:scale(.98,1.03) skewX(-1deg)}}
+@keyframes ponto{from{transform:scale(.3)}60%{transform:scale(1.25)}}
+.a-flame{transform-box:fill-box;transform-origin:50% 100%}
+.bordar .a-l{animation:bordar 620ms var(--ease) both;animation-delay:calc(var(--i,0)*560ms)}
+.bordar .a-o{animation:surgir var(--t2) ease 760ms both}
+.bordar .a-glow{animation:surgir 700ms ease 1s both}
+.bordar .a-flame{animation:acender var(--t2) var(--entra) 900ms both,chama 1.8s ease-in-out 1.35s 2}
+.frontal.bordar .data,.frontal.bordar h1,.frontal.bordar .grau{animation:surgir var(--t2) ease both}
+.frontal.bordar .placa{animation:assentar var(--t2) var(--entra) 260ms both}
+.abre.bordar .faixa{animation:descer var(--t2) var(--entra) both}
+.nove.bordar .h{animation:ponto 480ms var(--entra) 200ms both}
+.r-done.nova{animation:bordar 700ms var(--ease) both}
+/* passagem de página: troca curta; entre dias, o lado diz a direção. Substitui as regras ::view-transition atuais */
+::view-transition-old(page){animation:fade 140ms var(--sai) reverse both}
+::view-transition-new(page){animation:fade var(--t1) ease 60ms both}
+html[data-dir=fwd]::view-transition-new(page){animation:inR var(--t1) var(--entra) both}
+html[data-dir=back]::view-transition-new(page){animation:inL var(--t1) var(--entra) both}
+html[data-dir=fwd]::view-transition-old(page),html[data-dir=back]::view-transition-old(page){animation:fade 140ms var(--sai) reverse both}
+.enter>*{animation:none}
+.ocard .now{animation:none}
+html[data-mov=off] *,html[data-mov=off] *::before,html[data-mov=off] *::after,html[data-mov=off]::view-transition-group(*),html[data-mov=off]::view-transition-old(*),html[data-mov=off]::view-transition-new(*){animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+
+[data-theme=dark] .strip .dot.k-violet,[data-theme=dark] .grid .cb.k-violet{background:#9a6cc8}
+.dev .t{font-size:var(--fs-lg)}
+/* ---- the pieces of the new pages, joined to what was here ---- */
+.stripw{margin-top:10px}
+.strip{gap:0;padding:0;scroll-snap-type:x proximity}
+.strip>button{scroll-snap-align:center;flex:0 0 calc((100vw - 2*var(--pad))/7);max-width:64px;min-height:62px;padding:5px 0 13px;position:relative;text-align:center;line-height:1.2;color:var(--ink)}
+.strip>button .w{display:block;font-size:var(--fs-xs);color:var(--soft)}
+.strip>button .n{display:block;font-size:var(--fs-lg);font-variant-numeric:lining-nums}
+.strip>button .dot{position:absolute;left:50%;bottom:4px;width:20px;height:4px;margin-left:-10px;border-radius:2px;transition:transform var(--t1) var(--ease)}
+.strip>button.td .n{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.strip>button.on .n{font-weight:700;color:var(--red)}.strip>button.on .w{color:var(--red)}
+.strip>button.on .dot{transform:scaleX(1.9)}
+.frontal h1 button{padding:0;margin:0;display:inline}
+.frontal h1 .sobi{width:.5em;height:.5em;border-width:1.5px}
+.frontal .grau .gl0{min-height:32px;min-width:32px;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:4px}
+.frontal .grau .sobi{display:none}.frontal .grau .mid{font-style:normal;margin:0 .5em}.frontal .grau .gl{color:inherit}
+.frontal .mais{grid-column:1/-1;margin:8px 0 0;font-size:var(--fs-sm);line-height:1.4;color:var(--p-soft)}.frontal .mais b{color:var(--p-ink);font-weight:600}
+.frontal .obs{grid-column:1/-1;margin:12px 0 0;padding:10px 0 0;border-top:1px solid color-mix(in srgb,var(--fio) 32%,transparent);display:grid;gap:6px;font-size:var(--fs-sm);line-height:1.35}
+.frontal .obs p{margin:0;display:flex;gap:9px;align-items:flex-start}.frontal .obs svg{flex:none;margin-top:1px;border-radius:50%;box-shadow:0 0 0 1.5px var(--pano),0 0 0 2.5px var(--fio)}
+.frontal .volta{position:absolute;left:calc(var(--pad) + 34px);top:8px;min-height:40px;padding:0 14px;border:1px solid color-mix(in srgb,var(--fio) 45%,transparent);border-radius:999px;color:var(--p-ink);font-size:var(--fs-sm)}
+.frontal .icosp{width:16px;flex:none}
+.prim{display:flex;align-items:center;gap:4px;margin:0 0 4px;font-size:var(--fs-md);line-height:1.3}.prim a{flex:1;padding:12px 0}.prim .ib{color:var(--soft)}
+#santo{min-height:96px}
+#santo .saintl{margin:0;padding:4px 0 0;border:0}
+#santo .saintl .sn{min-height:44px}#santo .saintl .sn small{font-family:var(--body);letter-spacing:0;font-size:var(--fs-sm)}#santo .saintl .sn span{font-size:1.3rem;font-weight:700;line-height:1.15}
+.lk62{min-height:32px}
+.horas .n small{display:block;font-size:var(--fs-xs);line-height:1.35;color:var(--soft);font-weight:400;margin-top:1px}
+.dprog{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin:8px 0 0;font-size:var(--fs-sm);color:var(--soft)}
+.dprog .dpa{display:flex;gap:18px;margin-left:auto}.dprog .dpr{display:inline-flex;align-items:center;min-height:44px;color:var(--red);text-underline-offset:3px}.dprog .dpo{color:var(--ink)}
+#altrow:empty{min-height:78px}
+.alts .altl{font-family:var(--body);letter-spacing:0;font-size:var(--fs-sm)}.alts .alt{min-height:44px}
+.dev .ic svg{width:26px;height:26px}
+.dvc>summary .ic,.mhd .ic{width:28px;background:none;color:var(--red)}
+.mst li button::before{border-color:var(--line);color:var(--soft)}.mst li button{min-height:44px}.mhd .t small{color:var(--red);text-transform:none;letter-spacing:0;font-size:var(--fs-sm)}
+.mth.now{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.nove{flex-wrap:wrap}.nove.long{gap:4px}.nove.long i{width:7px;height:7px}
+.serie{display:flex;flex-direction:column;align-items:center;gap:2px;margin:10px 0 0;font-size:var(--fs-md);color:var(--soft)}
+.abre{text-align:left}
+.abre .corpo{grid-column:2;min-width:0}.abre .sinal{grid-column:2}
+.abre .nm{font-size:inherit;font-weight:400;margin:0;line-height:inherit}.abre .of{font-size:inherit;color:inherit}
+.abre .grau .rk{font:inherit;color:inherit;letter-spacing:0}.abre .grau .rk:not(:empty)::after{content:" · "}.abre .grau .dt{font:inherit;color:inherit;margin:0}
+.abre~.ohctl{justify-content:flex-start;padding-left:54px}
+.resume{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;margin:4px 0 14px;padding:10px 16px;border:1px solid var(--red);border-radius:6px;background:var(--red-a);color:var(--red);text-align:left}
+.resume span{flex:1;line-height:1.25}.resume small{display:block;font-size:var(--fs-sm);color:var(--soft)}.resume b{font-size:var(--fs-lg)}
+.ctx{visibility:hidden}.reading .ctx{visibility:visible}
+.gl{position:relative}.gl::after{content:"";position:absolute;inset:-7px}
+h1:focus,.ohead .nm:focus{outline:none}
+.calday .memrow .acts{grid-template-columns:1fr 1fr}
+.bsh .ib:focus{outline-offset:-3px}
+@media (max-width:719px){#menuBtn{display:none}.grid .d.fr .t{display:none}.grid .d .t{font-size:.6rem!important}}
+@media (min-width:720px){.strip>button{flex-basis:64px}.stripw{justify-content:center}.abre{padding-top:44px}}
+@media print{.abre .faixa,.abre .ramo,.abre .sinal,.resume,#altrow{display:none!important}}
 </style>
 </head>
 <body class="noanim">
@@ -809,14 +939,15 @@ p.colp{margin:0 0 .7em;line-height:1.4}p.colp i.lsw{display:inline-block;width:1
   <button data-tab="search" aria-label="Buscar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>Buscar</button>
   <button data-tab="more" aria-label="Mais"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mais</button>
 </nav>
-<div id="drawer" aria-hidden="true"><div class="shade"></div><div class="panel" id="panel" role="dialog" aria-label="Menu"></div></div>
-<div id="bs" aria-hidden="true"><div class="shade"></div><div class="bsp" role="dialog"><div class="grab"></div><div class="bsh"><b id="bsT"></b><button class="ib" id="bsX" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="bsb" id="bsB"></div></div></div>
+<div id="drawer" aria-hidden="true"><div class="shade"></div><div class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Menu"></div></div>
+<div id="bs" aria-hidden="true"><div class="shade"></div><div class="bsp" role="dialog" aria-modal="true" aria-labelledby="bsT"><div class="grab"></div><div class="bsh"><b id="bsT"></b><button class="ib" id="bsX" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="bsb" id="bsB"></div></div></div>
 <div id="toast" role="status"></div>
 <button class="backtop" id="backtop" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 <script src="engine.js"></script>
 <script src="office.js"></script>
 <script src="bible.js"></script>
 <script src="export.js"></script>
+<script src="arte.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
