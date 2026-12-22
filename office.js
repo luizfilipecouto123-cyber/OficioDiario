@@ -137,7 +137,6 @@ function antHTML(a) { return a ? `<p class="ant"><span class="r">Ant.</span> ${e
 // and the reader picks one above it (vg) or includes/omits a part (iog). data-np: not remembered.
 const VG = (k, def, opts, np) => `<div class="vg" data-k="${k}" data-def="${def}"${np ? ' data-np="1"' : ''}>${opts.filter(Boolean).map(([v, l, h]) => `<div class="vo" data-v="${v}" data-l="${esc(LANG === 'pt' && l === 'English' ? 'Português' : tr(l))}">${h}</div>`).join('')}</div>`;
 const IO = (k, def, label, html, np, fold) => `<div class="iog${fold ? ' fold1' : ''}" data-k="${k}" data-def="${def ? 1 : 0}" data-l="${esc(tr(label))}"${np ? ' data-np="1"' : ''}>${html}</div>`;
-const OSEL = (k, cur, opts, label) => `<div class="osel" data-opt="${k}">${label ? `<span class="ol">${label}</span>` : ''}<div class="seg">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
 const LA = n => { const b = D.ord.latin[n - 1]; return b ? `<p class="latin">${b.h}</p>` : ''; };
 // the Latin is set like the English beside it: bold where the English is bold (said by all), red asterisks, the Gloria Patri in full
 const GLORIA_LA = () => (D.ord.latin[6] ? D.ord.latin[6].h : '');
@@ -608,15 +607,18 @@ function deadOffice(p, hour) {
   }
   return o + POST();
 }
+// the one reckoning of the Anthem of Our Lady said at the close of the day d (null from Maundy Thursday to Holy Saturday). It is said after
+// Evensong or Compline, so the eves of Advent Sunday and of Trinity Sunday already have the Anthem of the season their First Evensong opens
+const MARIAN = { alma: 'Alma Redemptoris Mater', ave: 'Ave Regina caelorum', easter: 'Regina caeli', salve: 'Salve Regina' };
+function marianOf(d) {
+  const f = E.frame(d);
+  if (d <= E.mk(f.start + 1, 2, 2) || d >= E.add(f.nextA1, -1)) return 'alma';
+  if (d < E.add(f.palm, 4)) return 'ave';
+  if (d < f.E) return null;
+  return d < E.add(f.trin, -1) ? 'easter' : 'salve';
+}
 function marian(p, where) {
-  const A = 'anthems', t = p.cel.t, d = p.date, f = t.f;
-  let r;
-  const cand = E.mk(f.start + 1, 2, 2);
-  if (t.season === 'Easter' && !(d >= E.add(f.trin, -1))) r = 'easter';
-  else if (d <= cand || t.season === 'Advent' || t.season === 'Christmas') r = 'alma';
-  else if (d < E.add(f.palm, 3) || (t.lent || t.prelent) && d <= E.add(f.palm, 3)) r = 'ave';
-  else if (d >= E.add(f.palm, 3) && d < f.E) r = null;
-  else r = 'salve';
+  const A = 'anthems', t = p.cel.t, d = p.date, f = t.f, r = marianOf(d);
   if (!r) return SEC('Anthem of the Blessed Virgin Mary', 'marian') + rub('From Maundy Thursday to Easter the Anthem is omitted.');
   const xm = d >= E.add(f.xmas, -1) || t.season === 'Christmas' || t.season === 'Epiphany' || t.season === 'Pre-Lent';
   const X = {
@@ -650,5 +652,5 @@ function render(p, hour) {
   // a sub-heading that only repeats its section heading is dropped
   return html.replace(/(<h2 class="sec"[^>]*>([^<]+)<\/h2>)<h3 class="sub">\2<\/h3>/g, '$1');
 }
-G.DWOffice = { gloria: () => { setLang(); return GPP(); }, psHead: (l, i) => PSH(l, i), ordLang() { setLang(); return ORD; }, refPT: r => { setLang(); return refPT(r); }, lessonPT: r => lessonPT(r), psPT: r => { setLang(); return psPT(r); }, render, findHymn, bookName, litanyHTML: p => { setLang(); return litanyHTML(p, false); }, dead: (p, hour) => { setLang(); return deadOffice(p, hour); }, hdev: k => { setLang(); return HDEV1(k); }, latin: LA, tr, TRMISS, resetPT: () => { ORDPT = null; } };
+G.DWOffice = { marianOf, MARIAN, gloria: () => { setLang(); return GPP(); }, psHead: (l, i) => PSH(l, i), ordLang() { setLang(); return ORD; }, refPT: r => { setLang(); return refPT(r); }, lessonPT: r => lessonPT(r), psPT: r => { setLang(); return psPT(r); }, render, findHymn, bookName, litanyHTML: p => { setLang(); return litanyHTML(p, false); }, dead: (p, hour) => { setLang(); return deadOffice(p, hour); }, hdev: k => { setLang(); return HDEV1(k); }, latin: LA, tr, TRMISS, resetPT: () => { ORDPT = null; } };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -286,6 +286,7 @@ button.chip.datec{cursor:pointer;color:var(--ink);min-height:32px}.chip.datec sv
 .ficha .fr{display:grid;grid-template-columns:7.5em 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
 .ficha dt{font-family:var(--sc);font-size:var(--fs-sm);letter-spacing:.05em;color:var(--red)}
 .ficha dd{margin:0;line-height:1.45}
+.ficha.movd .lk{display:block;min-height:32px;text-align:left}
 .ficha .lk{padding:0;background:none;border:0;font:inherit;color:var(--red);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .office .coll{text-indent:0}
 details.lat{margin:.4rem 0 1rem}details.lat .latin{margin:.4rem 0 0;font-style:italic;color:var(--soft)}
@@ -385,7 +386,6 @@ details.lat summary{cursor:pointer;color:var(--red);font-size:var(--fs-sm);font-
 .office .iob>.iobi{overflow:hidden;min-height:0}
 /* while a part is included, a thin rule on the left marks how far it goes */
 .office .iog.in>.iob>.iobi{padding:.1rem 0 .1rem 14px;margin:.2rem 0 0 1px;border-left:2px solid var(--red-b)}
-.office .osel{display:flex;justify-content:center;margin:1rem 0}
 
 /* =========================================================
    Calendar
@@ -424,6 +424,7 @@ details.lat summary{cursor:pointer;color:var(--red);font-size:var(--fs-sm);font-
 .legend i.lsw{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
 .calday .nm i{flex:none;width:11px;height:11px;border-radius:50%;margin-top:.38em}
 .calday .sub{font-size:var(--fs-sm);color:var(--soft)}
+.calday .sub .sob{text-decoration:underline;text-underline-offset:3px;padding:7px 0;margin:-7px 0}.legend[data-colours]{cursor:pointer}
 .calday .obsl{font-size:var(--fs-sm);margin:10px 0 0;display:grid;gap:5px}
 .calday .obsl p{margin:0;display:flex;gap:7px;align-items:flex-start}.calday .obsl svg{flex:none;margin-top:3px}
 .calday .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
@@ -468,7 +469,7 @@ details.acc[open]>.accb{animation:up .35s var(--ease)}
 .office.start .words{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .office.start .words button{border:1px solid var(--hair);background:var(--card);border-radius:999px;padding:4px 12px;color:var(--ink);transition:all .2s}
 .office.start .words button.on{border-color:var(--red);color:#fff;background:var(--fill)}
-.office.start .wd{text-align:center;margin-top:12px;min-height:3em}
+.office.start .wd{text-align:center;margin-top:12px;min-height:7.5em}
 
 /* =========================================================
    Drawer (menu) and bottom sheet
@@ -486,10 +487,6 @@ details.acc[open]>.accb{animation:up .35s var(--ease)}
 .panel .ln{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 8px;border-radius:10px;font-size:var(--fs-md);transition:background .2s,transform .2s var(--ease)}
 .panel .ln svg{flex:none;color:var(--red)}
 .panel .ln:hover{background:var(--red-a);transform:translateX(3px)}
-.panel .row{padding:8px 6px}
-.panel .row label{display:block;font-size:var(--fs-sm);color:var(--soft);margin:0 0 6px}
-.panel .row .seg{display:flex;flex-wrap:wrap}
-.panel .row .seg button{flex:1 1 auto;font-size:var(--fs-sm);padding:5px 10px}
 .panel .note{font-size:var(--fs-xs);color:var(--faint);line-height:1.45;margin:4px 6px}
 #drawer .panel>*{opacity:0;transform:translateX(16px);transition:opacity .3s,transform .4s var(--ease)}
 #drawer.open .panel>*{opacity:1;transform:none}
@@ -681,7 +678,7 @@ a.btn{text-decoration:none}
    Print
    ========================================================= */
 @media print{
-  header.top,.tabbar,#drawer,#bs,#toast,.backtop,.side,.topbar,.ohctl,.dnav,.pills,.ioh,.osel,footer.foot{display:none!important}
+  header.top,.tabbar,#drawer,#bs,#toast,.backtop,.side,.topbar,.ohctl,.dnav,.pills,.ioh,footer.foot{display:none!important}
   body,html{background:#fff!important;color:#000}
   .layout{display:block;padding:0}.sheet{box-shadow:none;border-radius:0}
   #app{padding:0}
@@ -1149,6 +1146,7 @@ html[data-mov=off] .hpan.abre-se{animation:none}@media (prefers-reduced-motion:r
 <script src="bible.js"></script>
 <script src="export.js"></script>
 <script src="arte.js"></script>
+<script src="glossario.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

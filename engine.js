@@ -6,7 +6,7 @@ const DAY = 864e5;
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const ORDN = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-First', 'Twenty-Second', 'Twenty-Third', 'Twenty-Fourth', 'Twenty-Fifth', 'Twenty-Sixth'];
-const OPT = { region: 'US', epiphany: 'sunday', ascension: 'thursday', corpus: 'sunday', psalter: 'lectionary', optional: true, lay: true, suffrages: 'A', foreoffice: 'none', compline: true, complinePs: 'weekly', creed: 'apostles', daytimeCollect: 'hour', marian: true, hymns: 'festal' };
+const OPT = { region: 'US', epiphany: 'sunday', ascension: 'thursday', corpus: 'sunday', psalter: 'lectionary', optional: true, lay: true, suffrages: 'A', foreoffice: 'none', compline: true, complinePs: 'weekly', daytimeCollect: 'hour', hymns: 'festal' };
 
 // ---------- dates ----------
 const mk = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
@@ -120,7 +120,7 @@ function temporal(d) {
   // Eastertide
   if (d < f.trin) {
     S({ season: 'Easter', easter: true, color: 'white' });
-    if (OPT.region === 'BR') { const a25 = mk(d.getUTCFullYear(), 4, 25), lm = iso(a25) === iso(f.E) ? add(f.E, 2) : a25; if (iso(d) === iso(lm)) { t.rogation = true; t.litMaior = true; } } // Brazil, 1962: the Greater Litany
+    if (OPT.region === 'BR') { const a25 = mk(d.getUTCFullYear(), 4, 25), lm = iso(a25) === iso(f.E) || iso(a25) === iso(add(f.E, 1)) ? add(f.E, 2) : a25; if (iso(d) === iso(lm)) { t.rogation = true; t.litMaior = true; } } // Brazil, 1962: the Greater Litany
     const ew = Math.floor(dd(f.E) / 7) + 1;
     if (ew === 1) return S({ name: w === 0 ? 'Easter Day' : `${WDL[w]} in the Octave of Easter`, prec: w === 0 ? 1 : 2, octave: true, lect: ['Easter Day', WD[w]], prop: w === 0 ? ['EASTER DAY'] : [`${WDL[w].toUpperCase()} IN THE OCTAVE OF EASTER`, 'EASTER DAY'], solemnity: w === 0 });
     if (iso(d) === iso(f.asc)) return S({ name: 'The Ascension of the Lord', prec: 2, lect: ['Ascension Day', 'day'], prop: ['THE ASCENSION OF THE LORD'], solemnity: true, lord: true });
@@ -418,7 +418,6 @@ function lessonsFor(day) { // returns {mp, ep, L1..E2}
 // ---------- Portuguese names and the CNBB name of the day ----------
 const PTW = { Sunday: 'domingo', Monday: 'segunda-feira', Tuesday: 'terça-feira', Wednesday: 'quarta-feira', Thursday: 'quinta-feira', Friday: 'sexta-feira', Saturday: 'sábado' };
 const PTN = { First: 1, Second: 2, Third: 3, Fourth: 4, Fifth: 5, Sixth: 6, Seventh: 7, Eighth: 8, Ninth: 9, Tenth: 10, Eleventh: 11, Twelfth: 12, Thirteenth: 13, Fourteenth: 14, Fifteenth: 15, Sixteenth: 16, Seventeenth: 17, Eighteenth: 18, Nineteenth: 19, Twentieth: 20 };
-const PTM = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const PTFIX = { 'Ash Wednesday': 'Quarta-feira de Cinzas', 'Christmas Eve': 'Véspera de Natal', 'Easter Day': 'Dia de Páscoa', 'Good Friday': 'Sexta-feira Santa', 'Holy Saturday': 'Sábado Santo', 'Maundy Thursday': 'Quinta-feira Santa', 'Our Lord Jesus Christ, King of the Universe': 'Nosso Senhor Jesus Cristo, Rei do Universo', 'Quinquagesima': 'Quinquagésima', 'Septuagesima': 'Septuagésima', 'Sexagesima': 'Sexagésima', 'Solemnity of Mary, the Holy Mother of God': 'Solenidade de Maria, Santa Mãe de Deus', 'The Ascension of the Lord': 'Ascensão do Senhor', 'The Baptism of the Lord': 'Batismo do Senhor', 'The Day of Pentecost (Whitsunday)': 'Dia de Pentecostes', 'The Epiphany of the Lord': 'Epifania do Senhor', 'The Holy Family of Jesus, Mary, and Joseph': 'Sagrada Família de Jesus, Maria e José', 'The Holy Innocents, Martyrs': 'Santos Inocentes, mártires', 'The Most Holy Body and Blood of Christ (Corpus Christi)': 'Santíssimo Corpo e Sangue de Cristo (Corpus Christi)', 'The Most Sacred Heart of Jesus': 'Sacratíssimo Coração de Jesus', 'The Nativity of the Lord (Christmas Day)': 'Natividade do Senhor (Dia de Natal)', 'Trinity Sunday': 'Domingo da Santíssima Trindade', 'St. John, Apostle & Evangelist': 'São João, apóstolo e evangelista', 'St. Stephen, the First Martyr': 'Santo Estêvão, o primeiro mártir' };
 const ORDM = ['', 'Primeiro', 'Segundo', 'Terceiro', 'Quarto', 'Quinto', 'Sexto', 'Sétimo', 'Oitavo', 'Nono', 'Décimo'];
 function ordPT(k, fem) {

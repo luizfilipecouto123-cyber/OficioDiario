@@ -2,10 +2,10 @@
 // Start-up files are kept at install; everything else (the Bible, the Martyrology, the Mass) is kept as it is opened.
 // A file is answered from the copy and refreshed behind it, so a new publication reaches the reader at the next opening.
 // VERSION is set by tools/site_sync.sh at each publication; a new version clears the start-up files, but not the books already opened (BOOKS).
-const VERSION = '202612220538-29ad8c0';
+const VERSION = '202612220629-40041c0';
 const CACHE = 'oficio-' + VERSION, BOOKS = 'oficio-livros';
 const isBook = u => /\/data\/(bible|martyr|missa|sobre\/[st])|\/(fonts|img)\//.test(u);
-const CORE = ['data/sobre/index.json', './', 'index.html', 'app.js', 'engine.js', 'office.js', 'arte.js', 'data/imagens.json', 'bible.js', 'export.js', 'fonts.css', 'emblem.svg', 'pattern.svg',
+const CORE = ['data/sobre/index.json', './', 'index.html', 'app.js', 'engine.js', 'office.js', 'arte.js', 'glossario.js', 'data/imagens.json', 'bible.js', 'export.js', 'fonts.css', 'emblem.svg', 'pattern.svg',
   'manifest.webmanifest', 'icon-192.png', 'data/ordinary.json', 'data/propers.json', 'data/hymns.json', 'data/lectionary.json',
   'data/psalter.json', 'data/sanctorale.json', 'data/pt.json', 'data/devotions.json', 'data/meditations.json', 'data/no/lect.json'];
 self.addEventListener('install', e => {
