@@ -1102,11 +1102,23 @@ footer.foot{color:var(--soft)}footer.foot::before{content:"";display:block;width
 .horas .fim a{flex-direction:row;align-items:stretch}
 .horas .fim .hceu{width:calc((100% - 10px)/3);height:auto;min-height:68px;border-bottom:0;border-right:2px solid #d9b35b}
 .horas .fim .dwart{width:60px}.horas .fim .n{align-self:center;padding:10px 14px}
-.horas .agora a{border-color:#d9b35b;box-shadow:0 0 0 2px #d9b35b,var(--sh1);background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 16%,var(--card2)),var(--card2))}
+.horas .sel>a{border-color:#d9b35b;box-shadow:0 0 0 2px #d9b35b,var(--sh1)}
+.horas .agora>a{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 16%,var(--card2)),var(--card2))}
 .horas .agora .n{color:var(--red)}
 .horas .ja{margin-top:3px;font-style:normal}
 .hceu .ok{position:absolute;left:6px;top:6px;width:24px;height:24px;padding:4px;border-radius:50%;background:var(--il-verde);color:#fdf3dc;box-shadow:inset 0 0 0 1.5px #e3bf6b}
-.horas .feita a{background:color-mix(in srgb,var(--il-verde) 13%,var(--card2))}
+.horas .feita>a{background:color-mix(in srgb,var(--il-verde) 13%,var(--card2))}
+/* the two groups, and the ways to pray the Hour selected */
+.hsub{margin:18px 2px 8px;font-family:var(--sc);font-weight:500;font-size:var(--fs-base);letter-spacing:.06em;color:var(--soft)}.sect+.hsub{margin-top:0}
+.horas .hpan{grid-column:1/-1;position:relative;display:grid;border:1px solid #d9b35b;border-top:3px solid #d9b35b;border-radius:12px;background:var(--card2);--px:25%}
+.hpan[data-p="4"]{--px:75%}.hpan:is([data-p="1"],[data-p="5"]){--px:16.6%}.hpan[data-p="2"]{--px:50%}.hpan[data-p="3"]{--px:83.4%}
+.hpan{scroll-margin:70px 0 96px}
+.hpan::before{content:"";position:absolute;left:var(--px);top:-10px;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:#d9b35b;border-radius:2px}
+.horas .hop{display:flex;flex-direction:row;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none}
+.horas .hop1{border-top:0;border-radius:9px 9px 0 0;background:var(--ceu);color:#fdf3dc}.horas .hop1:last-child{border-radius:9px}
+.hop span{flex:1;min-width:0}.hop b{display:block;font-size:var(--fs-lg);line-height:1.2}.hop small{display:block;font-size:var(--fs-sm);line-height:1.35;color:var(--soft)}.hop1 small{color:inherit}.hop svg{flex:none;width:18px;height:18px;opacity:.75}
+.hpan.abre-se{animation:hpan .22s var(--ease)}@keyframes hpan{from{opacity:0;transform:translateY(-6px)}}
+html[data-mov=off] .hpan.abre-se{animation:none}@media (prefers-reduced-motion:reduce){.hpan.abre-se{animation:none}}
 @media (min-width:720px){.horas{gap:14px}.hceu{height:92px}.horas .n{padding:12px 16px 14px}}
 </style>
 </head>
