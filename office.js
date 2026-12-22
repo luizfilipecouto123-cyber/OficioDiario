@@ -283,6 +283,8 @@ function psalmsHTML(p, gpNote) {
   let o = '';
   if (!p.psalms.length) return rub('No Psalms are appointed.');
   if (!gpNote) o += rub('The Gloria Patri is omitted today.');
+  // the Thursday the Table leaves without Psalms or Lessons when the Ascension is kept on the Sunday
+  if (p.lectMoved && OPT.psalter !== '30day') o += rub(LANG === 'pt' ? 'Guardada a Ascensão no domingo, a Tabela não indica Salmos nem Leituras para esta quinta-feira. Tomam-se os do Sétimo Domingo da Páscoa, cujo lugar a solenidade ocupa.' : 'When the Ascension is kept on the Sunday, the Table gives no Psalms or Lessons for this Thursday. Those of the Seventh Sunday of Easter are taken, whose place the Solemnity takes.');
   const head = o, src = `<p class="srcp">${esc(LANG === 'pt' ? srcPT(p.psalmSource) : p.psalmSource.replace(/^The /, ''))}</p>`;
   const items = [];
   for (const x of p.psalms) for (const part of String(x).split(/,\s*(?=\d)/)) psJoin(items, part.trim());

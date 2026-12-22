@@ -136,6 +136,9 @@ function temporal(d) {
     }
     if (ew === 6 && afterAsc) return S({ name: `${WDL[w]} after the Ascension`, prec: 13, lect: ['Ascension Day', WD[w]], prop: ['THE ASCENSION OF THE LORD'] });
     if (ew === 6 && w <= 3 && w >= 1) t.rogation = true;
+    // the Ascension kept on the Sunday: the Table has Psalms and Lessons for Friday and Saturday (under Ascension Day), none for this Thursday,
+    // which takes those of the Seventh Sunday of Easter, whose place the Solemnity takes (Directory 48 leaves it to the Officiant)
+    if (ew === 6 && w >= 4 && OPT.ascension === 'sunday') return S({ name: `${WDL[w]} in the Sixth Week of Easter`, prec: 13, lect: w === 4 ? ['Easter 7', 'Sun'] : ['Ascension Day', WD[w]], lectMoved: w === 4, prop: ['THE SIXTH SUNDAY OF EASTER'] });
     if (ew === 7) return S({ name: `${WDL[w]} in the Seventh Week of Easter`, prec: 13, lect: ['Easter 7', WD[w]], prop: ['SEVENTH SUNDAY OF EASTER'] });
     return S({ name: (t.rogation ? 'Rogation ' : '') + `${WDL[w]} in the ${ORDN[ew]} Week of Easter`, prec: t.rogation ? 10 : 13, lect: ['Easter ' + ew, WD[w]], prop: [`THE ${ORDN[ew].toUpperCase()} SUNDAY OF EASTER`] });
   }
@@ -639,12 +642,15 @@ function plan(d, office) {
     // Eve propers (sanctorale eve entries, or temporal eves), otherwise the current day's evening lessons
     if (cel.sanct) { const ev = sanctLect(cel.sanct, true); if (ev) ld = ev; }
     if (!ld && ct.lect) { const e = lectEntry(EVEOF[ct.lect[0]] || 'Eve of ' + ct.lect[0]) || (ct.lect[0] === 'Christmas Day' ? lectEntry('Christmas Eve') : null); if (e) ld = e.days[0]; }
+    // the Eve of the Ascension stands in the Table under the Wednesday (its second Lessons, "or"): on the Saturday, when the feast is kept on the Sunday
+    if (!ld && ct.lect && ct.lect[0] === 'Ascension Day' && OPT.ascension === 'sunday') { const e = lectDay(['Easter 6', 'Wed']), or = s => s.split(' or ')[1] || s; ld = Object.assign({}, e, { lessons: { E1: or(e.lessons.E1), E2: or(e.lessons.E2) } }); }
   }
   if (!ld) {
     const base = office === 'evening' && o.firstEvensong ? c : cel;
     if (base.sanct && base.sanct.prec <= 7) ld = sanctLect(base.sanct, false);
     if (!ld && base.t.sanctEntry) ld = sanctLect(base.t.sanctEntry, false);
     if (!ld) ld = lectDay(base.t.lect);
+    if (ld && base.t.lectMoved && !(base.sanct && base.sanct.prec <= 7)) o.lectMoved = true;
     if (ld && base.t.xEve && !base.t.sunday) ld = Object.assign({}, ld, { psalms: Object.assign({}, ld.psalms, { mp: lectEntry('Christmas Eve').days[0].psalms.mp }) }); // the Table (p. 37) gives 24 December its own Psalms at Mattins, the Lessons of the weekday
     if (ld && base.t.lect && base.t.lect[2] === 'eccles') { const reg = lectDay([base.t.lect[0], base.t.lect[1]]); if (reg) ld = Object.assign({}, reg, { lessons: Object.assign({}, reg.lessons, { L1: ld.lessons.L1, E1: ld.lessons.E1 }) }); }
   }
@@ -682,7 +688,7 @@ const PSWEEK = {};
 // n: 1 to 7, or null outside the course; own: the Psalms are those of a feast or of a day with an entry to itself (as plan() chooses them)
 function psalterWeek(d) {
   const c = celebration(d), t = c.t, [e, k] = t.lect || [];
-  const own = !!(c.sanct && c.sanct.prec <= 7 && sanctLect(c.sanct) || t.sanctEntry && sanctLect(t.sanctEntry)) || t.xEve && !t.sunday || k === 'day' && e !== 'Shrove Tues' && e !== 'Mon after Lent 1';
+  const own = !!(c.sanct && c.sanct.prec <= 7 && sanctLect(c.sanct) || t.sanctEntry && sanctLect(t.sanctEntry)) || t.xEve && !t.sunday || !!t.lectMoved || k === 'day' && e !== 'Shrove Tues' && e !== 'Mon after Lent 1';
   const ld = lectDay([e, k]); // where the Table prints no Psalms (Easter 6 from Thursday, when the Ascension is kept on the Sunday) there is no week to tell
   return { n: ld && ld.psalms && PSWEEK[e] || null, own };
 }
