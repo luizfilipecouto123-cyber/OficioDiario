@@ -44,6 +44,7 @@ function blk(off, n, cls) {
   return `<p class="${cls || ''}">${alleluias(expandGP(b.h))}</p>`;
 }
 function rng(off, a, b, skip) { let o = ''; for (let i = a; i <= b; i++) if (!(skip && skip.includes(i))) o += blk(off, i); return o; }
+const plain = h => h.replace(/<[^>]+>/g, '').trim();
 const rub = t => `<p class="rub">${tr(t)}</p>`;
 // Private devotions at Compline (asked by the user): preparation for death, abandonment to Providence, acceptance of death
 const DEATHPREP = () => LANG === 'pt'
@@ -117,7 +118,11 @@ const HDEVS = {
       '<p>I am lying down to-night as beseems<br>in the fellowship of Christ, son of the Virgin of ringlets,<br>in the fellowship of the gracious Father of glory,<br>in the fellowship of the Spirit of powerful aid.</p><p>I am lying down to-night with God,<br>and God to-night will lie down with me;<br>I will not lie down to-night with sin, nor shall<br>sin nor sin’s shadow lie down with me.</p><p>I am lying down to-night with the Holy Spirit,<br>and the Holy Spirit this night will lie down with me;<br>I will lie down this night with the Three of my love,<br>and the Three of my love will lie down with me.</p>'))]
   ]
 };
-const HDEV = hour => (HDEVS[hour] || []).map(([k, en, pt, f]) => IO(k, 0, LX(en, pt), `<h3 class="sub">${LX(en, pt)}</h3>${f()}`)).join('');
+// discreet links from one prayer to another, not part of the text (.xskip: left out of the export)
+const ELOS = L => `<p class="elos xskip">${L.map(([h, en, pt]) => `<a data-volta href="${h}">${LX(en, pt)}</a>`).join('')}</p>`;
+// after the Act of Contrition at Compline: the night prayers and the Confession of the Method. Nothing of the examination is kept
+const ELO = { 'hd-contrition': () => ELOS([['#/dev/metodo/2', 'More prayers for the night', 'Outras orações da noite'], ['#/dev/metodo/4', 'To prepare for Confession', 'Preparar-se para a Confissão']]) };
+const HDEV = hour => (HDEVS[hour] || []).map(([k, en, pt, f]) => IO(k, 0, LX(en, pt), `<h3 class="sub">${LX(en, pt)}</h3>${f()}${ELO[k] ? ELO[k]() : ''}`)).join('');
 // one devotion of the Hours by its key, for the Devocionário's page of them (devotions.json 'horas': ['HDEV', key])
 const HDEV1 = k => {
   if (k === 'compline-death') return DEATHPREP();
@@ -178,6 +183,14 @@ const laFill = h => h.replace(/__LA(\d+)__/g, (m, n) => LA(+n));
 const PRE = () => NOPP ? '' : IO('pre', 0, 'Prayers before Divine Service', VG('la-pre', 'en', [['en', 'English', LANG === 'pt' ? PRE_PT : PRE_EN], ['la', 'Latina', laFill(PRE_LA)]]), true, true);
 const POST = () => NOPP ? '' : IO('post', 0, 'Prayers after Divine Service', VG('la-post', 'en', [['en', 'English', LANG === 'pt' ? POST_PT : POST_EN], ['la', 'Latina', laFill(POST_LA)]]), true, true);
 let GP = '<p class="gp">' + GPEN + '</p>';
+// The Angelus before Mattins, Sext and Evensong ("daily before the Offices, at morning, noon, and evening": anthems 43; Directory 34 and
+// daytime 55 for noon), in Eastertide through Whitsun Week the Regina Caeli: a closed fold, remembered for each Hour. The texts are those of
+// the pages #/text/angelus and #/text/anthems. The book makes no exception for the Triduum (custom silences the bell, not the prayer).
+const ANGELUS = (hour, t) => {
+  const a = t.easter ? `<h2 class="sec" id="angelus">${plain(B('anthems', 24).h)}</h2>` + anthemBody('easter')
+    : `<h2 class="sec" id="angelus">${LX('The Angelus', 'O Ângelus')}</h2>` + (hour === 'sext' ? '' : rng('anthems', 43, 43)) + rng('anthems', 44, 50);
+  return IO('angelus-' + hour, 0, t.easter ? 'Regina Caeli' : LX('The Angelus', 'O Ângelus'), a, false, true);
+};
 
 
 // Portuguese: references in the form of the CNBB Bible (Is 6,1-8; 1Cor 15) and Psalms in the double numbering (Sl 118(119))
@@ -189,7 +202,7 @@ function refPT(r) {
     .replace(/(\d):(\d)/g, '$1,$2').replace(/–/g, '-').replace(/:end\b|-end\b/g, m => m[0] === ':' ? ',fim' : '-fim').replace(/\bend\b/g, 'fim').replace(/ or /g, ' ou ');
 }
 const VG_PS = n => { n = +n; if (n <= 8 || n >= 148) return String(n); if (n === 9) return '9A(9)'; if (n === 10) return '9B(10)'; if (n <= 113) return `${n - 1}(${n})`; if (n === 114) return '113A(114)'; if (n === 115) return '113B(115)'; if (n === 116) return '114-115(116)'; if (n <= 146) return `${n - 1}(${n})`; return '146-147(147)'; };
-function psPT(s) { if (LANG !== 'pt' || !s) return s; return String(s).replace(/\b(\d{1,3})(?=(:|,|\b))/g, (m, n, after, off, str) => (str[off - 1] === ':' || str[off - 1] === '–' || str[off - 1] === '-' && /:\d+[–-]$/.test(str.slice(0, off))) ? m : VG_PS(n)).replace(/(\))?:(\d)/g, '$1,$2').replace(/–/g, '-'); }
+function psPT(s) { if (LANG !== 'pt' || !s) return s; return String(s).replace(/\b(\d{1,3})(?=(:|,|\b))/g, (m, n, after, off, str) => (str[off - 1] === ':' || /:\d+[a-d]?[–-]$/.test(str.slice(0, off))) ? m : VG_PS(n)).replace(/(\))?:(\d)/g, '$1,$2').replace(/–/g, '-').replace(/ or /g, ' ou '); }
 
 // Bible book names for the announcement of the Lessons
 const BOOKS = { Gen: 'Genesis', Ex: 'Exodus', Lev: 'Leviticus', Num: 'Numbers', Deut: 'Deuteronomy', Josh: 'Joshua', Judg: 'Judges', Ruth: 'Ruth', 'Sam': 'Samuel', Kings: 'Kings', Chron: 'Chronicles', Ezra: 'Ezra', Neh: 'Nehemiah', Tob: 'Tobit', Jdt: 'Judith', Esth: 'Esther', Mac: 'Maccabees', Job: 'Job', Ps: 'Psalms', Prov: 'Proverbs', Eccles: 'Ecclesiastes', Song: 'the Song of Songs', Wis: 'Wisdom', Sir: 'Ecclesiasticus', Is: 'Isaiah', Jer: 'Jeremiah', Lam: 'Lamentations', Bar: 'Baruch', Ezek: 'Ezekiel', Dan: 'Daniel', Hos: 'Hosea', Joel: 'Joel', Amos: 'Amos', Obad: 'Obadiah', Jon: 'Jonah', Mic: 'Micah', Nah: 'Nahum', Hab: 'Habakkuk', Zeph: 'Zephaniah', Hag: 'Haggai', Zech: 'Zechariah', Mal: 'Malachi', Mt: 'Matthew', Mk: 'Mark', Lk: 'Luke', Jn: 'John', Acts: 'the Acts of the Apostles', Rom: 'Romans', Cor: 'Corinthians', Gal: 'Galatians', Eph: 'Ephesians', Phil: 'Philippians', Col: 'Colossians', Thes: 'Thessalonians', Tim: 'Timothy', Tit: 'Titus', Philem: 'Philemon', Philm: 'Philemon', Heb: 'Hebrews', Jas: 'James', Pet: 'Peter', Jude: 'Jude', Rev: 'Revelation' };
@@ -215,19 +228,29 @@ const BIB = (k, r) => r ? `<div class="bib" data-k="${k}" data-r="${esc(r)}"></d
 const ENPS = (off, n) => { const h = (D.ord[off][n - 1] || {}).h || ''; const m = String(h).match(/Psalm (\d[\d:–\-, ]*)/); return m ? m[1].replace(/[^\d]+$/, '') : ''; };
 // the Gloria Patri after a Psalm or Canticle, in its two lines (the same helper serves the devotions)
 const GPP = () => `<p class="gpps">${GPS().replace(/^(.*?(?:Holy Ghost|Espírito Santo)[.:])\s*/, '$1<br>')}</p>`;
+// where the whole Psalm or chapter of a reference is read (#/bib/…): a Psalm without its verses; of a Lesson the chapter in which it begins
+// (Jude, Obadiah… are one chapter). app.js keeps the place in the Hour for the return (data-volta)
+const wholePs = r => String(r).replace(/[()]/g, '').replace(/:\d+[a-d]?(?:[–-]\d+[a-d]?)?/g, '');
+function wholeCh(r) {
+  const P = G.DWBible && G.DWBible.parse(r), m = String(r).match(/(?:[1-3] )?[A-Z][a-z]+/); if (!P || !m) return null;
+  return m[0] + ' ' + ([36, 64, 70, 71, 72].includes(P.book) ? '1:1-end' : P.spans[0][0]);
+}
+const TOBIB = (ref, label, cls) => ref ? `<a class="${cls}" data-volta href="#/bib/${encodeURIComponent(ref)}" aria-label="${plain(label)}: ${LX('open the whole text', 'abrir o texto inteiro')}">${label}</a>` : label;
+// "100 or 116–117": each alternative is its own link
+const psl = (l, ref) => { const R = String(ref).split(' or '); return R.length < 2 ? TOBIB('Ps ' + wholePs(ref), l, 'ps') : R.map(r => TOBIB('Ps ' + wholePs(r), LX('Psalm ', 'Salmo ') + esc(psPT(r)), 'ps')).join(` <span class="r">${LX('or', 'ou')}</span> `); };
 // a Psalm heading: the number in the red label, the Latin incipit under it
-function PSH(label, inc) {
+function PSH(label, inc, ref) {
   let l = String(label), i = inc || '';
   if (!i) { const m = l.match(/^(.*?\d[\d():,–\-]*)\.\s*(.+)$/); if (m) { l = m[1]; i = m[2]; } }
   i = i.replace(/<\/?i>/g, '').replace(/\.\s*$/, '');
-  return `<ul class="pslist"><li><span class="ps">${l}</span>${i ? `<span class="inc">${i}</span>` : ''}</li></ul>`;
+  return `<ul class="pslist"><li>${ref ? psl(l, ref) : `<span class="ps">${l}</span>`}${i ? `<span class="inc">${i}</span>` : ''}</li></ul>`;
 }
-const PSI = (off, n, gp) => PSH(B(off, n).h) + BIB('ps', ENPS(off, n)) + (gp && GPOK ? GPP() : '');
+const PSI = (off, n, gp) => PSH(B(off, n).h, '', ENPS(off, n)) + BIB('ps', ENPS(off, n)) + (gp && GPOK ? GPP() : '');
 function lessonHTML(off, n, ref, title, alt) {
   let o = H(title);
   if (!ref) return o + rub('No Lesson is appointed in the Table of Lessons for this Office.');
   const opts = String(ref).split(/\s+or\s+/);
-  o += `<p class="ref">${opts.map(x => esc(refPT(x))).join(` <span class="r">${LX('or', 'ou')}</span> `)}</p>`;
+  o += `<p class="ref">${opts.map(x => TOBIB(wholeCh(x), esc(refPT(x)), 'tobib')).join(` <span class="r">${LX('or', 'ou')}</span> `)}</p>`;
   if (LANG === 'pt') o += `<p><span class="spk">Leitor</span> ${esc(lessonPT(opts[0]))}.</p>`;
   else o += `<p><span class="spk">Lector</span> A Lesson from ${esc(bookName(opts[0]))}.</p>`;
   o += opts.length > 1 ? VG(`les-${off}-${n}`, '0', opts.map((x, i) => [String(i), refPT(x), BIB('les', x)]), true) : BIB('les', opts[0]);
@@ -242,8 +265,9 @@ function psalmsHTML(p, gpNote) {
   if (!gpNote) o += rub('The Gloria Patri is omitted today.');
   o += `<p class="srcp">${esc(LANG === 'pt' ? srcPT(p.psalmSource) : p.psalmSource.replace(/^The /, ''))}</p>`;
   const items = [];
-  for (const s of p.psalms) for (const part of String(s).split(/,\s*(?=\d)/)) items.push(part.trim());
-  const one = x => PSH((LANG === 'pt' ? 'Salmo ' + esc(psPT(E.psalmRef(x))) : 'Psalm ' + esc(E.psalmRef(x))), /:[IVX]/.test(x) ? esc(x) : '') + BIB('ps', E.psalmRef(x)) + (gpNote ? GPP() : '');
+  // "78:1–8, 19–30": a second run of verses of the same Psalm, not a Psalm of its own
+  for (const s of p.psalms) for (const part of String(s).split(/,\s*(?=\d)/)) { const q = part.trim(), l = items[items.length - 1], m = /^(\d+):\d+[–-](\d+)$/.exec(l || ''), r = /^(\d+)[–-]\d+$/.exec(q); if (m && r && +r[1] > +m[2] && +r[1] < +m[1]) items[items.length - 1] = l + ', ' + q; else items.push(q); }
+  const one = x => PSH((LANG === 'pt' ? 'Salmo ' + esc(psPT(E.psalmRef(x))) : 'Psalm ' + esc(E.psalmRef(x))), /:[IVX]/.test(x) ? esc(x) : '', E.psalmRef(x)) + BIB('ps', E.psalmRef(x)) + (gpNote ? GPP() : '');
   const short = list => (LANG === 'pt' ? 'Sl ' : 'Ps ') + list.map(x => LANG === 'pt' ? psPT(E.psalmRef(x)) : E.psalmRef(x)).join(', ');
   const a = p.lessonsRaw && p.lessonsRaw.alt && OPT.psalter !== '30day' ? (p.office === 'morning' ? p.lessonsRaw.alt.mp : p.lessonsRaw.alt.ep) : null;
   if (!a) return o + items.map(one).join('');
@@ -359,6 +383,7 @@ function sourceNote(p) {
 }
 function opening(off, p) {
   const t = p.cel.t; let o = '';
+  o += ANGELUS(off, t);
   o += PRE();
   o += sourceNote(p);
   o += rng(off, 2, 3);
@@ -537,8 +562,9 @@ function daytime(p, hour) {
   const name = { terce: 'Terce', sext: 'Sext', none: 'None' }[hour];
   o += SEC('Daytime Prayer: ' + name, 'top') + `<p class="occasion">${esc(p.c.label || p.c.name)}</p>`;
   const gpBlocks = { terce: [6, 7], sext: [58, 59], none: [111, 112] }[hour];
-  let open = PRE() + rng(T, R.open[0], R.open[1], GPOK ? [] : gpBlocks);
-  o += open;
+  // at noon the Angelus comes first, after the rubric that allows it (daytime 55)
+  if (hour === 'sext') o += rng(T, 54, 55) + ANGELUS('sext', t);
+  o += PRE() + rng(T, hour === 'sext' ? 56 : R.open[0], R.open[1], GPOK ? [] : gpBlocks);
   o += SEC('Psalmody', 'psalms') + rub(hour === 'terce' ? 'The following Psalms are said:' : 'The following Psalms are said:') + R.ps.map(n => PSI(T, n, true)).join('') + rub('These Psalms may be replaced by the Psalms of the Four-Week Psalter of the Liturgy of the Hours.');
   o += SEC('Chapter', 'chapter') + `<p class="ref">${B(T, R.ch + 2 * w).h}</p>` + blk(T, R.ch + 2 * w + 1);
   o += SEC('Collect', 'collect') + (OPT.lay ? rng(T, R.lay[0], R.lay[1]) : rng(T, R.lord[0], R.lord[1]));
@@ -571,6 +597,8 @@ function compline(p) {
   o += rng(C, 85, 87) + marian(p, 'compline');
   return o + POST();
 }
+// the Lessons of the Office of the Dead are cited, not printed: each reference opens its passage
+const DLES = L => `<p>${L.map(([r, en]) => TOBIB(r, LANG === 'pt' ? refPT(r) : en, 'tobib')).join('; ')}</p>`;
 // The Office of the Dead (Mattins, Evensong): every choice of the book's rubrics as a choice in the text
 function deadOffice(p, hour) {
   const X = 'dead', ev = hour === 'evening';
@@ -583,7 +611,7 @@ function deadOffice(p, hour) {
     o += SEC('The Psalms', 'psalms') + rng(X, 18, 18);
     [[19, 21, 'Psalm 27'], [22, 24, 'Psalm 90'], [25, 27, 'Psalm 23'], [28, 30, 'Psalm 6']].forEach(([a, b, l], i) => o += IO('dm-ps' + i, 1, l, rng(X, a, a) + ps(a + 1, b) + RIP(32), true));
     o += rng(X, 31, 31);
-    o += SEC('The Lessons', 'lessons') + rng(X, 34, 35) + VG('dm-lessons', 'a', [['a', 'Isaiah 25 · 1 Cor 15', `<p>${LANG === 'pt' ? refPT('Is 25:6–9; 1 Cor 15:51–57') : 'Isaiah 25:6–9; 1 Corinthians 15:51–57'}</p>`], ['b', 'Isaiah 43 · John 5', `<p>${LANG === 'pt' ? refPT('Is 43:1–7; Jn 5:24–29') : 'Isaiah 43:1–7; John 5:24–29'}</p>`], ['c', 'Wisdom 3 · Rev 7', `<p>${LANG === 'pt' ? refPT('Wis 3:1–9c; Rev 7:9–17') : 'Wisdom 3:1–9c; Revelation 7:9–17'}</p>`]], true) + rng(X, 39, 40);
+    o += SEC('The Lessons', 'lessons') + rng(X, 34, 35) + VG('dm-lessons', 'a', [['a', 'Isaiah 25 · 1 Cor 15', DLES([['Is 25:6–9', 'Isaiah 25:6–9'], ['1 Cor 15:51–57', '1 Corinthians 15:51–57']])], ['b', 'Isaiah 43 · John 5', DLES([['Is 43:1–7', 'Isaiah 43:1–7'], ['Jn 5:24–29', 'John 5:24–29']])], ['c', 'Wisdom 3 · Rev 7', DLES([['Wis 3:1–9c', 'Wisdom 3:1–9c'], ['Rev 7:9–17', 'Revelation 7:9–17']])]], true) + rng(X, 39, 40);
     o += SEC('Canticle', 'canticle1') + rng(X, 41, 45);
     o += SEC('Benedictus', 'benedictus') + rng(X, 46, 49) + LAT('benedictus', rng(X, 50, 51), 17) + rng(X, 52, 54);
     o += SEC('The Apostles’ Creed', 'creed') + rng(X, 56, 56) + LAT('creed', rng(X, 57, 57), 9);
@@ -596,7 +624,7 @@ function deadOffice(p, hour) {
     o += SEC('The Psalms', 'psalms') + rub('A selection of the following Psalms is said with their Antiphons:');
     [[84, 86, 'Psalm 130'], [87, 89, 'Psalm 139 (1–11)'], [90, 92, 'Psalm 116'], [93, 95, 'Psalm 121'], [96, 98, 'Psalm 25']].forEach(([a, b, l], i) => o += IO('de-ps' + i, i < 3, l, rng(X, a, a + 1) + PSI(X, b) + RIP(100), true));
     o += `<p class="rub">${B(X, 99).h.replace(/<[^>]+>/g, '')}</p>`;
-    o += SEC('The Lessons', 'lessons') + rng(X, 102, 103) + VG('de-lessons', 'a', [['a', 'Lam 3 · John 11', `<p>${LANG === 'pt' ? refPT('Lam 3:17–26; Jn 11:21–27') : 'Lamentations 3:17–26; John 11:21–27'}</p>`], ['b', 'Job 19 · Rev 1', `<p>${LANG === 'pt' ? refPT('Job 19:21–27a; Rev 1:9–18') : 'Job 19:21–27a; Revelation 1:9–18'}</p>`]], true) + rng(X, 106, 108);
+    o += SEC('The Lessons', 'lessons') + rng(X, 102, 103) + VG('de-lessons', 'a', [['a', 'Lam 3 · John 11', DLES([['Lam 3:17–26', 'Lamentations 3:17–26'], ['Jn 11:21–27', 'John 11:21–27']])], ['b', 'Job 19 · Rev 1', DLES([['Job 19:21–27a', 'Job 19:21–27a'], ['Rev 1:9–18', 'Revelation 1:9–18']])]], true) + rng(X, 106, 108);
     o += SEC('Magnificat', 'magnificat') + `<p class="rub">${B(X, 109).h.replace(/<[^>]+>/g, '')}</p>` + rng(X, 110, 112) + LAT('magnificat', rng(X, 113, 113), 21) + rng(X, 114, 116);
     o += SEC('Nunc dimittis', 'nunc') + `<p class="rub">${B(X, 117).h.replace(/<[^>]+>/g, '')}</p>` + rng(X, 118, 120) + LAT('nunc', rng(X, 121, 121), 23) + rng(X, 122, 124);
     o += SEC('The Apostles’ Creed', 'creed') + rng(X, 126, 126) + LAT('creed', rng(X, 127, 127), 9);
@@ -617,10 +645,9 @@ function marianOf(d) {
   if (d < f.E) return null;
   return d < E.add(f.trin, -1) ? 'easter' : 'salve';
 }
-function marian(p, where) {
-  const A = 'anthems', t = p.cel.t, d = p.date, f = t.f, r = marianOf(d);
-  if (!r) return SEC('Anthem of the Blessed Virgin Mary', 'marian') + rub('From Maundy Thursday to Easter the Anthem is omitted.');
-  const xm = d >= E.add(f.xmas, -1) || t.season === 'Christmas' || t.season === 'Epiphany' || t.season === 'Pre-Lent';
+// one of the four Anthems with its Versicle and Prayer, in the language of the page or in Latin (xm: Alma Redemptoris from Christmas Eve on)
+function anthemBody(r, xm) {
+  const A = 'anthems';
   const X = {
     alma: { title: 4, la: [5], en: [6], vr: xm ? [11, 14] : [7, 10] },
     ave: { title: 16, la: [17], en: [18], vr: [19, 21] },
@@ -637,7 +664,13 @@ function marian(p, where) {
     salve: VRL('Ora pro nobis, sancta Dei Génetrix.', 'Ut digni efficiámur promissiónibus Christi.', 'OMNÍPOTENS sempitérne Deus, qui gloriósæ Vírginis Matris Maríæ corpus et ánimam, ut dignum Fílii tui habitáculum éffici mererétur, Spíritu Sancto cooperánte, præparásti: da, ut cuius commemoratióne lætámur, eius pia intercessióne, ab instántibus malis et a morte perpétua liberémur. Per eúndem Christum Dóminum nostrum.')
   }[r];
   // the Latin Anthem is followed by its Latin Versicle and Prayer (Breviarium Romanum)
-  const body = `<h3 class="sub">${B(A, X.title).h.replace(/<[^>]+>/g, '')}</h3>` + VG('la-marian', 'en', [['en', 'English', en + rng(A, X.vr[0], X.vr[1])], ['la', 'Latina', X.la.map(n => blk(A, n, 'latin')).join('') + LV]]);
+  return `<h3 class="sub">${B(A, X.title).h.replace(/<[^>]+>/g, '')}</h3>` + VG('la-marian', 'en', [['en', 'English', en + rng(A, X.vr[0], X.vr[1])], ['la', 'Latina', X.la.map(n => blk(A, n, 'latin')).join('') + LV]]);
+}
+function marian(p, where) {
+  const A = 'anthems', t = p.cel.t, d = p.date, f = t.f, r = marianOf(d);
+  if (!r) return SEC('Anthem of the Blessed Virgin Mary', 'marian') + rub('From Maundy Thursday to Easter the Anthem is omitted.');
+  const xm = d >= E.add(f.xmas, -1) || t.season === 'Christmas' || t.season === 'Epiphany' || t.season === 'Pre-Lent';
+  const body = anthemBody(r, xm);
   // Directory 26 and 40: after the final Office of the day
   const def = where === 'compline' || !OPT.compline;
   return IO('marian-' + where, def, 'Anthem of the Blessed Virgin Mary', SEC('Anthem of the Blessed Virgin Mary', 'marian') + rng(A, 2, 2) + body, where === 'evening');
@@ -652,5 +685,5 @@ function render(p, hour) {
   // a sub-heading that only repeats its section heading is dropped
   return html.replace(/(<h2 class="sec"[^>]*>([^<]+)<\/h2>)<h3 class="sub">\2<\/h3>/g, '$1');
 }
-G.DWOffice = { marianOf, MARIAN, gloria: () => { setLang(); return GPP(); }, psHead: (l, i) => PSH(l, i), ordLang() { setLang(); return ORD; }, refPT: r => { setLang(); return refPT(r); }, lessonPT: r => lessonPT(r), psPT: r => { setLang(); return psPT(r); }, render, findHymn, bookName, litanyHTML: p => { setLang(); return litanyHTML(p, false); }, dead: (p, hour) => { setLang(); return deadOffice(p, hour); }, hdev: k => { setLang(); return HDEV1(k); }, latin: LA, tr, TRMISS, resetPT: () => { ORDPT = null; } };
+G.DWOffice = { marianOf, MARIAN, gloria: () => { setLang(); return GPP(); }, psHead: (l, i) => PSH(l, i), ordLang() { setLang(); return ORD; }, refPT: r => { setLang(); return refPT(r); }, lessonPT: r => lessonPT(r), psPT: r => { setLang(); return psPT(r); }, render, findHymn, bookName, litanyHTML: p => { setLang(); return litanyHTML(p, false); }, dead: (p, hour) => { setLang(); return deadOffice(p, hour); }, elos: L => { setLang(); return ELOS(L); }, tobib: (r, l, c) => { setLang(); return TOBIB(r, l, c); }, hdev: k => { setLang(); return HDEV1(k); }, latin: LA, tr, TRMISS, resetPT: () => { ORDPT = null; } };
 })(typeof window !== 'undefined' ? window : globalThis);

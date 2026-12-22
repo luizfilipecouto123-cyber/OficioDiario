@@ -351,6 +351,14 @@ details.lat summary{cursor:pointer;color:var(--red);font-size:var(--fs-sm);font-
 .office .srcp{text-align:center;margin:.4rem 0 1rem;font-family:var(--sc);font-size:.75em;letter-spacing:.06em;color:var(--soft)}
 .office .ref{display:block;text-align:right;font-style:italic;color:var(--red);margin-top:4px}
 .office .cap{font-variant:small-caps}
+/* a Psalm's number and a Lesson's reference open the whole text; the links from one prayer to another (elos) */
+.office a.ps{display:inline-flex;align-items:center;gap:.6em;min-height:32px;text-decoration:none}
+.office a.ps::after{content:"";flex:none;width:.38em;height:.38em;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);opacity:.7}
+.office a.tobib{display:inline-flex;align-items:center;min-height:32px;min-width:32px;color:var(--red);text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:.25em}
+.office a.ps:hover,.office a.tobib:hover,.office .elos a:hover{text-decoration:underline}
+.office .elos{display:flex;flex-wrap:wrap;gap:0 1.4em;margin:.3rem 0 0;font-size:var(--fs-sm)}
+@media print{.office .xskip{display:none}}
+.office .elos a{display:inline-flex;align-items:center;min-height:36px;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:.25em}
 .office p.hy{margin:.7rem 0}
 .office .lnk{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:.45rem 0;padding:10px 14px;border-radius:var(--r2);border:1px solid var(--hair);background:var(--card2);text-align:left;color:var(--ink);font-size:.94em;line-height:1.3;transition:border-color .2s,transform .2s var(--spring)}
 .office .lnk:hover{border-color:var(--red-b);transform:translateX(2px)}
@@ -700,6 +708,11 @@ p.colp{margin:0 0 .7em;line-height:1.4}p.colp i.lsw{display:inline-block;width:1
 /* navigation chips (the parts of a devotion, other texts for an Hour): one look */
 .devparts button,.alts .alt{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:var(--ctl-h);padding:5px 14px;border-radius:999px;border:1px solid var(--hair);background:var(--card2);color:var(--ink);font-family:var(--body);font-size:var(--fs-sm);white-space:nowrap;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
 .devparts button:hover,.alts .alt:hover{border-color:var(--red-b)}
+/* today's part of a devotion; a devotion already prayed; the day of a note */
+.ohead .nm button.sob{padding:5px 0;margin:-5px 0}
+.hj{padding:1px 8px 2px;border-radius:999px;background:var(--il-ouro);color:#fffaf0;font-family:var(--sc);font-size:var(--fs-xs);letter-spacing:.04em}
+.rz{white-space:nowrap;color:var(--ink)}.rz svg{width:.95em;height:.95em;margin-right:.2em;vertical-align:-.12em}
+.jdia{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:0 0 10px;text-align:center}.jdia b{flex-basis:100%;font-weight:600}.jdia a{display:inline-flex;align-items:center;min-height:36px;font-size:var(--fs-sm);color:var(--red);text-underline-offset:3px}
 .devparts button.on{background:var(--fill);border-color:var(--fill);color:#fff}
 .alts .alt{white-space:normal;text-align:left}.c{text-align:center}.office p.ref.c{text-align:center}.office p.vs{margin-left:1.2em;text-indent:-1.2em}.office p.orn{text-align:center;color:var(--red)}
 .bib.on{margin:.2em 0 1.1em}.bibtx p.psv{margin:0 0 .3em;padding-left:1.3em;text-indent:-1.3em;text-align:left}p.gpps{margin:.6em 0 1.2em}
@@ -913,6 +926,16 @@ h1:focus,.ohead .nm:focus{outline:none}
 #santo{min-height:150px}
 .santoc{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;margin-top:16px;padding:16px 16px 16px 20px;border:1px solid color-mix(in srgb,var(--dc) 40%,var(--line));position:relative;overflow:hidden;border-radius:var(--r2);box-shadow:var(--sh1);background:linear-gradient(105deg,color-mix(in srgb,var(--dc) 20%,var(--card2)),var(--card2) 76%)}
 .santoc[data-cor=s-whitem],.santoc[data-cor=s-white]{background:linear-gradient(105deg,color-mix(in srgb,var(--dc) 18%,var(--card)),var(--card) 66%)}
+/* the day in other traditions: a feast of the calendar enriched, and a feast of theirs named */
+.riq{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;margin-top:10px;padding:14px 16px;border:1px solid var(--line);border-left:5px solid var(--gold,#b98a2f);border-radius:var(--r2);background:var(--card);color:var(--ink);text-decoration:none;box-shadow:var(--sh1)}
+.riq small,.riqr small{display:block;font-family:var(--sc);font-size:calc(.86rem * var(--ui));letter-spacing:.05em;color:var(--soft)}
+.riq b,.riqr b{display:block;font-size:calc(1.15rem * var(--ui));line-height:1.2}.riq span span{display:block;margin-top:4px;font-size:var(--fs-md);line-height:1.4;color:var(--soft)}
+.riq>svg{width:18px;height:18px;opacity:.7}
+.riqr{margin-top:10px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card)}.riqr summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 16px;cursor:pointer;list-style:none}
+.riqr summary::-webkit-details-marker{display:none}.riqr summary::after{content:"";width:8px;height:8px;margin-left:auto;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}.riqr[open] summary::after{transform:rotate(225deg)}
+.riqr p{margin:0;padding:0 16px 14px;font-size:var(--fs-md);line-height:1.5}
+.riqi{margin-top:-6px;font-family:var(--sc);font-size:.86em;color:var(--soft)}
+.riqo{margin:14px 0;padding:12px 16px;border-left:3px solid var(--gold,#b98a2f);border-radius:0 var(--r2) var(--r2) 0;background:var(--card2)}.riqo h3{margin:0 0 6px;font-size:1em;text-align:left}.riqo p{margin:0 0 .5em}.riqo p:last-child{margin:0}
 .santoc .ic{--m:58px;grid-row:1/4}.santoc>:not(.ic){grid-column:2}
 .santoc .saintl{margin:0;padding:0;border:0}.santoc .saintl .sn{min-height:44px}
 .santoc .saintl .sn small{font-family:var(--sc);font-size:calc(.9rem * var(--ui));letter-spacing:.05em;color:var(--dcx)}
