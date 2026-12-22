@@ -132,9 +132,10 @@ const SV = {
 // ---------- routing ----------
 let PREV = null; // the page the reader came from: a page opened from the Library or the Search returns there
 function route() {
-  const before = { view: state.view, date: state.date, cal: state.cal, office: state.office, hour: state.hour };
+  const before = { view: state.view, date: state.date, cal: state.cal, office: state.office, hour: state.hour, form: state.form };
   PREV = booted ? { view: before.view, h: HASH } : null; HASH = location.hash;
-  const h = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const h = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean), fo = h[0] === 'dev' ? formOf(h) : null;
+  if (fo) { location.replace('#/' + E.iso(today()) + '/' + fo); return; }
   if (h[0] === 'cal') { state.view = 'cal'; state.cal = h[1] || E.iso(state.date).slice(0, 7); if (h[2]) state.date = E.parse(state.cal + '-' + h[2]); }
   else if (h[0] === 'text') { state.view = 'text'; state.text = h[1]; }
   else if (h[0] === 'hymns') { state.view = 'hymns'; state.hymn = h[1] ? decodeURIComponent(h[1]) : null; }
@@ -151,6 +152,7 @@ function route() {
   else if (h[0] === 'sobre') { state.view = 'sobre'; state.sob = h[1] || null; if (h[2]) SOBTAB = h[2]; }
   else if (h[0] === 'dev') { state.view = 'dev'; state.dev = h[1] || null; state.devPart = h[2] != null ? +h[2] : null; state.devHour = /^(terce|sext|none)$/.test(h[3]) ? h[3] : null; }
   else {
+    state.form = /^(familia|diurno)$/.test(h[h.length - 1]) ? h.pop() : null;
     if (h[0] && /^\d{4}-\d\d-\d\d$/.test(h[0])) state.date = E.parse(h[0]); else if (!h[0]) state.date = state.date || today();
     state.view = h[1] ? 'office' : 'home'; state.office = h[1] || null; state.hour = h[2] || null;
   }
@@ -158,14 +160,20 @@ function route() {
   if (booted && before.view === state.view) {
     if (state.view === 'cal' && before.cal !== state.cal) dir = state.cal > before.cal ? 'fwd' : 'back';
     else if ((state.view === 'home' || state.view === 'office') && E.iso(before.date) !== E.iso(state.date)) dir = state.date > before.date ? 'fwd' : 'back';
-    else if (state.view === 'office' && before.hour !== state.hour) dir = 'fwd';
+    else if (state.view === 'office' && (before.hour !== state.hour || before.form !== state.form)) dir = 'fwd';
   }
   if (VOLTA) VOLTA.on = !!PREV && (PREV.h === VOLTA.h && HASH === VOLTA.to || !!VOLTA.on && before.view === 'bib' && state.view === 'bib' || !!VOLTA.on && HASH === VOLTA.h);
   document.documentElement.dataset.dir = dir;
   closeDrawer(); closeSheet();
   render();
 }
-function go(d, office, hour) { location.hash = '#/' + E.iso(d) + (office ? '/' + office + (hour ? '/' + hour : '') : ''); }
+function go(d, office, hour, form) { location.hash = '#/' + E.iso(d) + (office ? '/' + office + (hour ? '/' + hour : '') + (form ? '/' + form : '') : ''); }
+// the shorter Offices are forms of an Hour: their old addresses among the devotions open the Hour of today in that form
+function formOf(h) {
+  if (h[1] === 'family' && /^[1-4]$/.test(h[2] || '')) return ['morning', 'daytime/' + (/^(terce|sext|none)$/.test(h[3]) ? h[3] : 'sext'), 'evening', 'compline'][h[2] - 1] + '/familia';
+  if (h[1] === 'diurnum' && (h[2] == null || h[2] === '0')) return 'daytime/' + (/^(terce|sext|none)$/.test(h[3]) ? h[3] : autoMinor()) + '/diurno';
+  return null;
+}
 function calHash(d) { return '#/cal/' + E.iso(d).slice(0, 7) + '/' + E.iso(d).slice(8); }
 // the back button names the page it returns to: the Library or the Search when the reader came from there
 function backFrom(label, fn) {
@@ -433,17 +441,19 @@ function diurnumPart(d) { const c = withOpt(false, () => E.plan(d, 'morning')).c
 // the Diurnum's Psalms go by the day of the week; said in full, or "Tuesday" (terça-feira) reads like the Hour (Terça)
 const diuSub = x => LX('Psalms for ' + x, 'Salmos: ' + x.toLowerCase());
 function altForms(d, key) {
-  const DV = E.D.dev && E.D.dev.dev, L = []; if (!DV) return L;
+  const DV = E.D.dev && E.D.dev.dev, L = [], di = E.iso(d); if (!DV) return L;
   const P = isPT(), fam = { morning: 1, terce: 2, sext: 2, none: 2, evening: 3, compline: 4 }[key];
-  if (DV.family && fam != null) L.push([`#/dev/family/${fam}`, P ? 'Ofício Familiar' : 'Family Prayer', DX(DV.family.parts[fam].t)]);
+  if (DV.family && fam != null) L.push([hourHref(di, HRS.findIndex(h => (h[1] || h[0]) === key)) + '/familia', P ? 'Ofício Familiar' : 'Family Prayer', DX(DV.family.parts[fam].t)]);
   const dp = DV.diurnum && /^(terce|sext|none)$/.test(key) ? diurnumPart(d) : null;
-  if (dp != null) L.push([`#/dev/diurnum/0/${key}`, P ? 'Diurno' : 'Diurnum', diuSub(DX(DV.diurnum.parts[dp].t))]);
+  if (dp != null) L.push([`#/${di}/daytime/${key}/diurno`, P ? 'Diurno' : 'Diurnum', diuSub(DX(DV.diurnum.parts[dp].t))]);
   return L;
 }
-function altRow(d, key) {
+function altRow(d, key, form) {
   if (!(E.D.dev && E.D.dev.dev)) return `<div class="alts" id="altrow" data-k="${key}"></div>`;
-  const P = isPT(), L = altForms(d, key); if (!L.length) return '';
-  return `<div class="alts" id="altrow" data-k="${key}"><span class="altl">${P ? (/s$/.test(OTITLE[key]) ? 'Em lugar das ' : 'Em lugar da ') + OTITLE[key] + ', pode rezar-se' : 'In place of ' + OTITLE[key]}</span>${L.map(([h, l, s]) => `<button class="alt" data-gt="${h}">${esc(l)} · ${esc(s)} ${SV.arrow}</button>`).join('')}</div>`;
+  const P = isPT(), L = altForms(d, key).filter(x => !x[0].endsWith('/' + form)); if (!L.length && !form) return '';
+  // in a shorter form, the way back to the whole Hour comes first
+  if (form) L.unshift([hourHref(E.iso(d), HRS.findIndex(h => (h[1] || h[0]) === key)), OTITLE[key], LX('the whole Hour', 'a Hora inteira')]);
+  return `<div class="alts" id="altrow" data-k="${key}"><span class="altl">${form ? LX('Other forms of this Hour', 'Outras formas desta Hora') : P ? (/s$/.test(OTITLE[key]) ? 'Em lugar das ' : 'Em lugar da ') + OTITLE[key] + ', pode rezar-se' : 'In place of ' + OTITLE[key]}</span>${L.map(([h, l, s]) => `<button class="alt" data-gt="${h}">${esc(l)} · ${esc(s)} ${SV.arrow}</button>`).join('')}</div>`;
 }
 function home() {
   const d = state.date;
@@ -769,7 +779,7 @@ let OPENED = null;
 
 // ---------- where the reading stopped ----------
 // localStorage['dwdo.pos'] = {k: 'date/office/hour', h: index of the heading, t: its text, o: pixels below it, at}: one Hour only, for its own day
-const posKeyOf = (d, off, hr) => E.iso(d) + '/' + off + (off === 'daytime' ? '/' + hr : '');
+const posKeyOf = (d, off, hr) => E.iso(d) + '/' + off + (off === 'daytime' ? '/' + hr : '') + (state.view === 'office' && state.form ? '/' + state.form : '');
 const posKey = () => state.view === 'office' && state.hour !== 'mem' ? posKeyOf(state.date, state.office, state.curHour) : null;
 let posT = 0;
 function posKeep() {
@@ -811,10 +821,14 @@ function office() {
   if (state.hour === 'mem' && off !== 'daytime') return withOpt(true, () => officeBody(d, off, null, true));
   return withOpt(false, () => officeBody(d, off, state.hour, false));
 }
+const FORMNM = f => f === 'familia' ? LX('Family Prayer', 'Ofício Familiar') : f === 'diurno' ? LX('Diurnum', 'Diurno') : '';
 function officeBody(d, off, sh, mem) {
+  const form = mem ? null : state.form;
+  // the Minor Hours and the shorter forms take texts from the Prayer Book, which comes in behind the page
+  if ((off === 'daytime' || form) && !E.D.dev && DEVLATE) { $('#app').innerHTML = `<div class="loading">${LX('Loading…', 'Carregando…')}</div>`; const k = location.hash; DEVLATE.then(() => setTimeout(() => { if (location.hash === k) render(); }, 0)); return; }
   const hour = off === 'daytime' ? (sh || (UI.hour === 'auto' || UI.hour === 'compline' ? autoMinor() : UI.hour)) : null;
   const hr = hour === 'compline' ? 'none' : hour;
-  const p = E.plan(d, off === 'daytime' ? 'morning' : off); p.office = off;
+  const p = E.plan(d, off === 'daytime' ? 'morning' : off); p.office = off; p.form = form;
   let html;
   // joined to the Mass only in the Hour for which it was asked: another day or Hour begins without it
   if (TMP.withMass !== E.iso(state.date) + p.office) { delete TMP['io:with-mass']; TMP.withMass = E.iso(state.date) + p.office; }
@@ -822,8 +836,8 @@ function officeBody(d, off, sh, mem) {
   const c = off === 'evening' || off === 'compline' ? p.cel : p.c;
   let o = `<div class="topbar"><button class="back" data-back>${SV.left} ${esc(fmtS(d))}</button><span></span></div>`;
   const plainOf = !(off === 'evening' && p.firstEvensong), hk = hr || off;
-  o += `<header class="ohead abre${firstTime('o' + posKeyOf(d, off, hr))}" data-lit="${colourOf(c)}" data-ceu="${HOURCOL[hk]}"><i class="faixa" aria-hidden="true"></i><i class="ceu" aria-hidden="true"></i><div class="ramo" aria-hidden="true">${DWArt.margin({ h: 368 })}</div><div class="sinal${hk === 'compline' ? ' vela' : ''}" aria-hidden="true">${hk === 'compline' ? DWArt.vela() : DWArt.hour(HOURCOL[hk])}</div><div class="corpo"><h1>${esc(OTITLE[hk])}</h1><p class="de"><span class="of${plainOf ? ' sr' : ''}">${officeLabel(p, off, hr, NM(c))}</span> <span class="nm">${esc(NM(c))}</span></p><p class="grau"><span class="rk">${esc(rankLine(c))}</span><span class="dt">${esc(fmt(d))}</span></p></div></header>`;
-  o += `<div class="ohctl">${off === 'daytime' ? segHTML('h', ['terce', 'sext', 'none'].map(h => [h, OTITLE[h]]), hr, 'id="hourseg"') : ''}<button class="btn sm tocbtn" data-toc>${SV.list} ${t('Contents')}</button><button class="btn sm" data-exp>${SV.share} ${t('Export')}</button></div>` + (mem ? '' : altRow(d, hk));
+  o += `<header class="ohead abre${firstTime('o' + posKeyOf(d, off, hr))}" data-lit="${colourOf(c)}" data-ceu="${HOURCOL[hk]}"><i class="faixa" aria-hidden="true"></i><i class="ceu" aria-hidden="true"></i><div class="ramo" aria-hidden="true">${DWArt.margin({ h: 368 })}</div><div class="sinal${hk === 'compline' ? ' vela' : ''}" aria-hidden="true">${hk === 'compline' ? DWArt.vela() : DWArt.hour(HOURCOL[hk])}</div><div class="corpo"><h1>${esc(OTITLE[hk])}</h1>${form ? `<p class="forma">${esc(FORMNM(form))}</p>` : ''}<p class="de"><span class="of${plainOf ? ' sr' : ''}">${officeLabel(p, off, hr, NM(c))}</span> <span class="nm">${esc(NM(c))}</span></p><p class="grau"><span class="rk">${esc(rankLine(c))}</span><span class="dt">${esc(fmt(d))}</span></p></div></header>`;
+  o += `<div class="ohctl">${off === 'daytime' ? segHTML('h', ['terce', 'sext', 'none'].map(h => [h, OTITLE[h]]), hr, 'id="hourseg"') : ''}<button class="btn sm tocbtn" data-toc>${SV.list} ${t('Contents')}</button><button class="btn sm" data-exp>${SV.share} ${t('Export')}</button></div>` + (mem ? '' : altRow(d, hk, form));
   o += `<article class="office" id="officeText">${html}</article>` + doneBarHTML();
   state.curHour = hr || off;
   // what comes next
@@ -837,12 +851,12 @@ function officeBody(d, off, sh, mem) {
   const A = $('#app');
   A.querySelector('[data-back]').onclick = () => go(d);
   A.querySelectorAll('#altrow [data-gt]').forEach(b => b.onclick = () => { location.hash = b.dataset.gt; });
-  A.querySelector('[data-prev]').onclick = () => go(E.add(d, -1), off, off === 'daytime' ? state.hour : null);
-  A.querySelector('[data-next]').onclick = () => go(E.add(d, 1), off, off === 'daytime' ? state.hour : null);
-  A.querySelector('[data-cont]').onclick = () => go(nd, nx[0], nx[1]);
+  A.querySelector('[data-prev]').onclick = () => go(E.add(d, -1), off, off === 'daytime' ? state.hour : null, form);
+  A.querySelector('[data-next]').onclick = () => go(E.add(d, 1), off, off === 'daytime' ? state.hour : null, form);
+  A.querySelector('[data-cont]').onclick = () => go(nd, nx[0], nx[1], form === 'familia' || form === 'diurno' && nx[0] === 'daytime' ? form : null);
   A.querySelector('[data-toc]').onclick = openContents; A.querySelector('[data-exp]').onclick = exportSheet;
-  A.querySelectorAll('#hourseg button').forEach(b => b.onclick = () => { if (b.classList.contains('on')) return; $$('#hourseg button').forEach(x => x.classList.toggle('on', x === b)); thumb($('#hourseg')); setTimeout(() => go(d, 'daytime', b.dataset.v), 180); });
-  setupReading(T, `${OTITLE[hr || off]} · ${shortName(c)}`);
+  A.querySelectorAll('#hourseg button').forEach(b => b.onclick = () => { if (b.classList.contains('on')) return; $$('#hourseg button').forEach(x => x.classList.toggle('on', x === b)); thumb($('#hourseg')); setTimeout(() => go(d, 'daytime', b.dataset.v, form), 180); });
+  setupReading(T, `${OTITLE[hr || off]} · ${form ? FORMNM(form) : shortName(c)}`);
   posOffer();
   doneBar();
   wake(true);
@@ -916,7 +930,7 @@ function logSet(di, col, sub, on) {
 // where a devotion is kept in the log: Family Prayer and the Diurnum count as their Hour, the Rosaries as the Rosary
 function devLog(k, i) {
   if (k === 'family') return [{ 1: 'mattins', 2: 'sext', 3: 'evensong', 4: 'compline' }[i] || 'dev', `family/${i}`];
-  if (k === 'diurnum') return [diuHour()];
+  if (k === 'diurnum') return [autoMinor()];
   return k === 'sarum-rosary' || k === 'chaplet' || k === 'rosario' ? ['rosary'] : ['dev', `${k}/${i}`];
 }
 // was it prayed that day? A card that names no part is marked by any part of it
@@ -925,7 +939,7 @@ const FEITA = () => `<span class="rz">${SV.check}${LX('Prayed', 'Rezado')}</span
 // what a page counts as, in the log
 function logTargets() {
   const v = state.view;
-  if (v === 'office') { const hr = state.curHour || state.office; return { di: E.iso(state.date), T: [[HOURCOL[hr] || 'dev', 'office']], name: OTITLE[hr] }; }
+  if (v === 'office') { const hr = state.curHour || state.office; return { di: E.iso(state.date), T: [[HOURCOL[hr] || 'dev', state.form === 'familia' ? 'family/' + ({ morning: 1, evening: 3, compline: 4 }[hr] || 2) : 'office']], name: OTITLE[hr] }; }
   const di = E.iso(today());
   if (v === 'dev' && state.dev) {
     const k = state.dev, i = state.devPart || 0, DV = E.D.dev.dev[k], nm = DX(DV.parts.length > 1 ? DV.parts[i].t : DV.title) || DX(DV.title);
@@ -1773,7 +1787,7 @@ function textPage() {
     $('#app').innerHTML = o; enhance($('#officeText')); choices($('#officeText'), keepScroll(textPage));
   }
   $('#app').querySelector('[data-back]').onclick = bf;
-  const rg = $('#app [data-regina]'); if (rg) rg.onclick = () => { SEEK = 'Regina Caeli'; location.hash = '#/dev/family/2'; };
+  const rg = $('#app [data-regina]'); if (rg) rg.onclick = () => { SEEK = 'Regina Caeli'; location.hash = '#/text/anthems'; };
   $('#app').querySelector('[data-toc]').onclick = openContents; $('#app').querySelector('[data-exp]').onclick = exportSheet;
   setupReading($('#officeText'), titles[key] || key);
   doneBar();
@@ -1971,46 +1985,12 @@ function devBlocks(B) {
   }
   return o;
 }
-// the Diurnum said as one Hour: the hymn of the Hour, the Psalms of the weekday, a Reading and a Collect are choices on the page,
-// set by themselves from the hour (state.devHour, else the clock) and the day (diurnumPart), and changed by the reader for this day only
-const VGH = (k, def, opts) => `<div class="vg" data-k="${k}" data-def="${def}" data-np="1">${opts.map(([v, l, h]) => `<div class="vo" data-v="${v}" data-l="${esc(l)}">${h}</div>`).join('')}</div>`;
 // on the page of a novena under way, or of the Dominican weeks, which day of it this is
 function serieHTML(pi) {
   const d = today(), nv = state.dev === 'novenas' ? novenasOn(d).find(n => n.i === pi && !n.tomorrow) : null, op = state.dev === 'dominicana' ? opDays(d).find(x => x.i === pi && x.week) : null;
   if (!nv && !op) return '';
   const [n, len] = nv ? [nv.day, nv.len] : [op.week, 15];
   return `<div class="serie">${LX(`Today: ${n} of ${len}`, `Hoje: ${n}.º de ${len}`)}${dots(n, len)}</div>`;
-}
-const diuHour = () => state.devHour || autoMinor();
-let DIUKEY = '';
-function diurnumHTML(v) {
-  const d = state.date, P = v.parts, B = P[0].b, L = isPT();
-  const hr = diuHour(), dp = diurnumPart(d) || 1;
-  const key = E.iso(d) + hr; if (key !== DIUKEY) { DIUKEY = key; Object.keys(TMP).filter(x => /^diu-/.test(x)).forEach(x => delete TMP[x]); }
-  const HN = { terce: LX('Terce', 'Terça'), sext: LX('Sext', 'Sexta'), none: LX('None', 'Noa') }, HK = ['terce', 'sext', 'none'];
-  let o = '', i = 0;
-  const upto = f => { const s = i; while (i < B.length && !f(B[i])) i++; return B.slice(s, i); };
-  // opening, to the first hymn
-  o += devBlocks(upto(b => b[0] === '###'));
-  // three hymns, one for each Hour
-  const hy = []; while (i < B.length && B[i][0] === '###') { const h = [B[i++]]; while (i < B.length && B[i][0] === 'HY') h.push(B[i++]); hy.push(h); }
-  o += VGH('diu-hy', hr, hy.map((h, j) => [HK[j], HN[HK[j]], devBlocks(h)]));
-  // the Psalms: the weekday's set on the page, the others as choices
-  o += devBlocks(upto(b => b[0] === 'LINK'));
-  while (i < B.length && B[i][0] === 'LINK') i++;
-  o += VGH('diu-ps', String(dp), P.map((p, j) => j && [String(j), DX(p.t), devBlocks(p.b.filter(b => b[0] !== 'LINK' && !(b[0] === '!' && /^Continue|^Continu/.test(b[1]))))]).filter(Boolean));
-  // the Reading: one of two
-  o += devBlocks(upto(b => b[0] === 'P'));
-  const rd = []; while (i < B.length && B[i][0] === 'P') rd.push(B[i++]);
-  o += VGH('diu-rd', '0', rd.map((b, j) => [String(j), (L ? 'Leitura ' : 'Reading ') + (j + 1), devBlocks([b])]));
-  // the Prayers, to the Collects; the Collect fits the Hour: the Holy Ghost at Terce, the Cross at Sext, peace at None
-  o += devBlocks(upto(b => b[0] === 'C'));
-  const co = []; while (i < B.length && B[i][0] === 'C') co.push(B[i++]);
-  const cd = devCollect();
-  const copts = co.map((b, j) => [String(j), (L ? 'Coleta ' : 'Collect ') + (j + 1), devBlocks([b])]);
-  if (cd) copts.push(['day', LX('Of the day', 'Do dia'), `<p class="rub">${esc(cd.title)}</p><p>${cd.text}</p>`]);
-  o += VGH('diu-co', { terce: co.length > 3 ? '3' : '0', sext: '0', none: co.length > 2 ? '2' : '0' }[hr], copts);
-  return o + devBlocks(B.slice(i));
 }
 // by kind, not by tradition: where a text comes from is told in its own heading and notes
 const DEVLIB = [['Shorter Offices', 'Ofícios breves', ['family', 'diurnum', 'lady']], ['Rosaries and Chaplets', 'Rosários e coroinhas', ['rosario', 'sarum-rosary', 'chaplet', 'saomiguel']], ['Prayers and Litanies', 'Orações e ladainhas', ['oracoes', 'eucaristia', 'horas', 'ladainhas', 'psalterio', 'brigida', 'auxiliadores', 'oriente']], ['Through the Year', 'Ao longo do ano', ['meses', 'tradicoes', 'dominicana', 'novenas', 'week', 'advent', 'lent', 'viasacra', 'ember']], ['Holy Week & Easter', 'Semana Santa e Páscoa', ['tenebrae-wed', 'tenebrae', 'easter-evening']]];
@@ -2080,11 +2060,11 @@ function devPage() {
   const v = DD.dev[state.dev], P = v.parts, hoje = P.length > 1 ? devHoje(state.dev).filter(i => P[i]) : []; if (state.devPart == null && hoje.length) state.devPart = hoje[0];
   const pi = state.devPart != null && P[state.devPart] ? state.devPart : 0, part = P[pi], [bl, bf] = voltaFrom() || backMissa(LX('Prayer Book', 'Devocionário'), () => { location.hash = '#/dev'; });
   let o = `<div class="topbar"><button class="back" data-back>${SV.left} ${esc(bl)}</button><span></span></div>${PANOK(state.dev)}<div class="nm">${esc(DX(v.title))}</div>${v.sub ? `<div class="rk">${esc(DX(v.sub))}</div>` : ''}${serieHTML(pi)}</div>`;
-  if (P.length > 1 && !(state.dev === 'diurnum' && pi === 0)) o += `<div class="devparts" data-cor="${assunto(state.dev)[0]}">${P.map((p, i) => `<button data-dp="${i}" class="${i === pi ? 'on' : ''}">${esc(DX(p.t))}${hoje.includes(i) ? ` <small class="hj">${t('Today')}</small>` : ''}</button>`).join('')}</div>`;
+  if (P.length > 1) o += `<div class="devparts" data-cor="${assunto(state.dev)[0]}">${P.map((p, i) => `<button data-dp="${i}" class="${i === pi ? 'on' : ''}">${esc(DX(p.t))}${hoje.includes(i) ? ` <small class="hj">${t('Today')}</small>` : ''}</button>`).join('')}</div>`;
   o += `<div class="ohctl"><button class="btn sm tocbtn" data-toc>${SV.list} ${t('Contents')}</button><button class="btn sm" data-exp>${SV.share} ${t('Export')}</button></div>`;
   // the part's title heads the text, unless the text opens with that same heading
   const b0 = part.b[0], opens = b0 && b0[0] === '##' && [b0[1], b0[2]].some(x => x && x.trim().toLowerCase() === String(DX(part.t)).trim().toLowerCase());
-  o += `<article class="office" id="officeText">${P.length > 1 && DX(part.t) && !opens ? `<h2 class="sec">${esc(DX(part.t))}</h2>` : ''}${(DEVGP = !/^tenebrae/.test(state.dev), state.dev === 'diurnum' && pi === 0 ? diurnumHTML(v) : devBlocks(part.b))}</article>` + doneBarHTML();
+  o += `<article class="office" id="officeText">${P.length > 1 && DX(part.t) && !opens ? `<h2 class="sec">${esc(DX(part.t))}</h2>` : ''}${(DEVGP = !/^tenebrae/.test(state.dev), devBlocks(part.b))}</article>` + doneBarHTML();
   A.innerHTML = o;
   enhance($('#officeText')); choices($('#officeText'), keepScroll(devPage));
   A.querySelector('[data-back]').onclick = bf;
@@ -2907,6 +2887,24 @@ function readingSheet() {
     b.querySelectorAll('[data-tg]').forEach(x => x.parentElement.onclick = e => { e.preventDefault(); const k = x.dataset.tg; UI[k] = k === 'mov' ? UI.mov === false : !UI[k]; x.classList.toggle('on', UI[k]); save(); applyUI(); if (k === 'wake') wake(!!RD && UI.wake); });
   });
 }
+// ---------- the page as an app: the browser's own invitation where there is one (Chrome, Edge, Samsung), else the steps for this device ----------
+let INSTALL = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; });
+window.addEventListener('appinstalled', () => { INSTALL = null; closeSheet(); toast(LX('The Office is on your home screen', 'O Ofício está na tela de início')); });
+const ISAPP = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function appSheet() {
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1, and = /Android/.test(ua), P = isPT();
+  const site = 'https://xn--ofciododia-l8a.com.br/';
+  const L = FRAMED ? [LX('Open the site of the Office in the browser of your phone:', 'Abra o site do Ofício no navegador do telefone:') + ` <a href="${site}" target="_blank" rel="noopener">ofíciododia.com.br</a>`, LX('There, open More and touch “Make it an app”.', 'Lá, abra Mais e toque em “Criar aplicativo”.')]
+    : ios ? [LX('Touch <b>Share</b>, the square with an arrow pointing up. In Safari it may be inside the <b>•••</b> button.', 'Toque em <b>Compartilhar</b>, o quadrado com a seta para cima. No Safari, pode estar dentro do botão <b>•••</b>.'), LX('Choose <b>Add to Home Screen</b>.', 'Escolha <b>Adicionar à Tela de Início</b>.'), LX('Touch <b>Add</b>.', 'Toque em <b>Adicionar</b>.')]
+    : and ? [LX('Open the browser’s menu, the three dots.', 'Abra o menu do navegador, os três pontos.'), LX('Choose <b>Install app</b> or <b>Add to home screen</b>.', 'Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.'), LX('Confirm.', 'Confirme.')]
+    : [LX('In Chrome or Edge, use the install icon at the end of the address bar. In Safari on a Mac, choose File, then Add to Dock.', 'No Chrome ou no Edge, use o ícone de instalar no fim da barra de endereço. No Safari do Mac, escolha Arquivo e depois Adicionar ao Dock.')];
+  openSheet(LX('Make it an app', 'Criar aplicativo'), `<div class="appsh"><img src="icon-512.png" alt="${LX('The icon of the app: a golden cross in the ring of the six Hours, on crimson', 'O ícone do aplicativo: cruz de ouro no anel das seis Horas, sobre carmim')}" width="128" height="128"><b>${LX('Office', 'Ofício')}</b>
+    <p>${LX('It opens in full screen from its own icon. What you have opened can also be prayed without a connection.', 'Abre em tela cheia pelo próprio ícone. O que já foi aberto pode rezar-se também sem conexão.')}</p>
+    ${INSTALL ? `<button class="btn solid" data-inst>${LX('Create now', 'Criar agora')}</button>` : `<ol>${L.map(x => `<li>${x}</li>`).join('')}</ol>`}</div>`, b => {
+    const g = b.querySelector('[data-inst]'); if (g) g.onclick = async () => { const e = INSTALL; INSTALL = null; try { e.prompt(); const c = await e.userChoice; if (c && c.outcome !== 'accepted') appSheet(); else closeSheet(); } catch (x) { appSheet(); } };
+  });
+}
 function panel() {
   const items = (arr) => arr.map(([h, ic, l]) => `<button class="ln" data-gt="${h}">${ic}<span>${l}</span></button>`).join('');
   $('#panel').innerHTML = `<div class="phd"><img src="emblem.svg" alt=""><b>${LX('Divine Office', 'Ofício Divino')}</b><button class="ib" id="closeMenu" aria-label="${LX('Close', 'Fechar')}">${SV.x}</button></div>
@@ -2916,12 +2914,14 @@ function panel() {
   <p class="note">${LX('The choices the rubrics allow (Suffrages, Canticles, Collects, Psalter, the Litany, the Marian Anthem, English or Latin) are made in the text of the Office itself.', 'As escolhas que as rubricas permitem (Sufrágios, Cânticos, Coletas, Saltério, a Ladainha, a Antífona de Nossa Senhora, português ou latim) fazem-se no próprio texto do Ofício.')}</p>
   <h3>${t('Export')}</h3>
   ${$('#officeText') ? `<button class="ln" id="printBtn">${SV.pdf}<span>${t('Export this Office (PDF, text)')}</span></button>` : `<p class="note">${t('Open an Office to export it.')}</p>`}
+  ${ISAPP() ? '' : `<button class="ln appln" id="appBtn"><img src="icon-192.png" alt="" width="44" height="44"><span><b>${LX('Make it an app', 'Criar aplicativo')}</b><small>${LX('The Office on your home screen, with its icon', 'O Ofício na tela de início, com o seu ícone')}</small></span></button>`}
   <h3>${t('About')}</h3>
   <p class="note">${LX('Calendar: the use of the Personal Ordinariate of the Chair of Saint Peter in the United States (Epiphany and Corpus Christi on Sunday, the Ascension on Thursday).', 'Calendário: o do Ordinariato Pessoal da Cátedra de São Pedro, adaptado ao Brasil segundo as normas da CNBB (São Pedro e São Paulo, a Assunção e Todos os Santos passam para o domingo).')}</p>
   <p class="note">${LX('Texts from <i>Divine Worship: Daily Office</i>, North American Edition (Newman House Press, 2020), with the publisher’s errata; Psalms from the Coverdale Psalter, Lessons from the Douay-Rheims Bible (Challoner).', 'Textos do <i>Divine Worship: Daily Office</i>, edição norte-americana (Newman House Press, 2020), com as erratas do editor; Salmos e Leituras na tradução do Pe. Antônio Pereira de Figueiredo.')} ${LX('Typefaces: Alegreya and Cinzel Decorative (SIL Open Font License). For personal use.', 'Tipos: Alegreya e Cinzel Decorative (SIL Open Font License). Para uso pessoal.')}</p>`;
   [...$('#panel').children].forEach((x, i) => x.style.setProperty('--i', i));
   $('#closeMenu').onclick = closeDrawer;
   $('#rsBtn').onclick = () => { closeDrawer(); setTimeout(readingSheet, 200); };
+  const ab = $('#appBtn'); if (ab) ab.onclick = () => { closeDrawer(); setTimeout(appSheet, 200); };
   const pb = $('#printBtn'); if (pb) pb.onclick = () => { closeDrawer(); setTimeout(exportSheet, 200); };
   $$('#panel [data-gt]').forEach(b => b.onclick = () => { closeDrawer(); const h = b.dataset.gt === '#/cal/' ? calHash(state.date) : b.dataset.gt === '#/' ? '#/' + E.iso(today()) : b.dataset.gt; if (location.hash === h) render(); else location.hash = h; });
 }

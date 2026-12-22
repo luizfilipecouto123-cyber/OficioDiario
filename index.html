@@ -714,7 +714,7 @@ p.colp{margin:0 0 .7em;line-height:1.4}p.colp i.lsw{display:inline-block;width:1
 .rz{white-space:nowrap;color:var(--ink)}.rz svg{width:.95em;height:.95em;margin-right:.2em;vertical-align:-.12em}
 .jdia{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:0 0 10px;text-align:center}.jdia b{flex-basis:100%;font-weight:600}.jdia a{display:inline-flex;align-items:center;min-height:36px;font-size:var(--fs-sm);color:var(--red);text-underline-offset:3px}
 .devparts button.on{background:var(--fill);border-color:var(--fill);color:#fff}
-.alts .alt{white-space:normal;text-align:left}.c{text-align:center}.office p.ref.c{text-align:center}.office p.vs{margin-left:1.2em;text-indent:-1.2em}.office p.orn{text-align:center;color:var(--red)}
+.alts .alt{white-space:normal;text-align:left}.c{text-align:center}.office p.ref.c{text-align:center}.office p.vs{margin-left:1.2em;text-indent:-1.2em}.office p.vs:has(.dc){margin-left:0;text-indent:0}.office p.orn{text-align:center;color:var(--red)}
 .bib.on{margin:.2em 0 1.1em}.bibtx p.psv{margin:0 0 .3em;padding-left:1.3em;text-indent:-1.3em;text-align:left}p.gpps{margin:.6em 0 1.2em}
 .bibtx p.bibnote{font-size:.75em;opacity:.6;font-style:italic;margin-top:.4em}
 .bibtx p.pst{font-style:italic;font-size:.88em;opacity:.8}
@@ -799,6 +799,7 @@ p.colp{margin:0 0 .7em;line-height:1.4}p.colp i.lsw{display:inline-block;width:1
 .abre .sinal{width:62px;color:var(--red);--art-bg:var(--card);--art-gold:var(--gold);margin-bottom:8px}
 .abre .sinal.vela{width:54px;margin-left:-8px;color:var(--soft);--art-flame:#d9982f}
 .abre h1{margin:0;font-size:clamp(2.3rem,10.5vw,3.1rem);line-height:1;font-weight:700;letter-spacing:-.015em}
+.abre .forma{margin:4px 0 0;font-family:var(--sc);font-size:var(--fs-lg);letter-spacing:.05em;color:var(--a-ink)}
 .abre .de{margin:8px 0 0;font-size:var(--fs-lg);line-height:1.3}
 .abre .grau{margin:6px 0 0;font-size:var(--fs-md);color:var(--soft)}
 .abre .acoes{display:flex;gap:8px;margin:16px 0 0}
@@ -926,6 +927,10 @@ h1:focus,.ohead .nm:focus{outline:none}
 #santo{min-height:150px}
 .santoc{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;margin-top:16px;padding:16px 16px 16px 20px;border:1px solid color-mix(in srgb,var(--dc) 40%,var(--line));position:relative;overflow:hidden;border-radius:var(--r2);box-shadow:var(--sh1);background:linear-gradient(105deg,color-mix(in srgb,var(--dc) 20%,var(--card2)),var(--card2) 76%)}
 .santoc[data-cor=s-whitem],.santoc[data-cor=s-white]{background:linear-gradient(105deg,color-mix(in srgb,var(--dc) 18%,var(--card)),var(--card) 66%)}
+/* the page as an app */
+.appln{align-items:center}.appln img{width:44px;height:44px;border-radius:11px;box-shadow:var(--sh1);flex:none}.appln span b{display:block;font-weight:700}.appln span small{display:block;color:var(--soft);font-size:var(--fs-sm);line-height:1.3}
+.appsh{display:grid;justify-items:center;text-align:center;gap:6px;padding:6px 4px 14px}.appsh img{width:128px;height:128px;border-radius:29px;box-shadow:0 10px 28px rgba(74,12,18,.35)}.appsh>b{margin-top:8px;font-size:var(--fs-lg)}.appsh p{max-width:32ch;margin:2px 0 8px;color:var(--soft);line-height:1.45}
+.appsh ol{justify-self:stretch;margin:6px 0 0;padding:0;list-style:none;counter-reset:p;text-align:left}.appsh li{counter-increment:p;display:block;position:relative;padding:12px 4px 12px 46px;border-top:1px solid var(--line);line-height:1.4}.appsh li::before{content:counter(p);position:absolute;left:6px;top:10px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:#fff;font-weight:700;font-size:var(--fs-md)}
 /* the day in other traditions: a feast of the calendar enriched, and a feast of theirs named */
 .riq{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;margin-top:10px;padding:14px 16px;border:1px solid var(--line);border-left:5px solid var(--gold,#b98a2f);border-radius:var(--r2);background:var(--card);color:var(--ink);text-decoration:none;box-shadow:var(--sh1)}
 .riq small,.riqr small{display:block;font-family:var(--sc);font-size:calc(.86rem * var(--ui));letter-spacing:.05em;color:var(--soft)}
