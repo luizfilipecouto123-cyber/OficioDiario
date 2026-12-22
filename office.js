@@ -130,10 +130,22 @@ const HDEV1 = k => {
   for (const h in HDEVS) for (const [kk, en, pt, f] of HDEVS[h]) if (kk === k) return `<h3 class="sub">${LX(en, pt)}</h3>${f()}`;
   return '';
 };
+// "The Hours of the Day" (devotion 'week', part 7) by the Hour: the prayers under its heading there, without the links to other pages.
+// '' while the devotions have not come in: the place in the fold stays empty and ligacoes.js fills it
+const HDIA = { morning: [1, 'Mattins', 'Matinas'], terce: [2, 'Terce', 'Terça'], sext: [3, 'Sext', 'Sexta'], none: [4, 'None', 'Noa'], evening: [5, 'Evensong', 'Vésperas'], compline: [6, 'Compline', 'Completas'] };
+const HDIAN = hour => LX('The Hours of the Day: ', 'As horas do dia: ') + LX(HDIA[hour][1], HDIA[hour][2]);
+function horasDia(hour) {
+  const P = DVX('week'), b = HDIA[hour] && P && P[7] ? P[7].b : null; if (!b) return '';
+  let n = -1; const L = b.filter(x => { if (x[0] === '##') { n++; return false; } return n === HDIA[hour][0] && x[0] !== 'LINK'; });
+  return L.length ? `<h3 class="sub">${HDIAN(hour)}</h3>` + L.map(x => `<p${x[0] === '!' ? ' class="rub"' : ''}>${dtx(x)}</p>`).join('') : '';
+}
+// what is read from other files, ahead of the prayers written here: the Meditation of the day (Mattins, Compline) and the Hours of the Day
+const HLIGA = hour => (hour === 'morning' || hour === 'compline' ? IO('hd-med-' + hour, 0, LX('Meditation of the day (Imitation of Christ)', 'Meditação do dia (Imitação de Cristo)'), '<div data-liga="med"></div>') : '') +
+  IO('hd-hora-' + hour, 0, HDIAN(hour), `<div data-liga="hora" data-h="${hour}">${horasDia(hour)}</div>`);
 // The private devotions of an Hour, after the rubric that allows them: a fold to open, where each prayer has its switch.
 // Closed, the fold shows only the prayers chosen, as part of the text (index.html: .pdv).
 const PDV = (hour, pre) => `<div class="pdv">` + IO('pdv-' + hour, 0, LX('Private devotions', 'Devoções privadas'),
-  `<p class="rub">${LX('Turn on the prayers you wish to say; when this is closed, only those you chose remain in the text of the Hour.', 'Ative as orações que deseja rezar; fechado, ficam no texto da Hora apenas as escolhidas.')}</p>`, false, true) + (pre || '') + HDEV(hour) + `</div>`;
+  `<p class="rub">${LX('Turn on the prayers you wish to say; when this is closed, only those you chose remain in the text of the Hour.', 'Ative as orações que deseja rezar; fechado, ficam no texto da Hora apenas as escolhidas.')}</p>`, false, true) + HLIGA(hour) + (pre || '') + HDEV(hour) + `</div>`;
 const PRIV = () => `<p class="rub priv">${tr('Here private devotions may be inserted.')}</p>`;
 const H = (t, id) => `<h3 class="sub"${id ? ` id="${id}"` : ''}>${tr(t)}</h3>`;
 const SEC = (t, id) => `<h2 class="sec" id="${id}">${tr(t)}</h2>`;
@@ -349,6 +361,12 @@ function hymnLines(html, cel) {
   if (special) G.forEach(g => { if (!g.l && g.vr) g.ok = false; });
   return G.filter(g => g.ok).map(g => (g.l === 'Ordinary Doxology' || g.inh) ? g.x : g.x.replace(LAB, ''));
 }
+// the title of a hymn opens its page in the Hymns (app.js hymnsPage), which goes by the key; the link is made only where that key has a text
+let HKEYS = null;
+function hymnLink(h, label) {
+  const H = D.hymns.hymns; if (!HKEYS || HKEYS.of !== H) HKEYS = { of: H, m: new Map(Object.keys(H).map(k => [H[k], k])) };
+  const k = HKEYS.m.get(h); return k && (h.html || []).length ? `<a class="hlk" data-volta href="#/hymns/${encodeURIComponent(k)}" aria-label="${label.replace(/"/g, '&quot;')}: ${LX('open the page of the hymn', 'abrir a página do hino')}">${label}</a>` : label;
+}
 function hymnHTML(title, rubric, cel) {
   if (!title) return '';
   HINT = hintFor(cel);
@@ -359,7 +377,7 @@ function hymnHTML(title, rubric, cel) {
     if (!h) return H(esc(t)) + rub('(Text not found in the Hymnody.)');
     const lines = hymnLines(h.html, cel);
     const labT = x => LANG === 'pt' ? x.replace(/^<span class="r">([^<]*?)(:?)<\/span><br>/, (m, l, c) => `<span class="r">${tr(l)}${c}</span><br>`) : x;
-    return `<div class="hymn"><h3 class="sub">${esc(LANG === 'pt' ? h.title.replace(/^Antiphon: /, 'Antífona: ') : h.title)}</h3>${lines.map(x => `<p class="verse">${labT(x)}</p>`).join('')}${h.meter ? `<p class="meter">${esc(h.meter)}</p>` : ''}</div>`;
+    return `<div class="hymn"><h3 class="sub">${hymnLink(h, esc(LANG === 'pt' ? h.title.replace(/^Antiphon: /, 'Antífona: ') : h.title))}</h3>${lines.map(x => `<p class="verse">${labT(x)}</p>`).join('')}${h.meter ? `<p class="meter">${esc(h.meter)}</p>` : ''}</div>`;
   };
   o += alts.length > 1 ? VG('hymn-alt', 0, alts.map((t, i) => [i, t, one(t)]), true) : one(alts[0]);
   return o;
@@ -802,5 +820,5 @@ function render(p, hour) {
   // a sub-heading that only repeats its section heading is dropped
   return html.replace(/(<h2 class="sec"[^>]*>([^<]+)<\/h2>)<h3 class="sub">\2<\/h3>/g, '$1');
 }
-G.DWOffice = { psJoin, marianOf, MARIAN, gloria: () => { setLang(); return GPP(); }, psHead: (l, i) => PSH(l, i), ordLang() { setLang(); return ORD; }, refPT: r => { setLang(); return refPT(r); }, lessonPT: r => lessonPT(r), psPT: r => { setLang(); return psPT(r); }, render, findHymn, bookName, litanyHTML: p => { setLang(); return litanyHTML(p, false); }, dead: (p, hour) => { setLang(); return deadOffice(p, hour); }, elos: L => { setLang(); return ELOS(L); }, tobib: (r, l, c) => { setLang(); return TOBIB(r, l, c); }, hdev: k => { setLang(); return HDEV1(k); }, latin: LA, tr, TRMISS, resetPT: () => { ORDPT = null; } };
+G.DWOffice = { psJoin, marianOf, MARIAN, gloria: () => { setLang(); return GPP(); }, psHead: (l, i) => PSH(l, i), ordLang() { setLang(); return ORD; }, refPT: r => { setLang(); return refPT(r); }, lessonPT: r => lessonPT(r), psPT: r => { setLang(); return psPT(r); }, render, horasDia: h => { setLang(); return horasDia(h); }, findHymn, bookName, litanyHTML: p => { setLang(); return litanyHTML(p, false); }, dead: (p, hour) => { setLang(); return deadOffice(p, hour); }, elos: L => { setLang(); return ELOS(L); }, tobib: (r, l, c) => { setLang(); return TOBIB(r, l, c); }, hdev: k => { setLang(); return HDEV1(k); }, latin: LA, tr, TRMISS, resetPT: () => { ORDPT = null; } };
 })(typeof window !== 'undefined' ? window : globalThis);

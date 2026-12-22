@@ -668,6 +668,27 @@ function plan(d, office) {
   return o;
 }
 
+// ---------- the week of the seven-week Psalter, and the year of the Table ----------
+// The book does not number the weeks: the count is ours, from the First Sunday of Advent. It goes by the entry of the Table (t.lect[0]), never by
+// counting days, for the Table leaps at the Baptism of the Lord, Septuagesima, Lent and Christ the King; an entry not named here is outside the course
+const PSWEEK = {};
+[['Advent 1', 'Baptism of the Lord', 'Sexagesima', 'Easter 2', 'Trinity Sunday', 'Trinity 7', 'Trinity 14', 'Trinity 21'],
+  ['Advent 2', 'Epiphany 2', 'Quinquagesima', 'Shrove Tues', 'Ash Wed', 'Easter 3', 'Trinity 1', 'Trinity 8', 'Trinity 15', 'Trinity 22'],
+  ['Advent 3', 'Epiphany 3', 'Lent 1', 'Mon after Lent 1', 'Easter 4', 'Trinity 2', 'Trinity 9', 'Trinity 16', 'Trinity 23'],
+  ['Epiphany 4', 'Lent 2', 'Easter 5', 'Trinity 3', 'Trinity 10', 'Trinity 17', 'Trinity 24'],
+  ['Epiphany 5', 'Lent 3', 'Easter 6', 'Ascension Day', 'Trinity 4', 'Trinity 11', 'Trinity 18', 'Trinity 25'],
+  ['Epiphany 6', 'Lent 4', 'Easter 7', 'Trinity 5', 'Trinity 12', 'Trinity 19', 'Trinity 26'],
+  ['Septuagesima', 'Passion Sunday', 'St Mary in Passiontide', 'Whitsunday', 'Trinity 6', 'Trinity 13', 'Trinity 20', 'Christ the King']].forEach((L, i) => L.forEach(e => { PSWEEK[e] = i + 1; }));
+// n: 1 to 7, or null outside the course; own: the Psalms are those of a feast or of a day with an entry to itself (as plan() chooses them)
+function psalterWeek(d) {
+  const c = celebration(d), t = c.t, [e, k] = t.lect || [];
+  const own = !!(c.sanct && c.sanct.prec <= 7 && sanctLect(c.sanct) || t.sanctEntry && sanctLect(t.sanctEntry)) || t.xEve && !t.sunday || k === 'day' && e !== 'Shrove Tues' && e !== 'Mon after Lent 1';
+  const ld = lectDay([e, k]); // where the Table prints no Psalms (Easter 6 from Thursday, when the Ascension is kept on the Sunday) there is no week to tell
+  return { n: ld && ld.psalms && PSWEEK[e] || null, own };
+}
+// Sundays A, B, C; weekdays I (odd years), II (even years): from the First Sunday of Advent
+function litYear(d) { const f = frame(d); return { abc: 'ABC'[f.start % 3], wk: f.lectYear }; }
+
 // psalm reference expansion: "119:I–III" -> with verse ranges
 function psalmRef(s) {
   if (!s) return '';
@@ -681,5 +702,5 @@ function psalmRef(s) {
 // ---------- lifecycle: init() takes every data file at once (pt included); reset() after any change of OPT
 function reset() { applyLang(); indexPropers(); for (const k in YC) delete YC[k]; for (const k in TRC) delete TRC[k]; }
 function init(data) { Object.assign(D, data); PROP_EN = null; PROP_LANG = null; HY_EN = null; reset(); }
-G.DWEngine = { regionOK, commonPT, ptTitle, ptTemporal, cnbbName, D, OPT, observances, mk, add, diff, iso, parse, md, easter, frame, temporal, celebration, plan, propT, propS, weekdayProp, lectDay, sanctLect, psalmRef, titleCase, norm, WDL, WD, ORDN, init, reset };
+G.DWEngine = { regionOK, commonPT, ptTitle, ptTemporal, cnbbName, D, OPT, observances, mk, add, diff, iso, parse, md, easter, frame, temporal, celebration, plan, psalterWeek, litYear, propT, propS, weekdayProp, lectDay, sanctLect, psalmRef, titleCase, norm, WDL, WD, ORDN, init, reset };
 })(typeof window !== 'undefined' ? window : globalThis);

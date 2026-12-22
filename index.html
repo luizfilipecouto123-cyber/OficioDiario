@@ -699,7 +699,7 @@ a.btn{text-decoration:none}
    Print
    ========================================================= */
 @media print{
-  header.top,.tabbar,#drawer,#bs,#toast,.backtop,.side,.topbar,.ohctl,.dnav,.pills,.ioh,footer.foot{display:none!important}
+  header.top,.tabbar,#drawer,#bs,#toast,.backtop,.side,.topbar,.ohctl,.dnav,.pills,.ioh,#oriente,footer.foot{display:none!important}
   body,html{background:#fff!important;color:#000}
   .layout{display:block;padding:0}.sheet{box-shadow:none;border-radius:0}
   #app{padding:0}
@@ -962,6 +962,11 @@ h1:focus,.ohead .nm:focus{outline:none}
 /* the calendar: a day with prayer, and the ways out of the day's panel */
 .grid .d>.pr{position:absolute;right:5px;top:10px;width:5px;height:5px;border-radius:50%;background:var(--soft)}
 .legend i.pr{width:6px;height:6px;border-radius:50%;background:var(--soft)}
+.obsb{display:flex;gap:9px;align-items:center;width:100%;min-height:36px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.obsb>svg:last-child{flex:none;width:14px;height:14px;opacity:.7;border-radius:0!important;box-shadow:none!important;margin:0!important}.obsb>span{flex:1}
+.frontal .obs{row-gap:10px}.frontal .obsb{position:relative;margin:-5px 0}.frontal .obsb>svg:last-child{position:absolute;right:-15px;top:50%;translate:0 -50%}
+.dprog .ciclo{flex:1 0 100%;color:var(--soft)}
+.oriente{margin:26px 0 0}.oriente h2{margin:0 0 4px}.oriente .lnk{text-decoration:none}
+.office a.hlk{display:inline-flex;align-items:center;min-height:32px;color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:.25em}
 .cpl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-top:10px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card);color:var(--ink);text-decoration:none}
 .cpl small{display:block;font-family:var(--sc);font-size:var(--fs-sm);letter-spacing:.04em;color:var(--soft)}.cpl b{display:block;font-weight:600;line-height:1.25}.cpl svg{flex:none;opacity:.7}
 /* the page as an app */
@@ -1213,6 +1218,7 @@ html[data-mov=off] .hpan.abre-se{animation:none}@media (prefers-reduced-motion:r
 <script src="arte.js"></script>
 <script src="glossario.js"></script>
 <script src="intencoes.js"></script>
+<script src="ligacoes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
