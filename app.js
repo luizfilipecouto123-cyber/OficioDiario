@@ -301,7 +301,8 @@ function officeLabel(p, office, hour, name) {
 // "de" with the article the name takes: do Quarto Domingo, da Natividade, da Sexta-feira, de São José, de Nossa Senhora
 function ptOf(name) {
   const w = (name.split(/[\s,]/)[0] || '').toLowerCase();
-  if (/^(s[ãa]o|santo|santa|santos|santas|beato|beata|bem-aventurad[oa]s?|nossa|todos|todas|fi[ée]is|jesus|cristo|maria|nosso)$/.test(w)) return 'de';
+  if (/^sant[oa]s$/.test(w)) return w === 'santos' ? 'dos' : 'das';
+  if (/^(s[ãa]o|santo|santa|beato|beata|bem-aventurad[oa]s?|nossa|todos|todas|fi[ée]is|jesus|cristo|maria|nosso)$/.test(w)) return 'de';
   if (/-feira$/.test(w) || /^(oitava|semana|vigília|festa|solenidade|comemoração|dedicação|ascensão|epifania|anunciação|apresentação|assunção|transfiguração|exaltação|natividade|visitação|purificação|circuncisão|conversão|cátedra|imaculada|sagrada|santíssima|maternidade|páscoa|quaresma|paixão|ressurreição|segunda|terça|quarta|quinta|sexta|véspera|quinquagésima|sexagésima|septuagésima|virgem)$/.test(w)) return 'da';
   if (/^(domingo|sábado|primeiro|segundo|terceiro|quarto|quinto|sexto|sétimo|oitavo|nono|décimo|vigésimo|último|sagrado|santíssimo|preciosíssimo|batismo|corpo|natal|dia|tríduo|pentecostes|advento|tempo|sábado|nascimento|martírio|preciosíssimo|coração)$/.test(w)) return 'do';
   return 'de';
@@ -1134,7 +1135,7 @@ const CALNM = { ord: ['Ordinariate', 'Ordinariato'], no: ['Roman calendar', 'Cal
 function rankName(cal, r) { if (cal === 'mart') return LX('Roman Martyrology', 'Martirológio Romano'); if (cal === 'v62') return !r ? LX('older calendar, before 1960', 'calendário antigo, anterior a 1960') : r === 4 ? LX('commemoration', 'comemoração') : LX(`class ${CLS62[r]}`, `${CLS62[r]} classe`); const x = RANKNM[r]; return x ? LX(...x) : String(r || ''); }
 function rankW(cal, r) { if (cal === 'v62') return [9, 1, 2, 4, 6][r] || 9; return { Solemnity: 1, Feast: 2, Memorial: 4, Mem: 4, 'Optional Memorial': 5, OpMem: 5, Commemoration: 6 }[r] || 9; }
 const calRank = ([cal, r]) => cal === 'mart' || cal === 'v62' && !r ? rankName(cal, r).replace(/^./, c => c.toUpperCase()) : (cal === 'v62' ? LX('1962: ', '1962: ') : LX(CALNM[cal][0], CALNM[cal][1]) + ': ') + rankName(cal, r);
-const SN = x => (SOB && x.s && SOB.pages[x.s] ? SOB.pages[x.s].n : x.n)[isPT() ? 0 : 1];
+const SN = x => (x.v || (SOB && x.s && SOB.pages[x.s] ? SOB.pages[x.s].n : x.n))[isPT() ? 0 : 1]; // v: a vigil, which opens the page of its feast
 // the saints of a day, one per page, the greater rank first (an Ordinariate entry of another region is left out)
 // Of the calendar in use: in English the Ordinariate's; in Portuguese the Ordinariate's as kept in Brazil, brought up to date with the memorials
 // of the present General Calendar it lacks. Beside it, today's saints of 1962 (old) and, on a day with neither, the one of the Martyrology (mart).
@@ -1152,6 +1153,10 @@ function saintsOf(d) {
 // when 1962 keeps a saint: his days in that calendar (the class 0 entries, which 1960 had dropped, are left out)
 function in62(slug, d) {
   const pg = SOB && SOB.pages[slug]; if (!pg) return '';
+  if (slug === 'santissimo-nome-de-jesus' && d) { // moveable in 1962: the Sunday from 2 to 5 January, or else the 2nd
+    const y = d.getUTCFullYear(), n = [2, 3, 4, 5].find(x => E.mk(y, 1, x).getUTCDay() === 0) || 2;
+    return E.md(d) === '01-0' + n ? LX('In 1962: on this same day', 'Em 1962: neste mesmo dia') : LX('In 1962: ', 'Em 1962: ') + PDAY('01-0' + n);
+  }
   const D = [...new Set((pg.cv || []).filter(z => z[1] === 'v62' && z[2] >= 1).map(z => z[0]))].sort();
   if (!D.length) return LX('Not in the calendar of 1962', 'Não consta no calendário de 1962');
   if (d && D.includes(E.md(d))) return LX('In 1962: on this same day', 'Em 1962: neste mesmo dia');
@@ -1164,7 +1169,7 @@ function saintLine(d, c) {
   const lab = (fe ? LX('Feast of the day', 'Festa do dia') : LX('Saint of the day', 'Santo do dia')) + (S.from === 'v62' ? LX(' · calendar of 1962', ' · calendário de 1962') : S.from === 'mart' ? LX(' · Roman Martyrology', ' · Martirológio Romano') : '') + (n > 1 ? ` · ${LX(`and ${n - 1} more`, `e mais ${n - 1}`)}` : '');
   const o = S.from === 'cal' && S.old[0];
   // a saint shown from 1962 or the Martyrology: his day in the present calendar, when he has one
-  const now = S.from === 'cal' || !pg ? [] : [...new Set((pg.cv || []).filter(z => z[1] === 'ord' || z[1] === 'no').map(z => z[0]))];
+  const now = S.from === 'cal' || !pg || s.v ? [] : [...new Set((pg.cv || []).filter(z => z[1] === 'ord' || z[1] === 'no').map(z => z[0]))];
   const sub = S.from !== 'cal' ? (now.length ? `<div class="saint62"><span>${LX('In the present calendar: ', 'No calendário atual: ')}${esc(now.map(PDAY).join(LX(' and ', ' e ')))}</span></div>` : '') : `<div class="saint62"><span>${esc(in62(s.s, d))}</span>${o ? `<span>${LX('Today in 1962: ', 'Hoje em 1962: ')}${o.s ? `<button class="lk62" data-sob="${o.s}">${esc(SN(o))}</button>` : esc(SN(o))}</span>` : ''}</div>`;
   const co = pg ? sobColour(pg) : /mártir|martyr|apóstol|apostle/i.test(s.n.join(' ')) ? 'red' : 'white', sig = { red: 'martirologio', whitem: 'lirio', black: 'defuntos' }[co] || (fe ? 'comecar' : 'santo');
   return `<div class="santoc" data-cor="s-${co}"><span class="ic">${DWArt.icon(sig, 28)}</span><div class="saintl"><button class="sn" data-gt="#/dev/santo"><small>${lab}</small><span>${esc(SN(s))}</span></button></div>${sub}${s.s ? `<button class="btn sm" data-sob="${s.s}">${LX('Learn more', 'Saiba mais')} ${SV.arrow}</button>` : ''}</div>`;
@@ -1343,7 +1348,10 @@ function do62(d, R, M) {
   if (sk && (!tk || scl < cls || scl === cls && (w === 0 ? LORD.includes(md) : !(cls === 3 && /^Quad\d/.test(key || ''))))) return { k: sk, saint: true };
   return tk ? { k: tk, saint: false } : sk ? { k: sk, saint: true } : has(oct) ? { k: oct, saint: true } : null;
 }
-const MOBKEY = d => { const y = d.getUTCFullYear(), Ez = E.easter(y), df = E.diff(d, Ez), md = E.iso(d).slice(5); const T = { '-63': 'Quadp1-0', '-46': 'Quadp3-3', '-14': 'Quad5-0', '-9': 'Quad5-5', '-7': 'Quad6-0', '-3': 'Quad6-4', '1': 'Pasc0-1', '7': 'Pasc1-0', '39': 'Pasc5-4', '48': 'Pasc6-6', '49': 'Pasc7-0', '56': 'Pent01-0', '60': 'Pent01-4', '68': 'Pent02-5' }; if (T[df]) return T[df]; if (md === '12-25') return 'Nativity'; if (md === '11-02') return 'Defuncti'; const x = E.mk(y, 12, 25), a1 = E.add(x, -(x.getUTCDay() || 7) - 21); return E.iso(a1) === E.iso(d) ? 'Adv1-0' : null; };
+const MOBKEY = d => { const y = d.getUTCFullYear(), Ez = E.easter(y), df = E.diff(d, Ez), md = E.iso(d).slice(5); const T = { '-63': 'Quadp1-0', '-46': 'Quadp3-3', '-14': 'Quad5-0', '-9': 'Quad5-5', '-7': 'Quad6-0', '-3': 'Quad6-4', '1': 'Pasc0-1', '7': 'Pasc1-0', '39': 'Pasc5-4', '48': 'Pasc6-6', '49': 'Pasc7-0', '56': 'Pent01-0', '60': 'Pent01-4', '68': 'Pent02-5' }; if (T[df]) return T[df];
+  // 1962: the Holy Name on the Sunday from 2 to 5 January, or else on the 2nd; the Holy Family on the Sunday after the Epiphany (keys of the source: a week behind)
+  const w = d.getUTCDay(), hn = [2, 3, 4, 5].find(n => E.mk(y, 1, n).getUTCDay() === 0) || 2; if (md === '01-0' + hn) return 'Nat1-0'; if (w === 0 && md >= '01-07' && md <= '01-13') return 'Nat2-0';
+  if (md === '11-02') return 'Defuncti'; const x = E.mk(y, 12, 25), a1 = E.add(x, -(x.getUTCDay() || 7) - 21); return E.iso(a1) === E.iso(d) ? 'Adv1-0' : null; };
 // the name of a Mass of the season, in Portuguese (the files give it in Latin)
 const ORDP = ['', 'Primeiro', 'Segundo', 'Terceiro', 'Quarto', 'Quinto', 'Sexto', 'Sétimo', 'Oitavo', 'Nono', 'Décimo'];
 const ordp = n => n <= 10 ? ORDP[n] : n < 20 ? 'Décimo ' + ORDP[n - 10].toLowerCase() : n === 20 ? 'Vigésimo' : 'Vigésimo ' + ORDP[n - 20].toLowerCase();
@@ -1598,7 +1606,7 @@ function litPage(kind) {
     if (kind === 'mart') {
       if (!x.day) { A.innerHTML = o + `<p class="note c">${P ? 'Sem texto para este dia.' : 'No text for this day.'}</p>`; A.querySelector('[data-back]').onclick = bf; return; }
       o += `${PANO('vinho', 'martires')}<div class="of">${P ? 'Martirológio Romano' : 'The Roman Martyrology'}</div><div class="nm">${esc(MTX(x.day.t, L) || fmt(d))}</div><div class="dt">${esc(fmt(d))}</div></div>`;
-      body = (x.mobile ? `<p class="mmob">${esc(x.mobile)}</p>` : '') + x.day.e.map(e => `<p class="mart">${esc(MTX(e, L))}</p>`).join('') +
+      body = (x.mobile ? `<p class="mmob">${esc(x.mobile)}</p>` : '') + x.day.e.map(e => `<p class="mart">${esc(MTX(e, L)).replace(/\n_\n/g, '<br>').replace(/\/:(.+?):?:\//g, '<span class="r">($1)</span>')}</p>`).join('') +
         `<p>${P ? 'E noutros lugares, muitos outros santos Mártires, Confessores e santas Virgens.' : 'And elsewhere many other holy Martyrs, Confessors, and holy Virgins.'}<br><span class="r">R. </span><b>${P ? 'Graças a Deus.' : 'Thanks be to God.'}</b></p>` + pretiosa() +
         `<p class="srcp">${P ? 'Martirológio Romano (1962), segundo o Divinum Officium. Tradicionalmente, lê-se na Prima da véspera.' : 'The Roman Martyrology (1962), after Divinum Officium. It is traditionally read at Prime on the eve.'}</p>`;
       foot = martPages(d);
@@ -1968,7 +1976,7 @@ function devDayHTML(d) {
     ? [devRow('#/text/dead', 'dead', t('The Office of the Dead'), (logHas(di, 'dev', 'text:dead') ? FEITA() : '') + LX('For the faithful departed', 'Pelos fiéis defuntos'))] : [];
   const nt = Math.max(0, 3 - dead.length - SR.length), top = L.slice(0, nt), more = L.slice(nt);
   return `<h2 class="label">${t('Devotions of the day')}</h2>${nn}<div class="devs">${devSet(SR.map(serCard).concat(dead, top.map(([k, p, n]) => devCard(k, p, n, di))), 1)}</div>` +
-    (more.length ? `<div class="devs" id="devmore" hidden>${devSet(more.map(([k, p, n]) => devCard(k, p, n, di)), 0)}</div><div class="lact"><button class="btn sm ghost" data-devmore>${SV.list} ${LX(`${more.length} more devotions`, `Mais ${more.length} devoç${more.length > 1 ? 'ões' : 'ão'}`)}</button></div>` : '');
+    (more.length ? `<div class="devs" id="devmore" hidden>${devSet(more.map(([k, p, n]) => devCard(k, p, n, di)), 0)}</div><div class="lact"><button class="btn sm ghost" data-devmore>${SV.list} ${LX(`${more.length} more devotion${more.length > 1 ? 's' : ''}`, `Mais ${more.length} devoç${more.length > 1 ? 'ões' : 'ão'}`)}</button></div>` : '');
 }
 // the parts of a devotion that today asks for (devsFor); opened without a part, the page takes the first of them
 const devHoje = k => devsFor(today()).filter(([x, i, n]) => x === k && i != null && !(n && n.tomorrow)).map(x => x[1]);

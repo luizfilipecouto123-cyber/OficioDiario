@@ -5,7 +5,7 @@ const D = {}; // data
 const DAY = 864e5;
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const ORDN = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-First', 'Twenty-Second', 'Twenty-Third', 'Twenty-Fourth', 'Twenty-Fifth', 'Twenty-Sixth'];
+const ORDN = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-First', 'Twenty-Second', 'Twenty-Third', 'Twenty-Fourth', 'Twenty-Fifth', 'Twenty-Sixth', 'Twenty-Seventh', 'Twenty-Eighth', 'Twenty-Ninth', 'Thirtieth'];
 const OPT = { region: 'US', epiphany: 'sunday', ascension: 'thursday', corpus: 'sunday', psalter: 'lectionary', optional: true, lay: true, suffrages: 'A', foreoffice: 'none', compline: true, complinePs: 'weekly', daytimeCollect: 'hour', hymns: 'festal' };
 
 // ---------- dates ----------
@@ -533,6 +533,8 @@ function obsBR(d, c, t, f, w, m, day, sol) {
 }
 
 // ---------- public: compute the plan for an office ----------
+// the Eves that the Table of Lessons names otherwise than their feast
+const EVEOF = { 'Christmas 1 (Holy Family)': 'Eve of Christmas 1', 'Sacred Heart of Jesus': 'Eve of the Sacred Heart' };
 function plan(d, office) {
   const c = celebration(d), t = c.t;
   const o = { date: d, office, c, t };
@@ -565,11 +567,12 @@ function plan(d, office) {
     if (c) {
       const base = pS || {};
       const cc = hasCol(c) ? c : (PC.find(x => x.group === c.group && hasCol(x)) || c);
-      pS = Object.assign({ hymns: {}, notes: [], other: [] }, base, { antiphons: Object.keys(base.antiphons || {}).length ? base.antiphons : c.antiphons, collects: hasCol(base) ? base.collects : cc.collects.filter(x => x.text && !/ \* /.test(x.text)).slice(0, 1), commonUsed: (c.group || '') + (c.title !== c.group ? ': ' + c.title : ''), notPrinted: !base.title });
+      pS = Object.assign({ hymns: {}, notes: [], other: [] }, base, { antiphons: Object.keys(base.antiphons || {}).length ? base.antiphons : c.antiphons, collects: hasCol(base) ? base.collects : cc.collects.filter(x => x.text && !/ \* /.test(x.text)).slice(0, 1), commonUsed: (c.group || '') + (c.title !== c.group ? ': ' + c.title : ''), notPrinted: !base.title || !!base.notPrinted });
+      if (/Innocents/.test(T)) pS.collects = pS.collects.map(x => Object.assign({}, x, { text: x.text.replace('blessed N. and N., thy', 'the blessed Innocents, thy').replace('bem-aventurados N. e N., vossos', 'bem-aventurados Inocentes, vossos') })); // the names the Common leaves open
     } else if (!pS) o.noProper = true;
   }
   if (o.firstEvensong) { // vigils printed separately
-    const V = { 'THE ASCENSION OF THE LORD': 'THE VIGIL OF THE ASCENSION', 'THE DAY OF PENTECOST': 'THE VIGIL OF PENTECOST', 'THE EPIPHANY OF THE LORD': 'THE SECOND SUNDAY OF CHRISTMAS' };
+    const V = { 'THE ASCENSION OF THE LORD': 'THE VIGIL OF THE ASCENSION', 'THE DAY OF PENTECOST': 'THE VIGIL OF PENTECOST' }; // not the Epiphany: its First Evensong is printed with the feast (p. 303)
     if (ct.prop && V[ct.prop[0]]) o.vigil = propT(V[ct.prop[0]]);
     if (ct.prop && ct.prop[0] === 'THE NATIVITY OF THE LORD:' && ct.propSub === 'CHRISTMAS DAY') o.vigil = propT('THE NATIVITY OF THE LORD:', 'CHRISTMAS EVE');
   }
@@ -622,7 +625,7 @@ function plan(d, office) {
     for (const p of cand) { const a = p.collects.find(x => x.text && / \* /.test(x.text) && !x.label); const n = (p.other || []).concat(p.notes || []).some(x => /in place of the Venite/.test(typeof x === 'string' ? x : x.text || '')); if (a && n) { o.anthem = a.text; break; } }
     if (o.anthem && !(ct.octave || ct.whitsun || (ct.season === 'Christmas' && ct.date <= add(ct.f.xmas, 7)) || /Good Friday|Easter Day|Pentecost/.test(ct.name))) o.anthem = null;
   }
-  const main = pick(pS) || (o.vigil && office !== 'morning' && pick(pT) ? pick(pT) : null) || pick(pT) || pick(pTsun);
+  const main = pick(pS) || pick(o.vigil) || pick(pT) || pick(pTsun);
   const PTL = OPT.lang === 'pt';
   if (main) cols.push({ title: cel.label || cel.name, text: main.text, note: pS && pS.commonUsed ? (PTL ? (pS.notPrinted ? 'O Próprio deste dia não vem impresso no livro; do Comum ' : 'Do Comum ') + commonPT(pS.commonUsed) + '.' : (pS.notPrinted ? 'The Proper for this day is not printed in the book; from the Common ' : 'From the Common ') + pS.commonUsed + '.') : (o.noProper ? (PTL ? 'Não há Próprio impresso para esta observância; diz-se a Coleta do tempo.' : 'No Proper is printed for this observance; the Collect of the season is said.') : null) });
   if (pS && !cel.sanct && ct.sanctEntry) {/* octave saints */}
@@ -635,13 +638,14 @@ function plan(d, office) {
   if (o.firstEvensong) {
     // Eve propers (sanctorale eve entries, or temporal eves), otherwise the current day's evening lessons
     if (cel.sanct) { const ev = sanctLect(cel.sanct, true); if (ev) ld = ev; }
-    if (!ld && ct.lect) { const nm = 'Eve of ' + ct.lect[0]; const e = lectEntry(nm) || (ct.lect[0] === 'Christmas Day' ? lectEntry('Christmas Eve') : null); if (e) ld = e.days[0]; }
+    if (!ld && ct.lect) { const e = lectEntry(EVEOF[ct.lect[0]] || 'Eve of ' + ct.lect[0]) || (ct.lect[0] === 'Christmas Day' ? lectEntry('Christmas Eve') : null); if (e) ld = e.days[0]; }
   }
   if (!ld) {
     const base = office === 'evening' && o.firstEvensong ? c : cel;
     if (base.sanct && base.sanct.prec <= 7) ld = sanctLect(base.sanct, false);
     if (!ld && base.t.sanctEntry) ld = sanctLect(base.t.sanctEntry, false);
     if (!ld) ld = lectDay(base.t.lect);
+    if (ld && base.t.xEve && !base.t.sunday) ld = Object.assign({}, ld, { psalms: Object.assign({}, ld.psalms, { mp: lectEntry('Christmas Eve').days[0].psalms.mp }) }); // the Table (p. 37) gives 24 December its own Psalms at Mattins, the Lessons of the weekday
     if (ld && base.t.lect && base.t.lect[2] === 'eccles') { const reg = lectDay([base.t.lect[0], base.t.lect[1]]); if (reg) ld = Object.assign({}, reg, { lessons: Object.assign({}, reg.lessons, { L1: ld.lessons.L1, E1: ld.lessons.E1 }) }); }
   }
   if (ld) ld = Object.assign({ date: d }, ld);

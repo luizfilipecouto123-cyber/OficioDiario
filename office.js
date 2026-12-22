@@ -6,13 +6,14 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 let LANG = 'en', ORDPT = null, NOPP = false, ORD = null, GPOK = true, GPPASS = true, NOALL = false, OCTAVE = false, EASTER = false, INV = false;
 const PAR_RX = /\s*<span class="r">(?:<b>)?\((?:<\/b>)?([^<]*)<\/span>((?:(?!<span class="r">).){0,120}?)<span class="r">(?:<b>)?\)\s*(?:<\/b>)?<\/span>(<b>\.<\/b>|\.)?/g;
 function alleluias(h) {
-  return h.replace(PAR_RX, (m, label, inner, dot) => {
+  const out = h.replace(PAR_RX, (m, label, inner, dot) => {
     const txt = inner.replace(/<[^>]+>/g, '');
     if (!/al+eluia/i.test(txt)) return m;
     const easterOnly = INV || /Eastertide|Tempo Pascal/i.test(label) || /al+eluia,\s*al+eluia/i.test(txt);
     if (easterOnly) return EASTER ? ' ' + inner + (dot || '') : (dot || '');
     return NOALL ? (dot || '') : ' ' + inner + (dot || '');
   });
+  return out === h ? h : out.replace(/\.(\s*<\/b>)?\s*(?:<b>\.<\/b>|\.)(?!\.)/g, (m, b) => '.' + (b ? '</b>' : '')).replace(/\s+<\/b>(<b>\.<\/b>|\.)/g, '</b>$1'); // one full stop where the alleluia is left out
 }
 // the Portuguese layer: each block of the Ordinary may be replaced, and the fixed strings of this file are looked up in a dictionary
 const TRMISS = new Set();
@@ -260,7 +261,7 @@ function lessonHTML(off, n, ref, title, alt) {
   o += LANG === 'pt' ? `<p><span class="spk">Leitor</span> Aqui termina a Leitura.</p>` : `<p><span class="spk">Lector</span> Here endeth the Lesson.</p>`;
   return o;
 }
-function srcPT(s) { const m = String(s).match(/The (\w+) Day: (Morning|Evening) Prayer/); if (m) { const n = E.ORDN.indexOf(m[1]); return `${n > 0 ? n : m[1]}.º dia: ${m[2] === 'Morning' ? 'Oração da Manhã' : 'Oração da Tarde'}`; } return /Table of Lessons/.test(s) ? 'Tabela de Leituras e Salmos' : s; }
+function srcPT(s) { const m = String(s).match(/The ([\w-]+) Day: (Morning|Evening) Prayer/); if (m) { const n = E.ORDN.indexOf(m[1]); return `${n > 0 ? n : m[1]}.º dia: ${m[2] === 'Morning' ? 'Oração da Manhã' : 'Oração da Tarde'}`; } return /Table of Lessons/.test(s) ? 'Tabela de Leituras e Salmos' : s; }
 // "78:1–8, 19–30": a second run of verses of the same Psalm, not a Psalm of its own
 function psJoin(items, q) {
   const l = items[items.length - 1], m = /^(\d+):\d+[–-](\d+)$/.exec(l || ''), r = /^(\d+)[–-]\d+$/.exec(q);
@@ -515,7 +516,7 @@ function prayers(off, p, X) {
   if (!p.collects.length) o += rub('(No Collect found for this day.)');
   o += rng(off, X.fixed[0], X.fixed[1]);
   o += rng(off, X.opt[0], X.opt[1]);
-  const wk = X.wk[t.w]; if (wk) { o += blk(off, wk); if (B(off, wk + 1) && B(off, wk + 1).k === 'text' && !/^A Collect/.test(B(off, wk + 1).h)) o += blk(off, wk + 1); }
+  const wk = X.wk[p.date.getUTCDay()]; if (wk) { o += blk(off, wk); const nx = B(off, wk + 1); if (nx && nx.k === 'text' && !/^(<b>)?(A Collect|Coleta)/.test(nx.h)) o += blk(off, wk + 1); } // by the day itself: on the eve of a feast too
   o += IO('other-collects', 0, 'Other Collects', rng(off, X.extra[0], X.extra[1]));
   o += PRIV();
   o += PDV(off);
