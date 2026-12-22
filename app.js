@@ -363,14 +363,15 @@ function dayhero(d) {
 // the six Hours in one list, in the order of the day
 function hoursList(d) {
   const di = E.iso(d), nx = isToday(d) ? hourNow() : -1, W = HWHEN(), R = ruleAll(), P = rulePool(), PO = window.DWOffice, done = [];
-  const li = HRS.map(([off, hr, col], i) => {
-    const ok = logHas(di, col); if (ok) done.push(i);
+  // the two great Hours side by side, the three of the day under them, Compline at the foot
+  const li = [0, 4, 1, 2, 3, 5].map(i => {
+    const [off, hr, col] = HRS[i], ok = logHas(di, col); if (ok) done.push(i);
     const p = withOpt(false, () => E.plan(d, off === 'daytime' ? 'morning' : off)), c = off === 'evening' || off === 'compline' ? p.cel : p.c;
     let sub = '';
     if (off === 'evening' && p.firstEvensong) sub = officeLabel(p, off, hr, NM(c)) + ' ' + NM(c);
     else if (off === 'morning' || off === 'evening') sub = [(p.psalms || []).length ? LX('Ps ', 'Sl ') + p.psalms.map(x => isPT() ? PO.psPT(E.psalmRef(x)) : E.psalmRef(x)).join('; ') : '', ...(p.lessons || []).filter(Boolean).map(x => isPT() ? PO.refPT(x) : x)].filter(Boolean).join(' · ');
     const com = off === 'morning' || off === 'evening' ? c.commemorations.filter(x => !x.ember) : [];
-    return `<li class="${ok ? 'feita' : ''}${i === nx ? ' agora' : ''}" data-ceu="${col}"><a href="#/${di}/${off}${hr ? '/' + hr : ''}"${i === nx ? ' aria-current="time"' : ''}><span class="hceu">${DWArt.hour(col)}</span><span class="n">${esc(OTITLE[hr || off])}${sub ? `<small>${esc(sub)}</small>` : ''}${com.length ? `<small>${t('Commemoration: ')}${com.map(x => esc(CT(x))).join('; ')}</small>` : ''}</span>${i === nx ? `<span class="ja">${LX('Now', 'Agora')}</span>` : ok ? '' : `<span class="q">${W[i]}</span>`}${ok ? `${OKSVG}<span class="sr">${LX('prayed', 'rezada')}</span>` : ''}</a></li>`;
+    return `<li class="${off === 'daytime' ? 'menor' : off === 'compline' ? 'fim' : 'maior'}${ok ? ' feita' : ''}${i === nx ? ' agora' : ''}" data-ceu="${col}"><a href="#/${di}/${off}${hr ? '/' + hr : ''}"${i === nx ? ' aria-current="time"' : ''}><span class="hceu">${DWArt.hour(col)}${ok ? `${OKSVG}<span class="sr">${LX('prayed', 'rezada')}</span>` : ''}</span><span class="n">${esc(OTITLE[hr || off])}${i === nx ? `<span class="q"><span class="ja">${LX('Now', 'Agora')}</span></span>` : `<span class="q">${W[i]}</span>`}${sub ? `<small>${esc(sub)}</small>` : ''}${com.length ? `<small>${t('Commemoration: ')}${com.map(x => esc(CT(x))).join('; ')}</small>` : ''}</span></a></li>`;
   }).join('');
   const n = P.filter(h => logHas(di, h[2])).length;
   const dv = logHas(di, 'dev'), ex = ['rosary', 'bible', 'meditation'].filter(k => logHas(di, k)), nmc = k => LOGCOLS().find(c => c[0] === k)[1];

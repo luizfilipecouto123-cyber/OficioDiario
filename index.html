@@ -773,12 +773,7 @@ p.colp{margin:0 0 .7em;line-height:1.4}p.colp i.lsw{display:inline-block;width:1
 /* 4. as Horas: uma lista só, na ordem do dia */
 .sect .anel{display:flex;align-items:center;gap:9px;color:var(--soft);--art-gold:var(--ouro)}
 .sect .anel .dwart{width:34px}
-.horas{list-style:none;margin:0;padding:0}
-.horas li+li{border-top:1px solid var(--hair)}
-.horas a{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 0;color:var(--ink);text-decoration:none;text-align:left}
-.horas .n{flex:1;font-size:var(--fs-lg);line-height:1.2}
-.horas .q{font-size:var(--fs-md);color:var(--soft)}
-@media (min-width:720px){.horas{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;column-gap:36px}.horas li:nth-child(4){border-top:0}
+@media (min-width:720px){
   .frontal{padding-top:26px;padding-bottom:28px;grid-template-rows:auto auto 1fr}.frontal .arte{grid-row:1/4;grid-column:2;width:264px;align-self:center}.frontal h1,.frontal .grau{grid-column:1}.frontal:has(.fav){padding-top:26px}.frontal .fav{left:auto;right:8px}}
 
 
@@ -849,7 +844,6 @@ html[data-mov=off] *,html[data-mov=off] *::before,html[data-mov=off] *::after,ht
 #santo{min-height:96px}
 #santo .saintl .sn{min-height:44px}#santo .saintl .sn small{font-family:var(--body);letter-spacing:0;font-size:var(--fs-sm)}#santo .saintl .sn span{font-size:1.3rem;font-weight:700;line-height:1.15}
 .lk62{min-height:32px}
-.horas .n small{display:block;font-size:var(--fs-xs);line-height:1.35;color:var(--soft);font-weight:400;margin-top:1px}
 .dprog{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin:8px 0 0;font-size:var(--fs-sm);color:var(--soft)}
 .dprog .dpa{display:flex;gap:18px;margin-left:auto}.dprog .dpr{display:inline-flex;align-items:center;min-height:44px;color:var(--red);text-underline-offset:3px}.dprog .dpo{color:var(--ink)}
 #altrow:empty{min-height:78px}
@@ -928,25 +922,13 @@ h1:focus,.ohead .nm:focus{outline:none}
 .santoc .saintl .sn span{font-size:calc(1.35rem * var(--ui));font-weight:700;line-height:1.15}
 .santoc>.btn{justify-self:start;margin-top:10px;min-height:44px;color:var(--dcx);border-color:color-mix(in srgb,var(--dcx) 45%,transparent)}
 /* the Hours: in the place of each, the colour of its sky */
-.horas{border:1px solid var(--line);border-radius:var(--r2);background:var(--card2);overflow:hidden}
-.horas a{min-height:60px;padding:8px 14px 8px 10px;gap:13px}
 [data-ceu]{--ceu:linear-gradient(180deg,#5b4a78,var(--il-rosa) 62%,#b3603f);--dc:var(--il-rosa)}
 [data-ceu=terce]{--ceu:linear-gradient(180deg,#285f86,#3d7c8c);--dc:var(--il-petroleo)}
 [data-ceu=sext]{--ceu:linear-gradient(180deg,#22528f,#3a78b4);--dc:var(--il-azul)}
 [data-ceu=none]{--ceu:linear-gradient(180deg,#46718a,var(--il-ouro));--dc:var(--il-ouro)}
 [data-ceu=evensong]{--ceu:linear-gradient(180deg,#432f66,#8c3350 60%,#b04f2c);--dc:var(--il-roxo)}
 [data-ceu=compline]{--ceu:linear-gradient(180deg,#151d3d,var(--il-noite));--dc:var(--il-noite)}
-.hceu{position:relative;flex:none;display:grid;place-items:center;width:58px;height:44px;border-radius:9px;background:var(--ceu);color:#fdf3dc;--art-gold:#ffd97a;--art-bg:transparent;box-shadow:0 1px 3px rgba(40,20,10,.3)}
-.hceu::before{content:"";position:absolute;inset:2.5px;border:1px solid rgba(240,208,130,.75);border-radius:7px}
-.hceu .dwart{width:42px}
-.horas .q{text-align:right}
 .ja{display:inline-block;flex:none;padding:3px 11px 4px;border-radius:999px;background:var(--il-ouro);color:#fffaf0;font-family:var(--sc);font-weight:500;font-size:calc(.88rem * var(--ui));letter-spacing:.06em;line-height:1.25;box-shadow:inset 0 0 0 1px #e3bf6b}
-.horas .agora{position:relative;background:linear-gradient(90deg,color-mix(in srgb,var(--fill) 17%,transparent),color-mix(in srgb,var(--gold) 10%,transparent))}
-.horas .agora::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--fill)}
-.horas .agora .n{font-weight:700;color:var(--red)}
-.horas .feita:not(.agora){background:color-mix(in srgb,var(--il-verde) 16%,transparent)}
-.horas .ok{width:28px;height:28px;padding:5px;flex:none;border-radius:50%;background:var(--il-verde);color:#fdf3dc;box-shadow:inset 0 0 0 1.5px #e3bf6b}
-@media (min-width:720px){.horas{column-gap:0}.horas li:nth-child(n+4){border-left:1px solid var(--hair)}}
 /* the strip of days: small cards; the day chosen is full of carmine */
 .stripw{margin-top:8px;justify-content:center}
 .strip{gap:6px;padding:2px 0 8px;scroll-snap-type:x proximity}
@@ -1102,6 +1084,30 @@ footer.foot{color:var(--soft)}footer.foot::before{content:"";display:block;width
 @media print{.pano{margin:0 0 12pt;padding:0;min-height:0;background:none;color:#000}.pano::before,.pano::after,.oart,.abre .ceu{display:none!important}.pano .nm,.pano .of,.pano .rk,.pano .dt,.sobh .sobep,.sobh .sobsp,.sobh .sobrk{color:#000}.abre,.abre h1,.abre .grau{color:#000}}
 @media (min-width:720px){.frontal .volta{left:auto;right:60px}}
 .sect .anel{white-space:nowrap}
+
+/* ---- the Hours of the day: Mattins and Evensong; Terce, Sext and None; Compline ---- */
+.horas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.horas li{display:flex;min-width:0}
+.horas .maior{grid-column:span 3}.horas .menor{grid-column:span 2}.horas .fim{grid-column:1/-1}
+.horas a{position:relative;display:flex;flex-direction:column;width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card2);color:var(--ink);text-decoration:none;box-shadow:var(--sh1);transition:transform var(--t1) var(--ease)}
+.horas a:active{transform:scale(.98)}
+.horas a:focus-visible{outline-offset:3px;border-radius:12px}
+.hceu{position:relative;flex:none;display:grid;place-items:center;height:76px;background:var(--ceu);color:#fdf3dc;--art-gold:#ffd97a;--art-bg:transparent;border-bottom:2px solid #d9b35b}
+.hceu .dwart{width:74px}
+.horas .menor .hceu{height:58px}.horas .menor .dwart{width:52px}
+.horas .n{flex:1;min-width:0;padding:9px 12px 11px;font-size:1.3rem;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.horas .menor .n{padding:8px 6px 10px;font-size:var(--fs-lg);text-align:center}
+.horas .q{display:block;margin-top:2px;font-size:var(--fs-sm);font-weight:400;font-style:italic;line-height:1.25;color:var(--soft)}
+.horas .n small{display:block;margin-top:5px;font-size:var(--fs-xs);font-weight:400;line-height:1.4;color:color-mix(in srgb,var(--soft) 60%,var(--ink))}
+.horas .fim a{flex-direction:row;align-items:stretch}
+.horas .fim .hceu{width:calc((100% - 10px)/3);height:auto;min-height:68px;border-bottom:0;border-right:2px solid #d9b35b}
+.horas .fim .dwart{width:60px}.horas .fim .n{align-self:center;padding:10px 14px}
+.horas .agora a{border-color:#d9b35b;box-shadow:0 0 0 2px #d9b35b,var(--sh1);background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 16%,var(--card2)),var(--card2))}
+.horas .agora .n{color:var(--red)}
+.horas .ja{margin-top:3px;font-style:normal}
+.hceu .ok{position:absolute;left:6px;top:6px;width:24px;height:24px;padding:4px;border-radius:50%;background:var(--il-verde);color:#fdf3dc;box-shadow:inset 0 0 0 1.5px #e3bf6b}
+.horas .feita a{background:color-mix(in srgb,var(--il-verde) 13%,var(--card2))}
+@media (min-width:720px){.horas{gap:14px}.hceu{height:92px}.horas .n{padding:12px 16px 14px}}
 </style>
 </head>
 <body class="noanim">
