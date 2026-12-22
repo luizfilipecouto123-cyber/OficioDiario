@@ -432,7 +432,7 @@ details.lat summary{cursor:pointer;color:var(--red);font-size:var(--fs-sm);font-
 .legend i.lsw{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
 .calday .nm i{flex:none;width:11px;height:11px;border-radius:50%;margin-top:.38em}
 .calday .sub{font-size:var(--fs-sm);color:var(--soft)}
-.calday .sub .sob{text-decoration:underline;text-underline-offset:3px;padding:7px 0;margin:-7px 0}.legend[data-colours]{cursor:pointer}
+.calday .sub .sob{min-width:30px;text-align:left;text-decoration:underline;text-underline-offset:3px;padding:7px 0;margin:-7px 0}.legend[data-colours]{cursor:pointer}
 .calday .obsl{font-size:var(--fs-sm);margin:10px 0 0;display:grid;gap:5px}
 .calday .obsl p{margin:0;display:flex;gap:7px;align-items:flex-start}.calday .obsl svg{flex:none;margin-top:3px}
 .calday .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
@@ -604,18 +604,31 @@ details.acc[open]>.accb{animation:up .35s var(--ease)}
 .mlist{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
 .mlist button{min-height:40px;padding:7px 12px;text-align:left;border:1px solid var(--hair);border-radius:8px;background:var(--card2);color:var(--ink);font-size:var(--fs-md);line-height:1.25}
 .mlist button.on{border-color:var(--red-b);color:var(--red);background:var(--red-a)}
-.bpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
-.bpr{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px;min-height:48px;padding:8px 12px 10px;text-align:left;border:1px solid var(--hair);border-radius:10px;background:var(--card);color:var(--ink);transition:border-color .2s}
+.bpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.bpr{display:grid;grid-template-columns:1fr auto;align-content:start;align-items:baseline;gap:2px 10px;min-height:48px;padding:9px 12px 12px;text-align:left;border:1px solid var(--hair);border-radius:10px;background:var(--card);color:var(--ink);transition:border-color .2s}
 .bpr:hover{border-color:var(--red-b)}
 .bpn{font-size:var(--fs-md);line-height:1.2}
-.bpsub{font-size:var(--fs-2xs);color:var(--faint);font-variant-numeric:lining-nums tabular-nums;text-align:right}
-.bpb{grid-column:1/-1;position:relative;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--red-a) var(--l),var(--hair) var(--l));margin-top:5px;overflow:hidden}
-.bpb i{position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--red);border-radius:2px}
-.bpr.full .bpn{color:var(--red)}
-.bpleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:var(--fs-xs);color:var(--soft);margin:0 0 6px}
-.bpleg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid var(--hair);background:var(--card2);margin-right:6px;vertical-align:-1px}
-.bpleg span.on::before,.pgrid.cg button.on{background:var(--red);border-color:var(--red);color:#fff}
-.bpleg span.lx::before,.pgrid.cg button.lx{background:var(--red-a);border-color:var(--red-b)}
+.bpsub{font-size:var(--fs-xs);color:var(--soft);font-variant-numeric:lining-nums tabular-nums;text-align:right}
+.bpg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+/* a chapter: full (read in the Office), cut in two by a diagonal (read outside it), a dot (still to come), empty (not in the Office) */
+.bpl,.bpleg,.pgrid.cg{--fora:var(--il-azul)}
+[data-theme=dark] :is(.bpl,.bpleg,.pgrid.cg){--fora:color-mix(in srgb,var(--il-azul) 50%,#dfe8f7)}
+.bq{flex:none;width:12px;height:12px;border:1px solid var(--line);border-radius:3px;background:var(--card2)}
+.bq.on{background:var(--red);border-color:var(--red)}
+.bq.fora{background:linear-gradient(135deg,transparent 48%,var(--fora) 52%);border-color:var(--fora)}
+.bq.lx{background:radial-gradient(circle,var(--red) 0 1.8px,transparent 2.3px)}
+.bpleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:var(--fs-xs);line-height:1.3;color:var(--soft);margin:12px 0 10px}
+.bpleg span{display:inline-flex;align-items:center;gap:6px}
+.bpw{margin:0;color:var(--soft);font-size:var(--fs-md)}
+.pgrid.cg{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+.pgrid.cg.dupla{grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}
+.pgrid.cg button{min-height:44px;font-size:var(--fs-md);font-variant-numeric:lining-nums tabular-nums;color:var(--soft)}
+.pgrid.cg button.on{background:var(--fill);border-color:var(--fill);color:#fff}
+.pgrid.cg button.fora{color:var(--ink);border-color:var(--fora);background:linear-gradient(315deg,var(--fora) 10px,transparent 11px),var(--card2)}
+.pgrid.cg button.lx{color:var(--ink);border-color:var(--line);background:radial-gradient(circle at 50% calc(100% - 6px),var(--red) 0 1.8px,transparent 2.4px),var(--card2)}
+/* under the title of a Psalm or passage: when the Office next has it. The line keeps its place while it is reckoned */
+.rezase{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;min-height:40px;margin:4px 0 0;font-size:var(--fs-sm);color:var(--soft)}
+.rezase a{display:inline-flex;align-items:center;min-height:40px;color:var(--red);text-decoration:underline;text-decoration-color:var(--red-b);text-underline-offset:3px}
 .bkb{margin-bottom:6px}
 /* a technical term: a short definition one tap away */
 .glw{display:inline-flex;align-items:center;gap:2px}
@@ -661,7 +674,7 @@ a.btn{text-decoration:none}
 .lnav b{font-family:var(--sc);font-weight:500;letter-spacing:.05em;color:var(--red);font-size:var(--fs-lg);min-width:8.5em;text-align:center}
 .lsum{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:var(--fs-sm);color:var(--soft);margin:4px 0 10px;text-align:center}
 .lwrap{overflow-x:auto}
-.lgrid{width:100%;min-width:330px;border-collapse:collapse;table-layout:fixed;font-size:var(--fs-sm);background:var(--card)}
+.lgrid{width:100%;min-width:320px;border-collapse:collapse;table-layout:fixed;font-size:var(--fs-sm);background:var(--card)}
 .lgrid th,.lgrid td{border:1px solid var(--hair);padding:0;text-align:center}
 .lgrid thead th{height:96px;vertical-align:bottom;padding:6px 0;font-family:var(--sc);font-weight:500;color:var(--red);letter-spacing:.04em;font-size:var(--fs-xs)}
 .lgrid thead th span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block}
@@ -920,6 +933,13 @@ h1:focus,.ohead .nm:focus{outline:none}
 :is(.destaque .t,.horas .agora .n,.horas .feita .n) small,.santoc .saint62{color:color-mix(in srgb,var(--soft) 60%,var(--ink))}
 .litcards .t small{display:block}
 /* the days of a novena, in its colour */
+.tomar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;margin:10px 0 0}.tomar:empty,.tomadas:empty{display:none}
+.tomar p{flex-basis:100%;margin:2px 0;text-align:center;font-size:var(--fs-md);color:var(--soft)}
+.donebar .serfim{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px}.donebar .serfim p{flex-basis:100%;margin:0;font-size:var(--fs-md);color:var(--ink)}
+.tomadas{margin:26px 0 0}.tomadas+.donebar{margin-top:18px}.tomadas .lnk{text-decoration:none}
+.escn{margin:0 0 12px;font-size:var(--fs-md);color:var(--soft)}.escolha{margin:2px 0 14px}.alts .alt.on{background:var(--fill);border-color:var(--fill);color:#fff}
+.rdev{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--hair)}.rdev a{flex:1;min-width:0;padding:10px 2px;color:var(--ink);text-decoration:none;line-height:1.25}.rdev a small{display:block;color:var(--soft);font-size:var(--fs-sm)}
+.dprog .dpo a{display:inline-block;padding:6px 0;color:var(--red);text-underline-offset:3px}
 .nove.long{gap:2.5px;flex-wrap:nowrap}.nove.long i{width:auto;height:auto;flex:0 1 7px;aspect-ratio:1}
 .nove .f{background:var(--dcx);box-shadow:none}
 .nove .h{background:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 32%,transparent)}
@@ -927,6 +947,23 @@ h1:focus,.ohead .nm:focus{outline:none}
 #santo{min-height:150px}
 .santoc{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;margin-top:16px;padding:16px 16px 16px 20px;border:1px solid color-mix(in srgb,var(--dc) 40%,var(--line));position:relative;overflow:hidden;border-radius:var(--r2);box-shadow:var(--sh1);background:linear-gradient(105deg,color-mix(in srgb,var(--dc) 20%,var(--card2)),var(--card2) 76%)}
 .santoc[data-cor=s-whitem],.santoc[data-cor=s-white]{background:linear-gradient(105deg,color-mix(in srgb,var(--dc) 18%,var(--card)),var(--card) 66%)}
+/* my intentions: the page, and the list in the fold of an Hour */
+.intf{display:flex;gap:8px;margin:18px 0 6px}.intf .btn{flex:none;min-height:44px}
+.intx{flex:1 1 auto;min-width:0;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--ctl-r);background:var(--card);color:var(--ink);font:inherit}
+.intx:focus{outline:none;border-color:var(--red-b);box-shadow:0 0 0 3px var(--red-a)}
+.intl{margin-top:14px;border-top:1px solid var(--hair)}
+.inti{border-bottom:1px solid var(--hair)}.inti summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:9px 6px 9px 2px;cursor:pointer;list-style:none}
+.inti summary::-webkit-details-marker{display:none}.inti summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 4px auto;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}.inti[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.inti summary>span{min-width:0;overflow-wrap:anywhere}.inti b{display:block;font-weight:500;line-height:1.35}.inti small{display:block;margin-top:2px;color:var(--soft);font-size:var(--fs-sm)}
+.intb{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 14px}.intb .intx{flex-basis:100%}
+.office .intp{margin:.5rem 0;padding:0;list-style:none}.office .intp li{padding:.28em 0 .28em 1.1em;text-indent:-1.1em;overflow-wrap:anywhere}.office .intp li::before{content:"✠";display:inline-block;width:1.53em;text-indent:0;color:var(--red);font-size:.72em}
+.inta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:.6rem 0 .3rem}.inta .dn{display:inline-flex;align-items:center;gap:6px;color:var(--red);font-family:var(--sc);font-size:var(--fs-md)}
+@media print{.ints .inta{display:none}}
+/* the calendar: a day with prayer, and the ways out of the day's panel */
+.grid .d>.pr{position:absolute;right:5px;top:10px;width:5px;height:5px;border-radius:50%;background:var(--soft)}
+.legend i.pr{width:6px;height:6px;border-radius:50%;background:var(--soft)}
+.cpl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-top:10px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card);color:var(--ink);text-decoration:none}
+.cpl small{display:block;font-family:var(--sc);font-size:var(--fs-sm);letter-spacing:.04em;color:var(--soft)}.cpl b{display:block;font-weight:600;line-height:1.25}.cpl svg{flex:none;opacity:.7}
 /* the page as an app */
 .appln{align-items:center}.appln img{width:44px;height:44px;border-radius:11px;box-shadow:var(--sh1);flex:none}.appln span b{display:block;font-weight:700}.appln span small{display:block;color:var(--soft);font-size:var(--fs-sm);line-height:1.3}
 .appsh{display:grid;justify-items:center;text-align:center;gap:6px;padding:6px 4px 14px}.appsh img{width:128px;height:128px;border-radius:29px;box-shadow:0 10px 28px rgba(74,12,18,.35)}.appsh>b{margin-top:8px;font-size:var(--fs-lg)}.appsh p{max-width:32ch;margin:2px 0 8px;color:var(--soft);line-height:1.45}
@@ -1175,6 +1212,7 @@ html[data-mov=off] .hpan.abre-se{animation:none}@media (prefers-reduced-motion:r
 <script src="export.js"></script>
 <script src="arte.js"></script>
 <script src="glossario.js"></script>
+<script src="intencoes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
