@@ -8,8 +8,8 @@ const PT = 10.5;                                            // body size of the 
 const COL = { red: '#a54546', ink: '#241f1d', soft: '#615955', faint: '#958b85', redb: '#dcb4b4' };
 const SYM = /([\u2123\u211F\u2720\u271D\u2666\u2192\u21BA])/; // signs Alegreya lacks: printed from a DejaVu subset
 const SKIP = '.pills,.ioh,button,.thumb,.lnk,script,style,svg,.dnav,.xskip';
-// the PDF library is fetched only when a PDF is asked for, from the public CDN the page may load scripts from
-const LIBURL = 'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.3.15/pdfmake.min.js';
+// the PDF library (pdfmake 0.3.15, MIT: vendor/LICENSE-pdfmake.txt) is the site's own copy, fetched only when a PDF is asked for
+const LIBURL = 'vendor/pdfmake.min.js';
 const FONTS = ['Alegreya-Regular', 'Alegreya-Bold', 'Alegreya-Italic', 'Alegreya-BoldItalic', 'AlegreyaSC-Regular', 'AlegreyaSC-Bold', 'DWSymbols'];
 
 // ---------- reading the page ----------
@@ -163,7 +163,7 @@ function lib(base) {
   if (LIB) return LIB;
   LIB = new Promise((res, rej) => {
     if (G.pdfMake) return res();
-    const s = document.createElement('script'); s.src = LIBURL; s.crossOrigin = 'anonymous'; s.onload = res; s.onerror = () => rej(new Error('lib'));
+    const s = document.createElement('script'); s.src = base + LIBURL; s.onload = res; s.onerror = () => rej(new Error('lib'));
     document.head.appendChild(s);
   }).then(() => Promise.all(FONTS.map(f => fetch(base + 'fonts/pdf/' + f + '.ttf').then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }))))
     .then(bufs => {

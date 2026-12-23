@@ -71,14 +71,15 @@
       el.dataset.done = 1;
       const k = el.dataset.k, r = el.dataset.r, OR = `<p class="rub">${L === 'pt' ? 'ou' : 'or'}</p>`;
       // "113–114 or 118", "Ex 18:13–26 or Is 49:14–25": every alternative is printed, divided by a rubric
-      const parts = [];
+      const parts = []; let falta = false;
       for (const x of r.split(/\s+or\s+/)) {
         const p = k === 'ps' ? { book: 21 } : parse(x); if (!p) continue;
-        const data = await load(L, p.book); if (!data) continue;
+        const data = await load(L, p.book); if (!data) { falta = true; continue; }
         parts.push(k === 'ps' ? psalmHTML(data, x) : lessonHTML(data, p));
       }
       el.innerHTML = parts.filter(Boolean).join(OR);
       if (el.innerHTML) el.classList.add('on');
+      if (falta) { delete el.dataset.done; document.dispatchEvent(new Event('bibfalta')); }   // the book did not come: it may be filled again (guardar.js says so to the reader)
     }
   }
   G.DWBible = { parse, fill, load };
