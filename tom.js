@@ -48,7 +48,7 @@
   let T = null;
   const TIPO = k => ({ t: LX('Troparion', 'Tropário'), k: LX('Kontakion', 'Contácio') })[k];
   const par = x => `<p>${esc(LX(x[1], x[0]))}</p>`, h3 = s => `<h3 class="tomh">${s}</h3>`, h2 = s => `<h2 class="sec">${esc(s)}</h2>`;
-  const tres = n => [['t', LX('Troparion of the Resurrection', 'Tropário da Ressurreição')], ['m', LX('To the Mother of God', 'À Mãe de Deus')], ['k', LX('Kontakion of the Resurrection', 'Contácio da Ressurreição')]].map(([k, l]) => h3(l) + par(T.t[n][k])).join('');
+  const tres = n => [['t', LX('Troparion of the Resurrection', 'Tropário da Ressurreição')], ['m', LX('To the Mother of God', 'À Mãe de Deus')], ['k', LX('Kontakion of the Resurrection', 'Contácio da Ressurreição')]].map(([k, l]) => h3(l) + par(T.t[n][k]) + (k === 't' && +n === 1 ? `<p class="note">${LX('In the Greek, “sealed by the Jews” (ὑπὸ τῶν Ἰουδαίων): the chief priests and the Pharisees, who had the tomb sealed (Matthew 27:62–66).', 'No grego, “selada pelos judeus” (ὑπὸ τῶν Ἰουδαίων): os sumos sacerdotes e os fariseus, que mandaram selar o sepulcro (Mt 27,62-66).')}</p>` : '')).join('');
   const festa = f => T.f[f].h.map(([k, n, x]) => h3(`${TIPO(k)} · ${LX('tone', 'tom')} ${n}`) + par(x)).join('');
   const nomeF = f => LX(T.f[f].n[1], T.f[f].n[0]);
   const dobra = (ti, corpo) => `<details class="tomd"><summary>${esc(ti)}</summary><div>${corpo}</div></details>`;
