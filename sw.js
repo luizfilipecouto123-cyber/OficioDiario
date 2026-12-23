@@ -4,7 +4,7 @@
 // A new version (VERSION is set by tools/site_sync.sh at each publication) is prepared beside the one in use: it takes from the copy what did not change, fetches what did (data/livros.json,
 // the list of the files with their fingerprints), and with it the kept books that changed. If anything is missing it does not enter, and the reader goes on with all he had; the next visit
 // takes it up where it stopped. Once whole it waits: it enters at the next opening, when no page of the version before is open, so that old pages never read new data.
-const VERSION = '202612230424-bf16108';
+const VERSION = '202612231004-6068dbb';
 const CACHE = 'oficio-' + VERSION, BOOKS = 'oficio-livros';
 const isBook = u => /\/data\/(bible|martyr|missa|sobre\/[st])|\/(fonts|img|vendor)\//.test(u);
 const CORE = ['data/sobre/index.json', './', 'index.html', 'app.js', 'engine.js', 'office.js', 'arte.js', 'glossario.js', 'intencoes.js', 'ligacoes.js', 'penitencia.js', 'motivos.js', 'rezar.js', 'callista.js', 'contas.js', 'guardar.js', 'regra.js', 'data/tempos.json', 'data/livros.json', 'data/imagens.json', 'data/festas.json', 'data/contas.json', 'bible.js', 'export.js', 'fonts.css', 'emblem.svg', 'pattern.svg',

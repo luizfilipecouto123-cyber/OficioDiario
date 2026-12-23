@@ -1974,6 +1974,19 @@ function opDays(d) {
 // the devotions of the day in four kinds, each with its own colour and sign
 const DEVKIND = { dominicana: 0, metodo: 4, tradicoes: 0, rosario: 3, ladainhas: 2, oriente: 1, novenas: 0, 'tenebrae-wed': 1, tenebrae: 1, 'easter-evening': 1, ember: 1, lent: 1, viasacra: 1, horas: 1, advent: 1, oracoes: 2, eucaristia: 4, meses: 2, brigida: 4, psalterio: 4, auxiliadores: 5, week: 2, lady: 3, 'sarum-rosary': 3, chaplet: 3, family: 4, diurnum: 4 };
 const devGroup = k => DEVKIND[k] != null ? DEVKIND[k] : 5;
+// the mysteries of the Rosary for a day (the parts of 'rosario': 0 joyful, 1 sorrowful, 2 glorious, 3 luminous). By the week, the Sundays by the season, as the custom is; or, when the reader chooses it
+// (UI.terco 'tempo'), every day by the feast and the season: Advent to Candlemas joyful, Lent sorrowful, Eastertide glorious; in the rest of the year the week goes on
+function misterios(d, c) {
+  const tt = c.t || {}, w = d.getUTCDay(), semana = w === 0 ? (tt.season === 'Advent' || tt.season === 'Christmas' ? 0 : tt.lent ? 1 : 2) : [2, 0, 1, 2, 0, 1, 2][w];
+  if (UI.terco !== 'tempo') return semana;
+  const s = (c.sanct || tt.sanctEntry || {}).title || '', n = (c.prec <= 7 ? s : '') + ' ' + (c.sanct ? '' : tt.name || '');
+  if (/baptism of the lord|transfiguration|corpus christi|body and blood/i.test(n)) return 3;
+  if (/annunciation|^our lady of walsingham|visitation|nativity of (the lord|the blessed|st\.? john)|presentation of the lord|holy family|mother of god|epiphany of the lord|immaculate conception|joseph/i.test(n)) return 0;
+  if (/holy cross|sacred heart|passion of/i.test(n) || /our lady of sorrows/i.test(s)) return 1;
+  if (/assumption|all saints|king of the universe|trinity sunday/i.test(n) || /queenship/i.test(s)) return 2;
+  if (tt.season === 'Advent' || tt.season === 'Christmas' || !tt.lent && (d.getUTCMonth() === 0 || d.getUTCMonth() === 1 && d.getUTCDate() <= 2)) return 0;
+  return tt.lent ? 1 : tt.easter ? 2 : semana;
+}
 function devsFor(d) {
   const c = withOpt(false, () => E.plan(d, "morning")).c, tt = c.t || {}, w = d.getUTCDay(), out = [];
   const m = d.getUTCMonth(), nm = ((c.sanct && c.sanct.title) || '') + ' ' + (c.name || '');
@@ -1988,7 +2001,7 @@ function devsFor(d) {
   if ((w === 6 || marian) && !tt.triduum) out.push(['lady', null]);
   if ((marian || m === 9) && !tt.triduum) out.push(['sarum-rosary', null]);
   // the Rosary of the day; the litanies on their days; the prayers of the East in Lent and on the fasting days
-  if (!tt.triduum) out.push(['rosario', w === 0 ? (tt.season === 'Advent' || tt.season === 'Christmas' ? 0 : tt.lent ? 1 : 2) : [2, 0, 1, 2, 0, 1, 2][w]]);
+  if (!tt.triduum) out.push(['rosario', misterios(d, c)]);
   if (!tt.triduum && (w === 6 || marian)) out.push(['ladainhas', 0]);
   if (!tt.triduum && w === 5 && (d.getUTCDate() <= 7 || m === 5)) out.push(['ladainhas', 1]);
   if (!tt.triduum && (w === 3 && m === 2 || m === 2 && d.getUTCDate() === 19)) out.push(['ladainhas', 2]);
@@ -2534,7 +2547,7 @@ function bkRestore(X) {
     const U = X.ui, o = {}, was = store.get('ui', {});
     if (/^(auto|light|dark|sepia)$/.test(U.theme)) o.theme = U.theme; if (U.fs >= 14 && U.fs <= 28) o.fs = +U.fs; if (U.lh >= 1.2 && U.lh <= 2.2) o.lh = +U.lh; if (/^(pt|en)$/.test(U.lang)) o.lang = U.lang;
     for (const k of ['just', 'wake', 'mov', 'vib']) if (typeof U[k] === 'boolean') o[k] = U[k];
-    if (typeof U.dots === 'boolean') o.dots = U.dots; if ([0, 1, 3, 5].includes(U.sil)) o.sil = U.sil; if ([0, 7, 15, 30].includes(U.exa)) o.exa = U.exa; if ([2, 5, 10, 20].includes(U.qt)) o.qt = U.qt; if (/^(62|op|)$/.test(U.pen)) o.pen = U.pen; if (/^(grade|lista)$/.test(U.calv)) o.calv = U.calv; if (/^(uso|62)$/.test(U.santo)) o.santo = U.santo;
+    if (typeof U.dots === 'boolean') o.dots = U.dots; if (/^(semana|tempo)$/.test(U.terco)) o.terco = U.terco; if ([0, 1, 3, 5].includes(U.sil)) o.sil = U.sil; if ([0, 7, 15, 30].includes(U.exa)) o.exa = U.exa; if ([2, 5, 10, 20].includes(U.qt)) o.qt = U.qt; if (/^(62|op|)$/.test(U.pen)) o.pen = U.pen; if (/^(grade|lista)$/.test(U.calv)) o.calv = U.calv; if (/^(uso|62)$/.test(U.santo)) o.santo = U.santo;
     if (U.met) o.met = 1; if (/^(62|no)$/.test(U.mass)) o.mass = U.mass; if (/^(method|theme|books)$/.test(U.devv)) o.devv = U.devv; if (/^(morning|evening)$/.test(U.deadHour)) o.deadHour = U.deadHour;
     if (obj(U.v)) o.v = { ...(was.v || {}), ...Object.fromEntries(Object.entries(U.v).filter(([k, v]) => k.length <= 60 && k !== '__proto__' && short(v))) };
     if (obj(U.rem)) o.rem = Object.fromEntries(Object.entries(U.rem).filter(([k, v]) => /^[a-z]{2,12}$/.test(k) && /^\d\d:\d\d$/.test(v)));
