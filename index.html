@@ -796,6 +796,7 @@ p.colp{margin:0 0 .7em;line-height:1.4}p.colp i.lsw{display:inline-block;width:1
 .placa{grid-column:1/-1;position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:72px;margin-top:20px;padding:10px 18px 10px 16px;text-align:left;text-decoration:none;border-radius:6px;background:var(--pl);color:var(--pl-ink);
   box-shadow:inset 0 0 0 1px var(--pl-fio),inset 0 0 0 4px var(--pl),inset 0 0 0 5px var(--pl-fio);--art-gold:var(--pl-fio);transition:transform var(--t1) var(--ease)}
 .placa:active{transform:scale(.985)}
+.ctvolta{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:6px;padding:4px 14px;color:var(--p-ink);font-size:var(--fs-md);line-height:1.25;text-align:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.ctvolta svg{flex:none;width:16px;height:16px}.ctvolta:focus-visible{outline:3px solid var(--p-ink);outline-offset:-2px;border-radius:6px}
 .placa:focus-visible{outline:3px solid var(--p-ink);outline-offset:3px;border-radius:6px}
 .placa .dwart{width:50px;flex:none}
 .placa b{display:block;font-size:1.42rem;line-height:1.1;font-weight:700}
@@ -967,7 +968,8 @@ h1:focus,.ohead .nm:focus{outline:none}
 .intb{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 14px}.intb .intx{flex-basis:100%}
 .office .intp{margin:.5rem 0;padding:0;list-style:none}.office .intp li{padding:.28em 0 .28em 1.1em;text-indent:-1.1em;overflow-wrap:anywhere}.office .intp li::before{content:"✠";display:inline-block;width:1.53em;text-indent:0;color:var(--red);font-size:.72em}
 .inta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:.6rem 0 .3rem}.inta .dn{display:inline-flex;align-items:center;gap:6px;color:var(--red);font-family:var(--sc);font-size:var(--fs-md)}
-@media print{.ints .inta{display:none}}
+@media print{.ints .inta,.pori{display:none!important}}
+.pori{display:block;font-size:var(--fs-sm);color:var(--soft);overflow-wrap:anywhere}.pori b{font-weight:600;color:var(--ink)}.intq{margin:0 0 14px}.intq select+input{margin-top:8px}.intq [hidden]{display:none}
 /* the calendar: a day with prayer, and the ways out of the day's panel */
 .grid .d>.pr{position:absolute;right:5px;top:10px;width:5px;height:5px;border-radius:50%;background:var(--soft)}
 .legend i.pr{width:6px;height:6px;border-radius:50%;background:var(--soft)}
@@ -1300,10 +1302,12 @@ html[data-mov=off] :is(.ct *,.ctpr i){transition:none}@media (prefers-reduced-mo
 .dvfil{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px 0 10px;padding:2px 0}.dvfil::-webkit-scrollbar{display:none}.dvfil .chip{flex:none;min-height:40px;padding:6px 14px;font:inherit;font-size:var(--fs-sm);cursor:pointer}.dvfil .chip.on{background:var(--fill);border-color:var(--fill);color:#fff}
 .cter{margin:10px 0 4px;text-align:center}.cter .note{margin:6px 0}
 /* ---------- to pray as a group (grupo.js) ---------- */
-.ohctl [data-grupo]{min-height:44px}.gfolha p{margin:0 0 10px}.qrbox{display:grid;place-items:center;min-height:240px;margin:6px 0 14px}.qr{display:block;width:min(100%,300px);height:auto;border-radius:8px;border:1px solid var(--line)}.gacts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.gfolha .btn{min-height:44px}.gentra{display:flex;width:100%;margin:12px 0}#bs .gfolha .xtxt{height:6.5em;word-break:break-all}
+.ohctl [data-grupo]{min-height:44px}.imglk{display:block;width:100%;min-height:44px;margin:10px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink);font:var(--fs-sm)/1.4 var(--body,inherit)}.gfolha p{margin:0 0 10px}.qrbox{display:grid;place-items:center;min-height:240px;margin:6px 0 14px}.qr{display:block;width:min(100%,300px);height:auto;border-radius:8px;border:1px solid var(--line)}.gacts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.gfolha .btn{min-height:44px}.gentra{display:flex;width:100%;margin:12px 0}#bs .gfolha .xtxt{height:6.5em;word-break:break-all}
 .grubar{margin:4px 0 16px;padding:12px 16px 14px;border:1px solid var(--red-b);border-radius:var(--r2);background:var(--card2)}.grutop{display:flex;align-items:center;justify-content:space-between;gap:12px}.grutop b{font-size:var(--fs-lg);color:var(--red);line-height:1.2}.grubar .btn,.gfim .btn{min-height:44px}.grubar .note{margin:6px 0 10px}.grubar .note:last-of-type{margin:10px 0 0}
 .gpartes{display:flex;flex-wrap:wrap;gap:8px}.gpartes .chip{min-height:44px;padding:6px 15px;font:inherit;font-size:var(--fs-md);cursor:pointer;color:var(--ink)}.gpartes .chip[aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:#fff}.gpartes .chip[aria-pressed=true]::before{content:"\2713"}
-.gaviso{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--tint);line-height:1.4}.gavisos{margin:0}.gfim{margin:16px 0;text-align:center}.gerro{padding:24px 0;text-align:center}.gerro h1{font-size:var(--fs-h1);line-height:1.2}.gerro p{max-width:34em;margin:0 auto 20px}.gerro .btn{min-height:44px}
+.gaviso{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--tint);line-height:1.4}.gavisos{margin:0}.gfim{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0;text-align:center}.gerro{padding:24px 0;text-align:center}.gerro h1{font-size:var(--fs-h1);line-height:1.2}.gerro p{max-width:34em;margin:0 auto 20px}.gerro .btn{min-height:44px}
+.ctint>.intq{padding:0 14px;margin:0 0 14px}.ctpor{padding:2px var(--pad) 8px;text-align:center}.ctpor:empty{display:none}
+.ctgru{padding:2px var(--pad) 10px}.ctgru .gpartes{justify-content:center}.ctz.fim .ctgru{display:none}
 body.emgrupo .ohctl{margin-bottom:18px}body.emgrupo #lsw,body.emgrupo[data-view=office] :is(#altrow,#hourseg,.dnav),.office.textogrupo :is(.pills,.ioh,.massword .seg,.iog:not(.in)),.office.textogrupo.sempriv .pdv{display:none}.office.textogrupo .iog.in>.iob>.iobi{border-left:0;padding-left:0;margin-left:0}
 .office.comparte [data-dono]{color:var(--soft)}.office.comparte .meu{color:var(--ink)}.office.comparte .vm.meu{color:var(--red)}.office.comparte :is(p,span,b,i).meu:not(.vm){background:var(--red-a);border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.office.comparte p.meu{position:relative}.office.comparte p.meu::before{content:"";position:absolute;left:-9px;top:0;bottom:0;width:3px;border-radius:2px;background:var(--red)}.office.comparte p.meu [data-dono]:not(.meu){background:var(--card)}.office.comparte .meu .meu{background:none}
 @media print{.grubar,.gfim{display:none!important}}
@@ -1327,12 +1331,14 @@ body.emgrupo .ohctl{margin-bottom:18px}body.emgrupo #lsw,body.emgrupo[data-view=
 .office .pttt{margin:14px 0 8px}.office .pttt p{margin:.3rem 0}.pth small{display:block;font-family:var(--body);font-weight:400;font-size:var(--fs-sm);letter-spacing:0;text-transform:none;color:var(--soft)}
 /* ---- listening (ouvir.js): the bar above the tabs, the paragraph of now ---- */
 .ouvb{position:fixed;left:0;right:0;bottom:0;z-index:44;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 8px calc(4px + var(--safe-b));background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(0,0,0,.4)}
+.ouvb{flex-wrap:wrap}.ouvf{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 4px 2px}.ouvb .ouvf .btn{display:inline-flex;align-items:center;gap:6px;width:auto;min-width:0;height:auto;min-height:44px;border-radius:999px;padding:6px 14px;line-height:1.15;text-align:left}.ouvb .ouvf .btn.solid{color:#fff;background:var(--fill);flex:none}.ouvf svg{flex:none;width:16px;height:16px}.ouvf .dn{display:inline-flex;align-items:center;gap:6px;color:var(--red);font-family:var(--sc);font-size:var(--fs-md)}
 .ouvb button{min-width:48px;height:48px;display:grid;place-items:center;border-radius:12px;color:var(--ink);font-size:var(--fs-sm)}.ouvb button:hover{background:var(--red-a)}.ouvb .pl{width:52px;border-radius:50%;background:var(--fill);color:#fff}.ouvb .pl:hover{background:var(--deep)}
 @media (max-width:719px){.ouvb{bottom:calc(var(--tab) + var(--safe-b));padding-bottom:4px}body.tabs-hidden .ouvb{bottom:0;padding-bottom:calc(4px + var(--safe-b))}}
 body.ouvindo .backtop{display:none}body.ouvindo #app{padding-bottom:80px}
 .lendo{background:var(--red-a);border-radius:8px;box-shadow:0 0 0 6px var(--red-a)}
 .ouvs .fldl{margin-top:14px}.ouvs select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--ctl-r);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-base);padding:0 12px}
 @media print{.ouvb,.ptt{display:none!important}.lendo{background:none;box-shadow:none}}
+.ctint>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;list-style:none}.ctint>summary::-webkit-details-marker{display:none}.ctint>summary::after{content:"";width:8px;height:8px;margin:0 4px 4px auto;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}.ctint[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 </style>
 </head>
 <body class="noanim">
@@ -1378,6 +1384,7 @@ body.ouvindo .backtop{display:none}body.ouvindo #app{padding-bottom:80px}
 <script src="guardar.js"></script>
 <script src="regra.js"></script>
 <script src="catec.js"></script>
+<script src="santos.js"></script>
 <script src="grupo.js"></script>
 <script src="imagem.js"></script>
 <script src="canto.js"></script>

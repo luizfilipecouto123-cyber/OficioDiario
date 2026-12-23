@@ -1,5 +1,5 @@
 // "Pray in this season", "Pray with this saint", "Pray on this day": the ways from a page of explanation to the prayers the site already has.
-// window.DWRezar(X) gives {tempo(slug), santo(slug, d), encher(root)}. No text of its own but the labels, and nothing kept.
+// window.DWRezar(X) gives {tempo(slug), santo(slug, d), encher(root), daFesta(slug, feast)}. No text of its own but the labels, and nothing kept.
 window.DWRezar = X => {
   'use strict';
   const { E, esc, LX, SV, DX, today, hymnList, novenasOn, serState, tookNow } = X;
@@ -104,7 +104,16 @@ window.DWRezar = X => {
   }
   const vista = h => /<a class="lnk" data-volta/.test(h); // a line with its name (vaga has none and is hidden)
   function bloco(id) { const h = dentro(id); return h ? `<section class="rezar xskip" data-rez="${id}"${E.D.dev ? '' : ' data-espera'}${vista(h) ? '' : ' style="display:none"'}>${h}</section>` : ''; }
+  // the prayers of the feast itself, for the devotions of the day and the panel of the Calendar: {dev: [[key, part]], dead: the Office of the Dead goes with it, hino: [address, first line, title] or null, antes: the hymn leads},
+  // or null. Its novena is not among them (it has its own days), nor an anthem of the Hours. Of a saint, only when the day is a feast of his (festa)
+  function daFesta(slug, festa) {
+    const T = DIA[slug] || (festa && SANTO[slug] ? { d: SANTO[slug] } : null), D = E.D.dev && E.D.dev.dev; if (!T) return null;
+    const dev = !D ? [] : T.d.filter(x => !/^(@|novenas)/.test(x)).map(x => { const [r, en] = x.split('|'), [k, i] = r.split('/'), v = D[k], p = i == null ? v : v && v.parts[+i], t = p && (i == null ? p.title : p.t); return t && t.en === en ? [k, i == null ? null : +i] : null; }).filter(Boolean);
+    const h = T.h ? hinosDo(T.h)[0] : HINO[slug] ? hino(HINO[slug]) : null;
+    return dev.length || h ? { dev, dead: T.d.includes('@dead'), hino: h || null, antes: !!h && (!dev.length || /^(rosario|ladainhas)$/.test(dev[0][0])) } : null; // a prayer said all the year yields to the hymn, which is of this day alone
+  }
   return {
+    daFesta,
     tempo: slug => TEMPO[slug] ? bloco('t|' + slug) : '',
     santo: slug => bloco((DIA[slug] ? 'd|' : 's|') + slug),
     encher(root) { // the devotions have come in: the same lines, in the same order, now with their names

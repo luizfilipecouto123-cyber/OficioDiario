@@ -1,5 +1,6 @@
 // Listening: the device's own voice (speechSynthesis) reads the page that is open, paragraph by paragraph: an Hour, a Lesson, a devotion.
 // window.DWOuvir(X) puts a button on the pages that have a text. Nothing begins by itself. Kept: ui.ouvVel (the speed) and ui.ouvVoz (the name of the voice).
+// At the end the bar offers what the foot of the page does (depois.js): to mark it as prayed, and the one thing that follows. Neither is done, opened or read without a tap.
 // The reading of rubrics lasts while the site is open.
 // Pausing stops the voice and going on begins the sentence again: pause() of the browsers does not work on every phone.
 window.DWOuvir = X => {
@@ -82,8 +83,8 @@ window.DWOuvir = X => {
   function vai(i) {   // to block i
     if (!P) return; if (!P.root.isConnected) return fecha();
     while (P.B[i] && !visivel(P.B[i].e)) i++;
-    if (!P.B[i]) { P.i = 0; P.C = null; P.c = 0; pausa(); marca(null); return; }   // the end: the bar stays, ready to begin again
-    P.i = i; P.c = 0; P.C = frases(texto(P.B[i].e)); marca(P.B[i].e); if (P.on) diz(); barra();
+    if (!P.B[i]) { P.i = 0; P.C = null; P.c = 0; P.fim = true; pausa(); marca(null); return aviso(LX('The end of the reading.', 'Fim da leitura.')); }   // the end: the bar stays, ready to begin again
+    P.fim = false; P.i = i; P.c = 0; P.C = frases(texto(P.B[i].e)); marca(P.B[i].e); if (P.on) diz(); barra();
   }
   function diz() {
     const n = ++vez; SS.cancel(); if (!P.C) return vai(P.i); if (P.c >= P.C.length) return vai(P.i + 1);
@@ -98,6 +99,15 @@ window.DWOuvir = X => {
   function fecha() { if (!P) return; P = null; vez++; SS.cancel(); marca(null); const b = $('#ouvb'); if (b) b.remove(); document.body.classList.remove('ouvindo'); }
   const aviso = s => { const x = $('#ouva'); if (x) x.textContent = s; };
   const ic = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d}</svg>`, IC = { toca: ic('<path d="M7 4.5v15l12.5-7.5z"/>'), pausa: ic('<path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/>'), ant: ic('<path d="M6 5h2.4v14H6zM19 5v14L9.5 12z"/>'), prox: ic('<path d="M15.6 5H18v14h-2.4zM5 5v14l9.5-7z"/>') };
+  // the row above the bar, at the end only: a page with no foot of its own (a list, a page "Sobre") has none
+  function fim(b) {
+    let f = b.querySelector('.ouvf'); const D = window.DWDepois, foot = P.fim && D && D.segue && $('#donebar'); if (!foot) { if (f) f.remove(); return; }
+    const falta = foot.querySelector('[data-pray]'), sg = foot.querySelector('[data-adiante]') && D.segue(), tinha = f && f.contains(document.activeElement);
+    if (!f) { f = document.createElement('div'); f.className = 'ouvf'; b.prepend(f); }
+    f.innerHTML = (falta ? `<button type="button" class="btn sm solid" data-of="pray">${SV.check} ${esc(falta.textContent.trim())}</button>` : `<span class="dn">${SV.check} ${LX('Prayed', 'Rezado')}</span>`) + (sg ? `<button type="button" class="btn sm" data-of="segue"><span>${esc(sg.t)}</span> ${SV.arrow}</button>` : '');
+    const q = k => f.querySelector(`[data-of=${k}]`); if (q('pray')) q('pray').onclick = () => { D.concluir(); if (P) fim(b); }; if (q('segue')) q('segue').onclick = () => sg.vai();
+    if (tinha) (q('segue') || b.querySelector('.pl')).focus({ preventScroll: true });
+  }
   const num = r => String(r).replace('.', LX('.', ',')) + '×';
   function barra() {
     if (!P) return; let b = $('#ouvb');
@@ -106,7 +116,7 @@ window.DWOuvir = X => {
       const A = { ajuste, ant: () => vai(Math.max(0, P.i - 1)), pl: () => P.on ? pausa() : segue(), prox: () => vai(Math.min(P.B.length - 1, P.i + 1)), fecha: () => { fecha(); const o = $('#ouvBtn'); if (o) o.focus({ preventScroll: true }); } };
       b.querySelectorAll('[data-o]').forEach(x => x.onclick = () => A[x.dataset.o]()); }
     const p = b.querySelector('.pl'), s = P.on ? 'pausa' : 'toca'; if (p.dataset.s !== s) { p.dataset.s = s; p.innerHTML = IC[s]; p.setAttribute('aria-label', P.on ? LX('Pause', 'Pausar') : LX('Play', 'Tocar')); }
-    const a = b.querySelector('[data-o=ajuste]'); a.textContent = num(rate()); a.setAttribute('aria-label', LX('Speed and voice', 'Velocidade e voz') + ': ' + num(rate()));
+    const a = b.querySelector('[data-o=ajuste]'); a.textContent = num(rate()); a.setAttribute('aria-label', LX('Speed and voice', 'Velocidade e voz') + ': ' + num(rate())); fim(b);
   }
   function ajuste() {
     if (!P) return; const L = vozes(), v = voz(), H = P.B.map((b, i) => [b, i]).filter(([b]) => b.h);

@@ -74,11 +74,11 @@ window.DWCatec = X => {
     if (q && VIDA.test(NORM(q))) { box.innerHTML = vida(); return; }
     if (!D) { box.innerHTML = ''; if (q) load().then(() => { if (D && box.isConnected) X.redraw(); }); return; }
     const r = q && acha(q), l = L(); if (!r) { box.innerHTML = ''; return; }
-    const x = r.c && T(r.c), go = r.c ? '#/catec/' + r.c : r.s ? '#/sobre/' + r.s : '';
-    const de = x ? LX('The Roman Catechism answers', 'Responde o Catecismo Romano') : r.g ? LX('The glossary answers', 'Responde o glossário') : r.z ? LX('Our summary, with its source', 'Resumo nosso, com a fonte') : LX('Answered by the page', 'Responde a página') + ' ' + r.n[l];
-    const h = x ? x.t : r.g ? r.n : r.z, f = x ? ref(x) : r.z ? r.r[l] : '';
+    const x = r.c && T(r.c), go = r.p || (r.c ? '#/catec/' + r.c : r.s ? '#/sobre/' + r.s : '');
+    const de = r.p ? LX('Where it is taught', 'Onde se aprende') : x ? LX('The Roman Catechism answers', 'Responde o Catecismo Romano') : r.g ? LX('The glossary answers', 'Responde o glossário') : r.z ? LX('Our summary, with its source', 'Resumo nosso, com a fonte') : LX('Answered by the page', 'Responde a página') + ' ' + r.n[l];
+    const h = x ? x.t : r.g || r.p ? r.n : r.z, f = x ? ref(x) : r.z ? r.r[l] : '';
     box.innerHTML = `<section class="catq" aria-label="${esc(de)}"><h2>${esc(de)}</h2>${h ? `<h3>${esc(h[l])}</h3>` : ''}<p class="catx">${esc(r.x[l])}</p>${x && x.n ? `<p class="note">${esc(x.n[l])}</p>` : ''}${f ? `<p class="catr">${esc(f)}</p>` : ''}` +
-      (go || r.m || r.u ? `<div class="lact">${go ? `<a class="btn sm" href="${go}">${x ? LX('In the Catechism', 'No Catecismo') : LX('Read more', 'Saiba mais')} ${SV.arrow}</a>` : ''}${r.u ? `<a class="btn sm" href="${esc(r.u)}" target="_blank" rel="noopener">${LX('Read it at the Holy See', 'Ler no site da Santa Sé (em inglês)')}</a>` : ''}${r.m ? `<a class="btn sm ghost" href="${r.m[0]}">${esc(r.m[isPT() ? 2 : 1])}</a>` : ''}</div>` : '') + '</section>';
+      (go || r.m || r.u ? `<div class="lact">${go ? `<a class="btn sm" href="${go}">${x ? LX('In the Catechism', 'No Catecismo') : r.p ? LX('Open the page', 'Abrir a página') : LX('Read more', 'Saiba mais')} ${SV.arrow}</a>` : ''}${r.u ? `<a class="btn sm" href="${esc(r.u)}" target="_blank" rel="noopener">${LX('Read it at the Holy See', 'Ler no site da Santa Sé (em inglês)')}</a>` : ''}${r.m ? `<a class="btn sm ghost" href="${r.m[0]}">${esc(r.m[isPT() ? 2 : 1])}</a>` : ''}</div>` : '') + '</section>';
   }
   const cartoes = () => [['#/catec', LX('Roman Catechism', 'Catecismo Romano'), LX('120 paragraphs from the Catechism of the Council of Trent', '120 parágrafos do Catecismo do Concílio de Trento')], ['#/catec/ac', 'Anglicanorum Coetibus', LX('What founded the Ordinariates, in brief', 'O que fundou os Ordinariatos, em resumo')]];
   return { page, load, responde, acha, chave, cartoes, dados: () => D };

@@ -1,7 +1,14 @@
 // My intentions: the page #/int, the closed fold in the Hours, and their part of the safe copy.
 // localStorage['dwdo.intents'] = [{id, t, since, last, n, end?, g?}] (CONTRATO-ETAPA2.md): the text, the day it was added, the day last prayed for,
 // how many times (kept, never shown), and, once closed, the day; g: 1 when it was closed as a grace received, absent when it was laid down.
-// app.js hands over its own helpers, so this file repeats none of them: window.DWInt(X) gives {page, fold, folha, restore}.
+// app.js hands over its own helpers, so this file repeats none of them: window.DWInt(X) gives {page, fold, folha, restore, escolhe, linha}.
+// For what is begun with an intention (a novena in tomarSheet, app.js; the Rosary of the beads, contas.js), two functions, given
+// also as window.DWInt.escolhe and window.DWInt.linha once app.js has started, so that contas.js needs no line of app.js:
+//   const pega = DWInt.escolhe(box, id)   fills the element `box` with the choice (the open intentions, or a new one written there), `id` chosen if still open;
+//                                         pega() gives the id chosen, or null; only then is a new one written among the intentions, so a sheet closed leaves nothing.
+//   DWInt.linha(id)                       the line "Intention: ..." in HTML, or '' when it was deleted or closed: nothing else has to be done for those.
+// Keep the id alone, beside what was begun (took: {.., i: id}; in localStorage['dwdo.contas'], a field i), never the text. Put the line outside #officeText,
+// and not at all when praying as a group: so it is never in the image, the link, the group, the voice or the exported text; .pori is not printed.
 window.DWInt = X => {
   'use strict';
   const { E, $, esc, store, LX, LOC, SV, today, toast, backFrom, pano } = X;
@@ -9,6 +16,7 @@ window.DWInt = X => {
   const clean = s => String(s == null ? '' : s).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX);
   const all = () => { const L = store.get('intents', []); return Array.isArray(L) ? L.filter(x => x && typeof x.t === 'string' && x.t) : []; };
   const put = L => store.set('intents', L), open = () => all().filter(x => !x.end);
+  const nova = t => { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); put(all().concat({ id, t, since: now(), last: null, n: 0 })); return id; };
   const edit = (id, f) => put(all().map(x => x.id === id ? f({ ...x }) : x));
   const date = di => { const d = E.parse(di); return d.toLocaleDateString(LOC(), { day: 'numeric', month: 'long', ...(di.slice(0, 4) === now().slice(0, 4) ? {} : { year: 'numeric' }), timeZone: 'UTC' }); };
   const plain = di => di === now() ? LX('today', 'hoje') : date(di), on = di => di === now() ? LX('today', 'hoje') : LX('on ', 'em ') + date(di);
@@ -32,7 +40,7 @@ window.DWInt = X => {
     const again = msg => { const y = window.scrollY; page(); X.drawn(); window.scrollTo(0, y); $('#intn').focus({ preventScroll: true }); if (msg) toast(msg); };
     A.querySelector('.intf').onsubmit = e => {
       e.preventDefault(); const t = clean($('#intn').value); if (!t) return;
-      put(all().concat({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t, since: now(), last: null, n: 0 })); again();
+      nova(t); again();
     };
     A.querySelectorAll('.inti').forEach(d => {
       const id = d.dataset.id, q = s => d.querySelector(s), act = (s, f, msg) => { const b = q(s); if (b) b.onclick = () => { f(); again(msg); }; };
@@ -89,6 +97,24 @@ window.DWInt = X => {
     X.openSheet(LX('My intentions', 'Minhas intenções'), `<ul class="intp">${L.map(x => `<li>${esc(x.t)}</li>`).join('')}</ul><div class="inta" role="status"></div><div class="lact"><a class="btn sm ghost" href="#/int">${LX('Add or change', 'Acrescentar ou mudar')}</a></div>`, b => dizer([b.querySelector('.inta')], key, L));
   }
 
+  // ---------- the intention of something begun ----------
+  const aberta = id => (id && open().find(x => x.id === id)) || null;
+  const linha = id => { const x = aberta(id); return x ? `<span class="pori">${LX('Intention', 'Intenção')}: <b>${esc(x.t)}</b></span>` : ''; };
+  let nEsc = 0;
+  function escolhe(box, id) {
+    const L = open(), n = 'inte' + ++nEsc, at = aberta(id), l = LX('Intention, if you wish', 'Intenção, se quiser');
+    box.innerHTML = `<label class="fldl" for="${n}${L.length ? 's' : ''}">${l}</label>` +
+      (L.length ? `<select class="intx" id="${n}s"><option value="">${LX('None', 'Nenhuma')}</option>${L.map(x => `<option value="${esc(x.id)}"${x === at || at && x.id === at.id ? ' selected' : ''}>${esc(x.t)}</option>`).join('')}<option value="+">${LX('Write another', 'Escrever outra')}</option></select>` : '') +
+      `<input class="intx" id="${n}" type="text" maxlength="${MAX}" autocomplete="off" enterkeyhint="done"${L.length ? ` hidden aria-label="${esc(LX('A new intention', 'Nova intenção'))}"` : ''} placeholder="${esc(LX('For whom or for what need', 'Por quem ou por qual necessidade'))}">`;
+    const s = box.querySelector('select'), f = box.querySelector('input');
+    if (s) s.onchange = () => { f.hidden = s.value !== '+'; if (!f.hidden) f.focus(); };
+    return () => {
+      if (s && s.value !== '+') return aberta(s.value) ? s.value : null;
+      const t = clean(f.value); if (!t) return null;
+      const ja = open().find(x => x.t === t); return ja ? ja.id : nova(t);
+    };
+  }
+
   // ---------- the safe copy ----------
   // Joined by id: what the device has stays as it is; one closed in the copy is closed here, and the later prayer counts
   function restore(R) {
@@ -102,5 +128,6 @@ window.DWInt = X => {
     });
     put(L);
   }
-  return { page, fold, folha, restore };
+  Object.assign(window.DWInt, { escolhe, linha });
+  return { page, fold, folha, restore, escolhe, linha };
 };

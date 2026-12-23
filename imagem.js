@@ -89,7 +89,7 @@ window.DWImagem = X => {
     openSheet(LX('Share as an image', 'Compartilhar como imagem'), `<div class="imgf">${itens.length > 1 ? `<div class="imgk" role="group" aria-label="${LX('What to show', 'O que mostrar')}">${itens.map((x, j) => `<button data-ik="${j}" aria-pressed="${!j}">${esc(x.n0)}</button>`).join('')}</div>` : ''}${extra ? extra.html : ''}` +
       `<div class="imgz"><canvas role="img" width="1080" height="1350"></canvas></div><p class="imgm" role="status" hidden></p>` +
       `<div class="lact">${segHTML('imgfmt', [['post', LX('Post 4:5', 'Publicação 4:5')], ['story', LX('Story 9:16', 'Stories 9:16')]], FORM)}</div>` +
-      `<div class="lact"><button class="btn solid" data-ienv disabled>${SV.share} ${LX('Share', 'Compartilhar')}</button><button class="btn" data-isal disabled>${SV.dl} ${LX('Save the image', 'Salvar a imagem')}</button></div></div>`, b => {
+      `<div class="lact"><button class="btn solid" data-ienv disabled>${SV.share} ${LX('Share', 'Compartilhar')}</button><button class="btn" data-isal disabled>${SV.dl} ${LX('Save the image', 'Salvar a imagem')}</button><button class="btn" data-ilk>${LX('Copy the link', 'Copiar o link')}</button></div><p class="note">${LX('The link opens this page of the site. It carries only the address, nothing of yours.', 'O link abre esta página do site. Leva só o endereço, nada do que é seu.')}</p></div>`, b => {
       const q = s => b.querySelector(s), env = q('[data-ienv]'), sal = q('[data-isal]'), msg = q('.imgm'), tela = q('canvas'); let blob = null;
       const file = () => new File([blob], `${plainName(itens[i].f || nome) || 'oficio'}.png`, { type: 'image/png' });
       const pode = () => { try { return !FRAMED && !!navigator.share && !!navigator.canShare && navigator.canShare({ files: [file()] }); } catch (e) { return false; } };
@@ -112,6 +112,11 @@ window.DWImagem = X => {
       b.querySelectorAll('[data-ik]').forEach(k => k.onclick = () => { i = +k.dataset.ik; b.querySelectorAll('[data-ik]').forEach(y => y.setAttribute('aria-pressed', y === k)); faz(); });
       const seg = q('.seg'); seg.querySelectorAll('button').forEach(k => k.onclick = () => { FORM = k.dataset.v; seg.querySelectorAll('button').forEach(y => y.classList.toggle('on', y === k)); thumb(seg); faz(); }); thumb(seg);
       sal.onclick = salva;
+      q('[data-ilk]').onclick = async () => { // the address of what is shown: the day, the saint, the passage
+        const url = raiz() + itens[i].l;
+        try { await navigator.clipboard.writeText(url); toast(LX('Link copied', 'Link copiado')); }
+        catch (e) { let a = q('.imglk'); if (!a) { q('[data-ilk]').parentNode.insertAdjacentHTML('afterend', `<input class="imglk" readonly aria-label="${LX('The link', 'O link')}">`); a = q('.imglk'); } a.value = url; a.focus(); a.select(); toast(LX('Select the link and copy it', 'Selecione o link e copie')); }
+      };
       env.onclick = async () => { if (!blob) return; try { await navigator.share({ files: [file()] }); closeSheet(); } catch (e) { if (!e || e.name !== 'AbortError') salva(); } };
       if (extra) extra.liga(b, x => { itens = [x]; i = 0; faz(); });
       faz();
@@ -119,15 +124,17 @@ window.DWImagem = X => {
     const z = $('#bsB'); z.scrollTop = 0; requestAnimationFrame(() => { z.scrollTop = 0; });   // the sheet goes to what is chosen: here it begins at the top
   }
 
+  // the address of the site: its own, but for a copy opened inside claude.ai or from a file
+  const raiz = () => FRAMED || !/^https?:$/.test(location.protocol) ? 'https://xn--ofciododia-l8a.com.br/' : location.origin + location.pathname.replace(/index\.html$/, '');
   // ---- where the texts come from
   const limpa = s => String(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s*\*\s*/g, ' ').replace(/[ \t]+/g, ' ').trim();
   // the book opens a Collect in capitals ("ALMIGHTY God", "Ó DEUS"): in the picture, as the rest
   const abre = s => s.replace(/^((?:Ó|O) )?((?:[A-ZÀ-Ý]{2,}[ ,]+)*[A-ZÀ-Ý]{2,})(?![a-zà-ÿ])/, (m, o, w) => (o || '') + w.toLowerCase().replace(/^./, c => c.toUpperCase()).replace(/ (deus|god|lord|senhor|jesus|jesu|cristo|christ)\b/g, (z, a) => ' ' + a[0].toUpperCase() + a.slice(1)));
   function hoje(d) {
-    const D = X.dia(d), base = { meta: D.data, lit: D.lit, art: D.art, n: D.n }, L = [], S = D.santo, fr = S && !S.v && frase(S.s, true), nm = D.nome, fn = 'oficio-' + E.iso(d) + '-'; let coleta = null;
+    const D = X.dia(d), base = { meta: D.data, lit: D.lit, art: D.art, n: D.n, l: '#/' + E.iso(d) }, L = [], S = D.santo, ls = S && S.s && !S.v ? { l: '#/sobre/' + S.s } : {}, fr = S && !S.v && frase(S.s, true), nm = D.nome, fn = 'oficio-' + E.iso(d) + '-'; let coleta = null;
     L.push({ ...base, k: 'dia', n0: LX('The day', 'O dia'), t: nm, r: [D.grau], f: fn + 'dia' });
-    if (S && S.s !== D.pagina && D.santoNome !== nm) L.push({ ...base, k: 'dia', n0: LX('The saint', 'O santo'), t: D.santoNome, r: [D.santoGrau], f: fn + 'santo' });
-    if (fr) L.push({ ...base, k: 'frase', n0: LX('The words', 'A frase'), t: aspas(fr.t), r: [D.santoNome, fr.r], f: fn + 'frase' });
+    if (S && S.s !== D.pagina && D.santoNome !== nm) L.push({ ...base, k: 'dia', n0: LX('The saint', 'O santo'), t: D.santoNome, ...ls, r: [D.santoGrau], f: fn + 'santo' });
+    if (fr) L.push({ ...base, ...ls, k: 'frase', n0: LX('The words', 'A frase'), t: aspas(fr.t), r: [D.santoNome, fr.r], f: fn + 'frase' });
     for (const [o, a, b, z] of [['morning', LX('Antiphon, Mattins', 'Antífona, Matinas'), LX('Antiphon of the Benedictus', 'Antífona do Benedictus'), 'matinas'], ['evening', LX('Antiphon, Evensong', 'Antífona, Vésperas'), LX('Antiphon of the Magnificat', 'Antífona do Magnificat'), 'vesperas']]) {
       const p = X.plano(d, o); if (p && p.antiphon) L.push({ ...base, k: 'antifona', n0: a, head: b, t: limpa(p.antiphon), r: [X.NM(p.c)], f: fn + 'antifona-' + z });
       if (o === 'morning') { const c = p && p.collects && p.collects[0]; if (c && c.text) coleta = { ...base, k: 'coleta', n0: LX('Collect', 'Coleta'), head: LX('Collect', 'Coleta'), t: abre(limpa(c.text)), r: [c.title || nm], f: fn + 'coleta' }; }
@@ -137,7 +144,7 @@ window.DWImagem = X => {
   }
   function sobre(k, art) { // the page as it stands: its name, epithet, rank and date
     const h = $('#app .sobh'), q = s => { const e = h && h.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }, lit = h && h.dataset.lit; if (!lit || !PANOS[lit]) return;
-    const base = { lit, art: window.DWArt.keys.includes(art) ? art : 'comum' }, nm = q('.nm'), gr = q('.sobrk').split(' · ')[0], fr = frase(k), L = [{ ...base, k: 'dia', n0: LX('The page', 'A página'), meta: q('.datec'), t: nm, r: [q('.sobep'), gr], f: k }];
+    const base = { lit, art: window.DWArt.keys.includes(art) ? art : 'comum', l: '#/sobre/' + k }, nm = q('.nm'), gr = q('.sobrk').split(' · ')[0], fr = frase(k), L = [{ ...base, k: 'dia', n0: LX('The page', 'A página'), meta: q('.datec'), t: nm, r: [q('.sobep'), gr], f: k }];
     if (fr) L.unshift({ ...base, k: 'frase', n0: LX('The words', 'A frase'), t: aspas(fr.t), r: [nm, fr.r], f: k + '-frase' });
     folha(L, k);
   }
@@ -157,7 +164,7 @@ window.DWImagem = X => {
       if (state().view !== 'bib' || state().ref !== ref) return;
       const V = data ? versos(data, P) : []; if (!V.length) return toast(LX('The text has not come: try again.', 'O texto não veio: tente de novo.')); const varios = V.some(v => v[0] !== V[0][0]), O = window.DWOffice;
       const item = (a, b) => { const W = V.slice(a, b + 1), c = citar(W), r = ps ? LX('Psalm ', 'Salmo ') + O.psPT(c) : isPT() ? O.refPT(bk + ' ' + c) : bk + ' ' + c;
-        return { k: 'verso', n0: '', lit: D.lit, art: D.art, n: D.n, meta: ps ? LX('The Psalter', 'Saltério') : LX('Holy Scripture', 'Sagrada Escritura'), t: W.map(v => limpa(v[2])).join(ps ? '\n' : ' '), r: [isPT() ? r : r.replace(/-/g, '–')], f: `${bk}-${c}` }; };
+        return { k: 'verso', n0: '', lit: D.lit, art: D.art, n: D.n, meta: ps ? LX('The Psalter', 'Saltério') : LX('Holy Scripture', 'Sagrada Escritura'), t: W.map(v => limpa(v[2])).join(ps ? '\n' : ' '), r: [isPT() ? r : r.replace(/-/g, '–')], f: `${bk}-${c}`, l: '#/bib/' + encodeURIComponent(bk + ' ' + c) }; };
       const op = n => V.map(([c, v], i) => `<option value="${i}"${i === n ? ' selected' : ''}>${varios ? c + (isPT() ? ',' : ':') : ''}${v}</option>`).join('');
       folha([item(s.a, s.b)], bk, { html: `<div class="imgv"><label>${LX('From verse', 'Do versículo')} <select data-va>${op(s.a)}</select></label><label>${LX('to', 'ao')} <select data-vb>${op(s.b)}</select></label></div>`,
         liga: (b, muda) => { const A = b.querySelector('[data-va]'), B = b.querySelector('[data-vb]'); A.onchange = () => { if (+B.value < +A.value) B.value = A.value; muda(item(+A.value, +B.value)); }; B.onchange = () => { if (+B.value < +A.value) A.value = B.value; muda(item(+A.value, +B.value)); }; } });

@@ -1,6 +1,7 @@
 // To pray the same text together: who says what (donos), the link with everything that changes the text, its QR code, and the page of who opens it.
 // window.DWGrupo(X) is the page's part, called once by app.js; DWGrupo.donos, .qr, .ler and .abrir stand by themselves (the booklet uses donos).
-// Nothing is kept in localStorage: the address (#/g/<code>) is the whole state. sessionStorage 'dwdo.parte' = {c: code, p: parts} keeps the part chosen while the page is open.
+// Nothing is kept in localStorage: the address (#/g/<code>) is the whole state. sessionStorage 'dwdo.parte' = {c: code, p: parts, i: bead}
+// keeps the part chosen, and in the Rosary the place in the beads, while the page is open.
 (function (G) {
 'use strict';
 
@@ -88,6 +89,21 @@ function donos(root, o) {
   return root;
 }
 
+// the prayers of the beads (contas.js): x is the name of the text. Who leads ('oficiante') says the first half of the Our Father, the Hail Mary and the Glory be, and the others ('povo') the
+// second; the other prayers all say, save the versicle and the Collect of the end. So the leaflet How to pray the Rosary of the Diocese of Westminster (rcdow.org.uk, read on 23 December 2026).
+const METADE = /O pão nosso|Give us this day|Santa Maria, Mãe|Holy Mary, Mother/;
+function donosConta(T, x) {
+  const L = [...T.querySelectorAll('p:not(.rub)')];
+  if (/^(pai|ave)(-|$)/.test(x)) L.forEach(p => {
+    const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n, m = null; while (!m && (n = w.nextNode())) m = METADE.exec(n.nodeValue);
+    if (!m || n.parentElement !== p) { p.dataset.dono = 'todos'; return; }
+    const s = document.createElement('span'); s.dataset.dono = 'povo'; let y = m.index ? n.splitText(m.index) : n; y.before(s); while ((y = s.nextSibling)) s.appendChild(y); p.dataset.dono = 'oficiante';
+  });
+  else if (/^(sinal|credo|fatima)$/.test(x)) L.forEach(p => { p.dataset.dono = 'todos'; });
+  else if (x === 'salve' && L[0]) L[0].dataset.dono = 'todos';
+  return donos(T);
+}
+
 // ---------- the QR code ----------
 // Byte mode, level M, versions 1 to 15 (up to 412 bytes), after ISO/IEC 18004. qr(text) gives the rows of the square, 1 = dark; null when the text does not fit.
 const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24], BLOCOS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10];
@@ -141,7 +157,8 @@ function qrSVG(M, nome) {
 // The first five and the check keep their place in every version, so that an older page can still open the day and the Hour of a newer link.
 // The settings are all that changes the words of an Hour: OPT (without region, epiphany, ascension, corpus and optional, which app.js sets by the language), the Lectionary of the Mass,
 // the silence, one Latin for all, and what is asked here (private devotions; the Psalms by half-verses). The choices made in the text (UI.v, TMP) are read from the page: those that differ from what the page gives by itself.
-const VERSAO = '1', DIA0 = Date.UTC(2000, 0, 1);
+// The Rosary has a version of its own, the letter r: r<day 3>4<language 1><crown 1><mysteries 1><print of the text 4>-<check 4>. A page older than it says that the link is of a newer version.
+const VERSAO = '1', TERCO = 'r', COROA = 'rosario', MISTERIOS = ['gozosos', 'dolorosos', 'gloriosos', 'luminosos'], LINGUAS = ['pt', 'en'], DIA0 = Date.UTC(2000, 0, 1);
 const HORAS = [['morning', null], ['daytime', 'terce'], ['daytime', 'sext'], ['daytime', 'none'], ['evening', null], ['compline', null]], FORMAS = [null, 'familia', 'diurno', 'mem'];
 const AJUSTES = [['lang', ['pt', 'en']], ['psalter', ['lectionary', '30day']], ['lay', [true, false]], ['suffrages', ['A', 'B', 'C']], ['foreoffice', ['none', 'sentence', 'penitential', 'both']], ['compline', [true, false]],
   ['complinePs', ['weekly', 'fixed']], ['daytimeCollect', ['hour', 'day']], ['hymns', ['festal', 'always']], ['mass', ['no', '62']], ['sil', [0, 1, 3, 5]], ['latim', [false, true]], ['priv', [false, true]], ['meio', [false, true]]];
@@ -157,6 +174,8 @@ function escrever(x) {
   const c = VERSAO + b36((Date.parse(x.d) - DIA0) / 864e5, 3) + b36(h, 1) + b36(n, 4) + (x.texto || '0000') + x.esc.map(([k, v]) => '.' + k + v).join('');
   return c + '-' + h4(c);
 }
+// {d, lang, s: the mysteries, texto} → the code of the Rosary
+function escreverTerco(x) { const c = TERCO + b36((Date.parse(x.d) - DIA0) / 864e5, 3) + '4' + LINGUAS.indexOf(x.lang) + '0' + MISTERIOS.indexOf(x.s) + (x.texto || '0000'); return c + '-' + h4(c); }
 // the code → the same, or {erro: 'lido'} (cut, changed, of another shape), or {erro: 'versao', d, off, hr, form} (made by a newer page). Nothing of it is ever written into the page
 function ler(c) {
   const nao = { erro: 'lido' };
@@ -164,6 +183,7 @@ function ler(c) {
   const corpo = c.slice(0, -5); if (h4(corpo) !== c.slice(-4)) return nao;
   const t = DIA0 + parseInt(c.slice(1, 4), 36) * 864e5, h = parseInt(c[4], 36), x = { d: iso(t), off: HORAS[h % 6][0], hr: HORAS[h % 6][1], form: FORMAS[h / 6 | 0] };
   if (x.d < '2010' || x.d >= '2100' || x.form === 'diurno' && x.off !== 'daytime' || x.form === 'mem' && x.off === 'daytime') return nao;
+  if (c[0] === TERCO) { const m = /^.{4}4([01])0([0-3])([0-9a-z]{4})$/.exec(corpo); return m ? { ct: 1, d: x.d, lang: LINGUAS[+m[1]], k: COROA, s: MISTERIOS[+m[2]], texto: m[3], esc: [], a: {} } : nao; }
   if (c[0] !== VERSAO) return c[0] > VERSAO ? { erro: 'versao', ...x } : nao;
   const m = /^.{5}([0-9a-z]{4})([0-9a-z]{4})((?:\.[0-9a-z]{4}[0-9A-Za-z]{1,10})*)$/.exec(corpo); if (!m) return nao;
   let n = parseInt(m[1], 36); x.a = {}; for (let i = AJUSTES.length - 1; i >= 0; i--) { const [k, V] = AJUSTES[i]; x.a[k] = V[n % V.length]; n = Math.floor(n / V.length); } if (n) return nao;
@@ -180,6 +200,7 @@ function abrir(hash, OPT, UI) {
   S.code = codigo(hash); if (S.code == null) return S;
   const x = S.x = ler(S.code); if (x.erro) return S;
   S.on = true; S.M = new Map(x.esc.map(([k, v]) => [k, { v }])); UI.v = {};
+  if (x.ct) { UI.lang = x.lang; return S; }   // the Rosary: its language, and nothing else
   AJUSTES.forEach(([k]) => { if (!DAUI.test(k)) OPT[k] = x.a[k]; });
   UI.lang = x.a.lang; UI.mass = x.a.mass; UI.sil = x.a.sil; if (x.a.latim) UI.v.lang = 'la';
   return S;
@@ -230,7 +251,7 @@ const Grupo = X => {
   const { E, $, esc, LX, SV, OPT, UI, state, OTITLE, FORMNM, openSheet, toast, fmtS, FRAMED } = X;
   const PARTES = () => [['oficiante', S.x.a.lay ? LX('Lay Officiant', 'Oficiante leigo') : LX('Priest or Deacon', 'Sacerdote ou diácono')], ['leitor', LX('Lector', 'Leitor')], ['coro1', LX('Choir 1', 'Coro 1')], ['coro2', LX('Choir 2', 'Coro 2')], ['povo', LX('People', 'Povo')]];
   const titulo = x => `${OTITLE[x.hr || x.off]}${x.form && x.form !== 'mem' ? ' (' + FORMNM(x.form) + ')' : ''}, ${fmtS(E.parse(x.d))}`;
-  const propria = x => `#/${x.d}/${x.off}${x.hr ? '/' + x.hr : ''}${x.form ? '/' + x.form : ''}`;
+  const propria = x => x.ct ? `#/contas/${x.k}/${x.s}` : `#/${x.d}/${x.off}${x.hr ? '/' + x.hr : ''}${x.form ? '/' + x.form : ''}`;
   const raiz = () => FRAMED || !/^https?:$/.test(location.protocol) ? 'https://xn--ofciododia-l8a.com.br/' : location.origin + location.pathname.replace(/index\.html$/, '');
   document.body.classList.toggle('emgrupo', S.on);
 
@@ -250,21 +271,28 @@ const Grupo = X => {
     const T = $('#officeText'); if (!T) return; const x = S.on ? S.x : deAgora();
     const temPriv = !S.on && !!T.querySelector('.pdv .iog.in:not([data-k^="pdv-"])'), temMeio = !S.on && [...T.querySelectorAll('.psv .r')].some(r => r.textContent === '*'); if (!temPriv) PRIV = false; if (!temMeio) MEIO = false;
     const tg = (k, on, a, b) => `<label class="tg"><span>${a}<small>${b}</small></span><span class="sw ${on ? 'on' : ''}" data-gtg="${k}"></span></label>`;
-    openSheet(LX('Pray as a group', 'Rezar em grupo'), `<div class="gfolha"><p>${LX('Whoever reads this code opens the same text, with the choices made here:', 'Quem ler este código abre o mesmo texto, com as escolhas feitas aqui:')} <b>${esc(titulo(x).replace(/\.$/, ''))}</b>.</p><div class="qrbox" aria-live="polite"></div>
+    cartaz({ nm: titulo(x), entra: !S.on, code: () => codeDe(T),
+      fala: LX('Whoever reads this code opens the same text, with the choices made here:', 'Quem ler este código abre o mesmo texto, com as escolhas feitas aqui:'),
+      nota: LX('The link carries only the day, the Hour and the choices of the text. Your intentions, your journal and your name are not in it.', 'O link leva só o dia, a Hora e as escolhas do texto. Não leva as suas intenções, o seu diário nem o seu nome.'),
+      mais: `${temPriv ? tg('priv', PRIV, LX('With the private devotions chosen', 'Com as devoções privadas escolhidas'), LX('Otherwise they stay with you, outside the text of the group', 'Desligado, elas ficam fora do texto do grupo')) : ''}
+      ${temMeio ? tg('meio', MEIO, LX('Psalms by half-verses', 'Salmos por meio verso'), LX('The choirs change at the asterisk; otherwise, at each verse', 'Os coros alternam no asterisco. Desligado, alternam a cada verso')) : ''}` });
+  }
+  // the sheet itself: {nm: what is prayed, fala: the line above the code, code: () => the code (or its promise), entra: offer to open it here too, mais: switches, nota: what the link carries}
+  function cartaz(o) {
+    openSheet(LX('Pray as a group', 'Rezar em grupo'), `<div class="gfolha"><p>${o.fala} <b>${esc(o.nm.replace(/\.$/, ''))}</b>.</p><div class="qrbox" aria-live="polite"></div>
       <div class="gacts">${!FRAMED && navigator.share ? `<button class="btn solid" data-env>${SV.share} ${LX('Send the link', 'Enviar o link')}</button>` : ''}<button class="btn" data-cop>${LX('Copy the link', 'Copiar o link')}</button></div>
-      ${S.on || FRAMED ? '' : `<button class="btn solid gentra" data-entra>${LX('Open it here too, and choose my part', 'Abrir também aqui e escolher a minha parte')}</button>`}
-      ${temPriv ? tg('priv', PRIV, LX('With the private devotions chosen', 'Com as devoções privadas escolhidas'), LX('Otherwise they stay with you, outside the text of the group', 'Desligado, elas ficam fora do texto do grupo')) : ''}
-      ${temMeio ? tg('meio', MEIO, LX('Psalms by half-verses', 'Salmos por meio verso'), LX('The choirs change at the asterisk; otherwise, at each verse', 'Os coros alternam no asterisco. Desligado, alternam a cada verso')) : ''}
-      <p class="note">${LX('The link carries only the day, the Hour and the choices of the text. Your intentions, your journal and your name are not in it.', 'O link leva só o dia, a Hora e as escolhas do texto. Não leva as suas intenções, o seu diário nem o seu nome.')}</p></div>`, b => {
+      ${!o.entra || FRAMED ? '' : `<button class="btn solid gentra" data-entra>${LX('Open it here too, and choose my part', 'Abrir também aqui e escolher a minha parte')}</button>`}
+      ${o.mais || ''}
+      <p class="note">${o.nota}</p></div>`, b => {
       let url = ''; const cx = b.querySelector('.qrbox'), acts = b.querySelectorAll('[data-env],[data-cop],[data-entra]');
       const faz = async () => {
         acts.forEach(z => { z.disabled = true; }); if (!cx.firstChild) cx.innerHTML = `<p class="note">${LX('Preparing the code…', 'Preparando o código…')}</p>`;
-        const c = await codeDe(T); if (!b.contains(cx)) return; url = raiz() + '#/g/' + c; const M = qr(url);
+        const c = await o.code(); if (!b.contains(cx)) return; url = raiz() + '#/g/' + c; const M = qr(url);
         cx.innerHTML = M ? qrSVG(M, esc(LX('QR code of the link', 'Código QR do link'))) : `<p class="note">${LX('This link is too long for a code: send it.', 'Este link é longo demais para um código. Envie o link.')}</p>`; cx.dataset.url = url;
         acts.forEach(z => { z.disabled = false; });
       };
       b.querySelectorAll('[data-gtg]').forEach(w => { w.parentElement.onclick = e => { e.preventDefault(); const on = w.classList.toggle('on'); if (w.dataset.gtg === 'priv') PRIV = on; else MEIO = on; faz(); }; });
-      const q = s => b.querySelector(s), nm = titulo(x);
+      const q = s => b.querySelector(s), nm = o.nm;
       if (q('[data-env]')) q('[data-env]').onclick = async () => { try { await navigator.share({ title: nm, text: LX('Let us pray together: ', 'Rezemos juntos: ') + nm, url }); } catch (e) {} };
       q('[data-cop]').onclick = async () => {
         try { await navigator.clipboard.writeText(url); toast(LX('Link copied', 'Link copiado')); }
@@ -276,16 +304,36 @@ const Grupo = X => {
   }
 
   // ---------- the Hour in a group ----------
-  const lePartes = () => { try { const p = JSON.parse(sessionStorage.getItem('dwdo.parte') || 'null'); return new Set(p && p.c === S.code && Array.isArray(p.p) ? p.p.filter(k => /^(oficiante|leitor|coro1|coro2|povo)$/.test(k)) : []); } catch (e) { return new Set(); } };
+  const daSessao = () => { try { const p = JSON.parse(sessionStorage.getItem('dwdo.parte') || 'null'); return p && p.c === S.code ? p : null; } catch (e) { return null; } };
+  const lePartes = () => { const p = daSessao(); return new Set(p && Array.isArray(p.p) ? p.p.filter(k => /^(oficiante|leitor|coro1|coro2|povo)$/.test(k)) : []); };
   const P = lePartes();
   // the Officiant does not answer himself; without a side chosen, the Psalms are of all
   const meu = d => d === 'todos' || (d === 'povo' ? !P.has('oficiante') : /^coro/.test(d) ? P.has(d) || !P.has('coro1') && !P.has('coro2') : P.has(d));
   function realca(T) { T.classList.toggle('comparte', P.size > 0); T.querySelectorAll('[data-dono]').forEach(e => e.classList.toggle('meu', P.size > 0 && meu(e.dataset.dono))); }
   function toca(k) {
     if (P.has(k)) P.delete(k); else { P.add(k); const par = { oficiante: 'povo', povo: 'oficiante', coro1: 'coro2', coro2: 'coro1' }[k]; if (par) P.delete(par); }
-    try { sessionStorage.setItem('dwdo.parte', JSON.stringify({ c: S.code, p: [...P] })); } catch (e) {}
+    const p = daSessao(); leva(S.code, p && p.i);
   }
   const sair = () => { location.hash = propria(S.x); };
+  // ---------- together to the next Hour ----------
+  // The code of the next Hour is worked out from the code of this one and from nothing else (not from the rule, the log or the choices of the device): whoever taps, on any telephone of the
+  // group, comes to the same page. It keeps the settings of the group and no choice made in the text, for those are of each Hour; and it bears no print of the text, which is not yet drawn.
+  // The order is that of the day; Family Prayer has one prayer at midday; nothing follows Compline, nor Evensong when Compline is said in it.
+  function seguinte() {
+    const x = S.x, fam = x.form === 'familia', L = fam ? [0, 2, 4, 5] : [0, 1, 2, 3, 4, 5], i = HORAS.findIndex(([o, r]) => o === x.off && r === (x.hr || null)), n = L.find(j => j > i);
+    if (n == null || n === 5 && x.off === 'evening' && $('#officeText .iog.in[data-k="compline-follow"]')) return null;
+    const y = { d: x.d, off: HORAS[n][0], hr: HORAS[n][1], form: fam || x.form === 'diurno' && HORAS[n][0] === 'daytime' ? x.form : null, a: x.a, esc: [] }; return { ...y, c: escrever(y) };
+  }
+  // the parts chosen go too: whoever led goes on leading, until he says otherwise
+  const leva = (c, i) => { try { sessionStorage.setItem('dwdo.parte', JSON.stringify({ c, p: [...P], ...(i > 0 ? { i } : {}) })); } catch (e) {} };
+  // what the end of the Hour offers (depois.js asks for it by this name)
+  function segue() {
+    const y = !S.x.ct && seguinte(); return y && { s: LX('Together: each taps on his own device', 'Juntos: cada um toca no seu aparelho'), t: LX('Go on with ', 'Seguir com ') + OTITLE[y.hr || y.off], vai: () => { leva(y.c); location.hash = '#/g/' + y.c; } };
+  }
+  function folhaSeguinte() {
+    const y = seguinte(); if (y) cartaz({ nm: titulo(y), code: () => y.c, fala: LX('For whoever is not on this page. The code of the next Hour:', 'Para quem não está nesta página. O código da Hora seguinte:'),
+      nota: LX('It carries the same settings as this one: the language, who presides, the Psalter.', 'Leva os mesmos ajustes deste: a língua, quem preside, o Saltério.') });
+  }
   function barra() {
     return `<section class="grubar" aria-label="${esc(LX('Praying as a group', 'Rezando em grupo'))}"><div class="grutop"><b>${LX('Praying as a group', 'Rezando em grupo')}</b><button class="btn sm ghost" data-gsai>${LX('Leave', 'Sair')}</button></div>
       <p class="note">${LX('The text is that of whoever invited you. When you leave, your own settings are as you left them.', 'O texto é o de quem convidou. Quando você sair, os seus ajustes voltam como estavam.')}</p>
@@ -300,7 +348,8 @@ const Grupo = X => {
     if (!S.on) return;
     const x = S.x; T.classList.add('textogrupo'); T.classList.toggle('sempriv', !x.a.priv);
     if (c) c.insertAdjacentHTML('beforebegin', barra());
-    const db = $('#donebar'); if (db) db.insertAdjacentHTML('afterend', `<div class="gfim"><button class="btn sm" data-gsai>${LX('Leave the group', 'Sair do grupo')}</button></div>`);
+    const db = $('#donebar'); if (db) db.insertAdjacentHTML('afterend', `<div class="gfim">${seguinte() ? `<button class="btn sm" data-gseg>${LX('The code of the next Hour', 'Código da Hora seguinte')}</button> ` : ''}<button class="btn sm" data-gsai>${LX('Leave the group', 'Sair do grupo')}</button></div>`);
+    const gs = $('#app [data-gseg]'); if (gs) gs.onclick = folhaSeguinte;
     document.querySelectorAll('#app [data-gsai]').forEach(b => { b.onclick = sair; });
     const B = document.querySelectorAll('#app [data-parte]');
     B.forEach(b => { b.onclick = () => { toca(b.dataset.parte); B.forEach(z => z.setAttribute('aria-pressed', P.has(z.dataset.parte))); realca(T); }; });
@@ -313,6 +362,28 @@ const Grupo = X => {
       T.dataset.pronto = '1';
     });
   }
+  // ---------- the Rosary in a group (contas.js) ----------
+  // who leads and who answers: each chooses his own, and may change it at any bead; each telephone goes on by its own taps
+  const chipsT = () => `<div class="gpartes" role="group" aria-label="${esc(LX('My part', 'A minha parte'))}">${[['oficiante', LX('I lead', 'Eu conduzo')], ['povo', LX('I answer', 'Eu respondo')]].map(([k, l]) => `<button class="chip" data-parte="${k}" aria-pressed="${P.has(k)}">${l}</button>`).join('')}</div>`;
+  const terco = {
+    x: () => S.on && S.x.ct ? S.x : null, chips: chipsT,
+    barra: difere => `<section class="grubar" aria-label="${esc(LX('Praying as a group', 'Rezando em grupo'))}"><div class="grutop"><b>${LX('Praying as a group', 'Rezando em grupo')}</b><button class="btn sm ghost" data-gsai>${LX('Leave', 'Sair')}</button></div>
+      <p class="note">${LX('The mysteries are the same for all. Each advances his own beads.', 'Os mistérios são os mesmos para todos. Cada um avança as suas contas.')}</p><div class="fldl">${LX('My part', 'A minha parte')}</div>${chipsT()}
+      <p class="note">${LX('Whoever leads announces the mystery and says the first half of the Our Father, the Hail Mary and the Glory be. The others answer with the second. If you wish, let another lead at each decade.', 'Quem conduz anuncia o mistério e diz a primeira metade do Pai-nosso, da Ave-Maria e do Glória. Os outros respondem com a segunda. Se quiserem, troquem quem conduz a cada dezena.')}</p><p class="note small">${LX('Division of the prayers: leaflet of the Diocese of Westminster.', 'Divisão das orações: folheto da Diocese de Westminster.')}</p>
+      ${difere ? `<p class="gaviso">${LX('The text of this device is not the same as that of whoever invited you: one of the two has an older version of the site. Close it and open it again, on both, with a connection.', 'O texto deste aparelho não é igual ao de quem convidou: um dos dois está com uma versão mais antiga do site. Nos dois, feche o site e abra de novo, com internet.')}</p>` : ''}<button class="btn sm" data-gcod>${LX('Show the code', 'Mostrar o código')}</button></section>`,
+    // binds the chips and the ways out inside A; T: the prayer on the screen, if there is one
+    liga: (A, T, nm) => {
+      const B = A.querySelectorAll('[data-parte]'); B.forEach(b => { b.onclick = () => { toca(b.dataset.parte); B.forEach(z => z.setAttribute('aria-pressed', P.has(z.dataset.parte))); if (T) realca(T); }; });
+      A.querySelectorAll('[data-gsai]').forEach(b => { b.onclick = sair; }); const c = A.querySelector('[data-gcod]'); if (c) c.onclick = () => terco.folha(nm);
+    },
+    marca: (T, x) => { donosConta(T, x); realca(T); },
+    guarda: i => leva(S.code, i), onde: () => { const p = daSessao(), i = p && p.i; return Number.isInteger(i) && i > 0 ? i : 0; },
+    print: s => h4(s),
+    // nm: how it is called; s: the mysteries; texto: the print of the prayers
+    folha: (nm, s, texto) => cartaz({ nm, entra: !S.on, code: () => S.on ? S.code : escreverTerco({ d: E.iso(X.today()), lang: UI.lang, s, texto }),
+      fala: LX('Whoever reads this code opens the beads at the same mysteries:', 'Quem ler este código abre as contas nos mesmos mistérios:'),
+      nota: LX('The link carries only the day, the mysteries and the language. Your intentions and your name are not in it.', 'O link leva só o dia, os mistérios e a língua. Não leva as suas intenções nem o seu nome.') })
+  };
   // the page of a link that cannot be opened whole: what is wrong, and what can be opened
   function pagina() {
     const x = S.x, v = x.erro === 'versao', T = v ? LX('This link is of a newer version', 'Este link é de uma versão mais nova do site') : LX('This link could not be read', 'Não foi possível ler este link');
@@ -326,7 +397,8 @@ const Grupo = X => {
     b.querySelectorAll('#langseg,[data-opt],#silseg').forEach(s => { const f = s.closest('.fld'), h = f && f.previousElementSibling; if (f) { if (s.id === 'langseg' && h && h.matches('.bslbl')) h.remove(); f.remove(); } });
     b.insertAdjacentHTML('beforeend', `<p class="note">${LX('While you pray as a group, the language and the choices of the Office are those of whoever invited you.', 'Enquanto você reza em grupo, a língua e as escolhas do Ofício são as de quem convidou.')}</p>`);
   }
-  return { folha, hora, pagina, ajustes, codeDe: () => codeDe($('#officeText')) };
+  Grupo.terco = terco;
+  return { folha, hora, pagina, ajustes, segue, codeDe: () => codeDe($('#officeText')) };
 };
 
 // ---------- the address ----------
@@ -336,6 +408,6 @@ function rota(hash) {
   const c = codigo(hash); if (c != null ? c === S.code : S.code == null || S.on && /^#\/(bib|text|hymns|sobre|dev|med)(\/|$)/.test(hash)) return false;
   location.reload(); return true;
 }
-Object.assign(Grupo, { donos, qr, ler, escrever, h4, abrir, rota, guardar, valor, S, palavras });
+Object.assign(Grupo, { donos, donosConta, qr, ler, escrever, escreverTerco, h4, abrir, rota, guardar, valor, S, palavras });
 G.DWGrupo = Grupo;
 })(typeof window !== 'undefined' ? window : globalThis);

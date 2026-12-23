@@ -1,6 +1,7 @@
 // The beads: the prayer cord, the guided Rosary and the other crowns (#/contas, #/contas/<k>[/<set>]).
 // window.DWContas(X) gives {page, alvo, botao, busca, nome, HOJE}. The texts and the order of each crown are data (data/contas.json, tools/contas_build.py);
-// here only the drawing, the steps and what is kept: localStorage['dwdo.contas'] = {k, s, i, d}, one crown left unfinished, offered again on its own day.
+// here only the drawing, the steps and what is kept: localStorage['dwdo.contas'] = {k, s, i, d, int?}, one crown left unfinished, offered again on its own day
+// (int: the id of the intention it is prayed for, never its words; the choice and the line are those of intencoes.js).
 window.DWContas = X => {
   'use strict';
   const { E, $, esc, LX, SV, isPT, UI, store, save, today, segHTML, thumbs, devBlocks, devHoje, enhance, devLog, devFeita, doneBar, doneBarHTML, serDe, switches, backFrom, wake, assunto, devRow, devSet, PANO, FEITA } = X;
@@ -23,7 +24,10 @@ window.DWContas = X => {
   let D = null, P = null, espera = null;   // the data; the crown being prayed {k, s, i, h, S: steps, G, vi}
   const carrega = () => D ? Promise.resolve(D) : espera = espera || fetch('data/contas.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { D = j && j.coroas ? j : null; espera = null; return D; });
   const agora = () => E.iso(today());
-  const guardado = () => { const g = store.get('contas', null); return g && g.d === agora() && D && D.coroas[g.k] && conjuntos(g.k).includes(g.s) && g.i > 0 ? g : null; };
+  // praying with others (grupo.js): the crown is that of the link, and the place in it is kept for this visit only, so that one's own unfinished crown is left as it was
+  const GT = () => (window.DWGrupo && window.DWGrupo.terco) || null, junto = () => { const t = GT(); return t && t.x(); };
+  const guarda = v => { if (junto()) GT().guarda(v ? v.i : 0); else store.set('contas', v); };
+  const guardado = () => { const x = junto(), g = x ? { k: x.k, s: x.s, i: GT().onde(), d: agora() } : store.get('contas', null); return g && g.d === agora() && D && D.coroas[g.k] && conjuntos(g.k).includes(g.s) && g.i > 0 ? g : null; };
 
   // ---------- the steps ----------
   const conjuntos = k => { const C = D.coroas[k]; return C.voltas ? C.voltas.map(String) : (C.conjuntos || []).length ? C.conjuntos.map(x => x.id) : ['']; };
@@ -110,7 +114,8 @@ window.DWContas = X => {
   // ---------- the pages ----------
   const topo = (l, extra) => `<div class="topbar"><button class="back" data-back>${SV.left} ${esc(l)}</button><span>${extra || ''}</span></div>`;
   const sair = () => { document.body.classList.remove('contando'); };
-  const parte = h => { const [, k, s] = h.replace(/^#\/?/, '').split('/'); return [k || null, s || null]; };
+  const INTN = () => (!junto() && window.DWInt && window.DWInt.escolhe ? window.DWInt : null), por = id => (id && INTN() ? INTN().linha(id) : '');   // nothing of the intentions while praying with others
+  const parte = h => { const x = junto(); if (x) return [x.k, x.s]; const [, k, s] = h.replace(/^#\/?/, '').split('/'); return [k || null, s || null]; };
   function page() {
     const A = $('#app'), h = location.hash;
     if (P && P.h === h) { reza(); return; }   // drawn again while praying (a setting was changed)
@@ -142,10 +147,16 @@ window.DWContas = X => {
     A.querySelector('[data-back]').onclick = bf; liga(A); retoma(A, g);
   }
   const continua = g => `<button class="ctcont" data-cor="${cor(g.k)}" data-cont><span><b>${LX('Continue', 'Continuar')}</b><small>${esc(nomeC(g.k, g.s))}</small><small>${esc(onde(g.k, g.s, g.i))}</small></span>${SV.arrow}</button>`;
-  function retoma(A, g) { const b = A.querySelector('[data-cont]'); if (b) b.onclick = () => { const h = `#/contas/${g.k}/${g.s}`; if (parte(location.hash)[0] === g.k && conjuntos(g.k).length === 1 || location.hash === h) comeca(g.k, g.s, g.i); else { VAI = g; location.hash = h; } }; }
+  function retoma(A, g) { const b = A.querySelector('[data-cont]'); if (b) b.onclick = () => { const h = `#/contas/${g.k}/${g.s}`; if (parte(location.hash)[0] === g.k && conjuntos(g.k).length === 1 || location.hash === h) comeca(g.k, g.s, g.i, g.int); else { VAI = g; location.hash = h; } }; }
+  // on Today, under the button of the frontal: a crown stopped today, by its name alone (the data may not have come yet)
+  const parada = () => { const g = store.get('contas', null); return g && g.d === agora() && Object.prototype.hasOwnProperty.call(NOME, g.k) && g.i > 0 && /^[a-z0-9]{0,20}$/.test(g.s) ? g : null; };
+  const continuarHoje = d => { const g = isHoje(d) && parada(); return g ? `<a class="ctvolta" data-ctvolta href="#/contas/${g.k}/${g.s}"><span>${g.k === 'rosario' ? LX('Continue the Rosary', 'Continuar o Rosário') : LX('Continue: ', 'Continuar: ') + esc(FX(NOME[g.k][0]).replace(/, (bead by bead|conta a conta)$/, ''))}</span>${SV.arrow}</a>` : ''; };
+  const isHoje = d => E.iso(d) === agora();
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-ctvolta]') && !e.ctrlKey && !e.metaKey && !e.shiftKey) VAI = parada(); });
   let VAI = null;   // "Continue" tapped on another page: the crown opens at its bead
   function abertura(k, s) {
-    if (VAI && VAI.k === k && VAI.s === s) { const g = VAI; VAI = null; comeca(k, s, g.i); return; }
+    if (junto()) return aberturaJuntos(k, s);
+    if (VAI && VAI.k === k && VAI.s === s) { const g = VAI; VAI = null; comeca(k, s, g.i, g.int); return; }
     VAI = null;
     const A = $('#app'), C = D.coroas[k], M = monta(k, s), g = guardado(), meu = g && g.k === k && g.s === s, Q = conj(k, s), L = conjuntos(k), [bl, bf] = volta(k);
     const curto = x => FX(x.t).replace(/^(Os )?Mistérios |^(The )?| Mysteries$/g, '');
@@ -154,25 +165,40 @@ window.DWContas = X => {
     const vib = typeof navigator.vibrate === 'function', ap = D.aprenda && D.aprenda[k], dv = dvDe(k), [dk, di] = logDe(k, s), feita = dk && devFeita(agora(), dk, di);
     A.innerHTML = topo(bl) + `<div class="ohead pano ctp0" data-cor="${cor(k)}"><div class="ctfig">${inteira(M)}</div>${C.igreja ? `<div class="of">${esc(FX(C.igreja))}</div>` : ''}<div class="nm">${esc(FX(C.t))}</div><div class="rk">${feita ? FEITA() : ''}${esc(Q && L.length > 1 ? FX(Q.t) : C.voltas ? LX('One prayer on each knot', 'Uma oração em cada nó') : LX(`${M.S.length} prayers`, `${M.S.length} orações`))}</div></div>` +
       (seg ? `<div class="c">${seg}</div>` : '') +
-      `<div class="ctini">${meu ? `<p class="note c">${esc(onde(k, s, g.i))}</p><button class="btn solid" data-cont>${LX('Continue', 'Continuar')}</button><button class="btn ghost" data-ini>${LX('Begin again', 'Começar de novo')}</button>` : `<button class="btn solid" data-ini>${LX('Begin', 'Começar')}</button>`}</div>` +
+      `<div class="ctini">${meu ? `<p class="note c">${esc(onde(k, s, g.i))}${por(g.int)}</p><button class="btn solid" data-cont>${LX('Continue', 'Continuar')}</button><button class="btn ghost" data-ini>${LX('Begin again', 'Começar de novo')}</button>` : `<button class="btn solid" data-ini>${LX('Begin', 'Começar')}</button>`}</div>` +
+      (INTN() ? `<details class="ctap ctint"><summary>${LX('Pray for an intention', 'Rezar por uma intenção')}</summary><div class="intq"></div></details>` : '') +
       (g && !meu ? continua(g) : '') +
       (k === 'rosario' ? `<div class="cter"><p class="note c">${LX('The mysteries of the day', 'Os mistérios do dia')}</p>${segHTML('terco', [['semana', LX('By the week', 'Pela semana')], ['tempo', LX('By the season', 'Pelo tempo')]], UI.terco === 'tempo' ? 'tempo' : 'semana', 'id="terseg"')}${UI.terco === 'tempo' ? `<p class="note c small">${LX('Joyful from Advent to Candlemas (2 February), sorrowful in Lent, glorious in Eastertide; the great feasts have their own, and those of the Baptism of the Lord, the Transfiguration and Corpus Christi the luminous. In the rest of the year, by the week. It is a free choice: it extends to every day the old custom of the Sundays.', 'Gozosos do Advento à Candelária (2 de fevereiro), dolorosos na Quaresma, gloriosos no Tempo Pascal; as grandes festas têm os seus, e as do Batismo do Senhor, da Transfiguração e de Corpus Christi, os luminosos. No resto do ano, pela semana. É escolha livre: estende a todos os dias o costume antigo dos domingos.')}</p>` : ''}</div>` : '') +
-      (Q && Q.misterios.length ? (Q.misterios.length > 9 ? `<details class="ctap"><summary>${esc(FX(Q.t))} · ${Q.misterios.length}</summary>` : '') + `<ol class="ctmis">${Q.misterios.map(m => `<li><b>${esc(FX(m.t))}</b>${m.fruto ? `<small>${LX('Fruit: ', 'Fruto: ')}${esc(FX(m.fruto))}</small>` : ''}</li>`).join('')}</ol>` + (Q.misterios.length > 9 ? '</details>' : '') : '') +
+      (Q && Q.misterios.length ? (Q.misterios.length > 9 ? `<details class="ctap"><summary>${esc(FX(Q.t))} · ${Q.misterios.length}</summary>` : '') + misterios(Q) + (Q.misterios.length > 9 ? '</details>' : '') : '') +
       (Q && Q.nota ? `<p class="note">${esc(FX(Q.nota))}</p>` : '') + (C.nota ? `<p class="note">${esc(FX(C.nota))}</p>` : '') +
       `<div class="ctop">${vib ? `<label class="tg"><span>${LX('Vibrate at each bead', 'Vibrar a cada conta')}<small>${LX('A short touch; a longer one on the large beads', 'Um toque curto; mais longo nas contas grandes')}</small></span><span class="sw ${UI.vib ? 'on' : ''}" data-vib></span></label>` : `<p class="note">${LX('This browser does not let a page vibrate (so it is on the iPhone). The beads work in the same way without it.', 'Este navegador não deixa a página vibrar (é o caso do iPhone). As contas funcionam do mesmo modo sem isso.')}</p>`}</div>` +
       (ap ? `<details class="ctap"><summary>${LX('Learn to pray', 'Aprenda a rezar')}</summary><article class="office">${devBlocks(ap)}</article></details>` : '') +
-      `<div class="devs ctlk">${dv ? `<button class="opt" data-gt="${paginaDe(k, s)}"><span>${LX('Read the whole text', 'Ler o texto inteiro')}</span>${SV.arrow}</button>` : outro ? `<button class="opt" data-gt="#/dev/${esc(outro)}"><span>${esc(X.devNome(outro))}</span>${SV.arrow}</button>` : ''}<button class="opt" data-gt="#/contas"><span>${LX('Other crowns', 'Outras coroas')}</span>${SV.arrow}</button></div>` +
+      `<div class="devs ctlk">${k === 'rosario' && GT() ? `<button class="opt" data-gjunto><span>${LX('Pray as a group', 'Rezar em grupo')}</span>${SV.arrow}</button>` : ''}${dv ? `<button class="opt" data-gt="${paginaDe(k, s)}"><span>${LX('Read the whole text', 'Ler o texto inteiro')}</span>${SV.arrow}</button>` : outro ? `<button class="opt" data-gt="#/dev/${esc(outro)}"><span>${esc(X.devNome(outro))}</span>${SV.arrow}</button>` : ''}<button class="opt" data-gt="#/contas"><span>${LX('Other crowns', 'Outras coroas')}</span>${SV.arrow}</button></div>` +
       (C.src ? `<p class="note small">${LX('Source: ', 'Fonte: ')}${esc(FX(C.src))}</p>` : '');
     A.querySelectorAll('#terseg button').forEach(b => b.onclick = () => { if (b.classList.contains('on')) return; UI.terco = b.dataset.v; save(); const h = HOJE(); if (h !== s) location.hash = '#/contas/rosario/' + h; else abertura(k, s); thumbs(A); });
     acende(A, M, meu ? g.i : 0); if (!meu) A.querySelectorAll('.ctfig .ct.h').forEach(x => x.classList.remove('h'));
     A.querySelector('[data-back]').onclick = bf; liga(A);
     A.querySelectorAll('[data-k=ctc]').forEach(b => b.onclick = () => { if (!b.classList.contains('on')) location.replace(`#/contas/${k}/${b.dataset.v}`); });
-    A.querySelectorAll('[data-ini]').forEach(b => b.onclick = () => comeca(k, s, 0));
-    if (meu) A.querySelector('.ctini [data-cont]').onclick = () => comeca(k, s, g.i); else retoma(A, g);
+    const iq = A.querySelector('.intq'), pega = iq ? INTN().escolhe(iq, meu ? g.int : null) : () => null;
+    A.querySelectorAll('[data-ini]').forEach(b => b.onclick = () => comeca(k, s, 0, pega()));
+    const gj = A.querySelector('[data-gjunto]'); if (gj) gj.onclick = () => GT().folha(nomeC(k, s), s, impressao(k, s));
+    if (meu) A.querySelector('.ctini [data-cont]').onclick = () => comeca(k, s, g.i, g.int); else retoma(A, g);
     const v = A.querySelector('[data-vib]'); if (v) v.closest('.tg').onclick = e => { e.preventDefault(); UI.vib = !UI.vib; save(); v.classList.toggle('on', UI.vib); if (UI.vib) treme('grande'); };
     switches(A); const d = A.querySelector('.ctap .office'); if (d) enhance(d);
     thumbs(A);
   }
+  // the words of the crown in one line, for the print the link carries
+  const impressao = (k, s) => GT().print(passos(k, s).map(x => { const T = D.textos[x.x], Q = conj(k, s); return x.x + FX(T.t) + T.b.map(b => FX([b[1], b[2]])).join('') + (x.m != null ? FX(Q.misterios[x.m].t) : ''); }).join(''));
+  // the opening when praying with others: what is of the text is settled, and what is asked is one's own part
+  function aberturaJuntos(k, s) {
+    const A = $('#app'), C = D.coroas[k], M = monta(k, s), g = guardado(), Q = conj(k, s), x = junto(), [bl, bf] = volta(k), nm = nomeC(k, s), feita = devFeita(agora(), ...logDe(k, s));
+    A.innerHTML = topo(bl) + `<div class="ohead pano ctp0" data-cor="${cor(k)}"><div class="ctfig">${inteira(M)}</div><div class="nm">${esc(FX(C.t))}</div><div class="rk">${feita ? FEITA() : ''}${esc(FX(Q.t))}</div></div>` + GT().barra(x.texto !== '0000' && x.texto !== impressao(k, s)) +
+      `<div class="ctini">${g ? `<p class="note c">${esc(onde(k, s, g.i))}</p><button class="btn solid" data-cont>${LX('Continue', 'Continuar')}</button><button class="btn ghost" data-ini>${LX('Begin again', 'Começar de novo')}</button>` : `<button class="btn solid" data-ini>${LX('Begin', 'Começar')}</button>`}</div>${misterios(Q)}`;
+    acende(A, M, g ? g.i : 0); if (!g) A.querySelectorAll('.ctfig .ct.h').forEach(y => y.classList.remove('h'));
+    A.querySelector('[data-back]').onclick = bf; GT().liga(A, null, nm);
+    A.querySelector('[data-ini]').onclick = () => comeca(k, s, 0); if (g) A.querySelector('[data-cont]').onclick = () => comeca(k, s, g.i);
+  }
+  const misterios = Q => `<ol class="ctmis">${Q.misterios.map(m => `<li><b>${esc(FX(m.t))}</b>${m.fruto ? `<small>${LX('Fruit: ', 'Fruto: ')}${esc(FX(m.fruto))}</small>` : ''}</li>`).join('')}</ol>`;
   // back: to the page the reader came from, if it was one of the site's; else to the list of the crowns
   function volta() { return X.volta([LX('The beads', 'As contas'), () => { location.hash = '#/contas'; }]); }
   // the page of the same devotion, and where it is marked in the log
@@ -182,8 +208,8 @@ window.DWContas = X => {
 
   // ---------- praying ----------
   const mov = () => UI.mov !== false && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  function comeca(k, s, i) {
-    P = { k, s, i, h: location.hash, M: monta(k, s), q: -1, x: null, m: undefined };
+  function comeca(k, s, i, int) {
+    P = { k, s, i, int: int || null, h: location.hash, M: monta(k, s), q: -1, x: null, m: undefined };
     reza(); window.scrollTo(0, 0); const b = $('#app [data-av]'); if (b) b.focus({ preventScroll: true });
   }
   function reza() {
@@ -191,7 +217,7 @@ window.DWContas = X => {
     document.body.classList.add('contando'); P.q = -1; P.x = null; P.m = undefined; wake(true);
     A.innerHTML = `<div class="ctz" data-cor="${cor(k)}"><div class="ctt"><button class="ib" data-sai aria-label="${LX('Leave; your place is kept', 'Sair; o lugar fica guardado')}">${SV.x}</button><h1>${esc(FX(Q && conjuntos(k).length > 1 ? Q.t : C.t))}</h1><button class="ib aa" data-aa aria-label="${LX('Settings', 'Ajustes')}">Aa</button></div>` +
       `<div class="ctband"><div class="cttop"><div class="ctfig">${inteira(M)}</div><div class="ctwho"><p class="ctm1"></p><p class="ctm2"></p><p class="ctm3"></p></div></div><div class="ctrow"></div></div>` +
-      `<div class="cttap"><h2 class="ctnm"></h2><article class="office" id="cttexto"></article></div><div class="ctmed"></div><div class="ctdone"></div>` +
+      `<div class="cttap"><h2 class="ctnm"></h2><article class="office" id="cttexto"></article></div><div class="ctpor"></div><div class="ctmed"></div>${junto() ? `<div class="ctgru">${GT().chips()}</div>` : ''}<div class="ctdone"></div>` +
       `<div class="ctbar"><i class="ctpr"><i></i></i><button class="btn" data-vo>${SV.left} ${LX('Back', 'Voltar')}</button><button class="btn solid" data-av>${LX('Next', 'Avançar')} ${SV.arrow}</button><button class="btn" data-fecha hidden>${LX('Close', 'Fechar')}</button></div><p class="sr" aria-live="polite" id="ctfala"></p></div>`;
     A.querySelector('[data-sai]').onclick = A.querySelector('[data-fecha]').onclick = () => { P = null; wake(false); page(); X.pronta(); window.scrollTo(0, 0); };
     A.querySelector('[data-aa]').onclick = X.ajustes;
@@ -199,14 +225,15 @@ window.DWContas = X => {
     // a tap anywhere on the prayer or on the beads. A drag that scrolls the page gives no click, and a selection of text is not a tap
     let ult = 0; const toque = e => { if (e.target.closest('button,a,summary,details,input')) return; const z = window.getSelection && String(window.getSelection()); if (z || Date.now() - ult < 160) return; ult = Date.now(); anda(1); };
     A.querySelector('.cttap').onclick = toque; A.querySelector('.ctband').onclick = toque;
-    A.querySelector('.ctdone').addEventListener('click', e => { if (e.target.closest('[data-pray]')) store.set('contas', null); });
+    A.querySelector('.ctdone').addEventListener('click', e => { if (e.target.closest('[data-pray]')) guarda(null); });
+    if (junto()) GT().liga(A.querySelector('.ctgru'), A.querySelector('#cttexto'));
     mostra(true);
   }
   function treme(t) { try { if (UI.vib && navigator.vibrate) navigator.vibrate(t === 'pequena' ? 14 : [28, 50, 28]); } catch (e) {} }
   function anda(d) {
     if (!P) return; const n = P.M.S.length, i = P.i + d; if (i < 0 || i > n) return;
     const antes = conta(P.M, P.i); P.i = i;
-    store.set('contas', i > 0 && !(i === n && marcada()) ? { k: P.k, s: P.s, i, d: agora() } : null);
+    guarda(i > 0 && !(i === n && marcada()) ? { k: P.k, s: P.s, i, d: agora(), ...(P.int ? { int: P.int } : {}) } : null);
     if (d > 0) { const x = P.M.S[i], c = conta(P.M, i); if (i === n) treme('grande'); else if (c !== antes) treme(x.tipo || 'pequena'); }
     mostra(false);
   }
@@ -221,11 +248,11 @@ window.DWContas = X => {
     $a('.ctm3').textContent = fim ? '' : pos(x.n);
     $a('.ctpr i').style.setProperty('--p', r1(i / n * 100) + '%');
     $a('[data-vo]').disabled = i === 0; $a('[data-av]').hidden = fim; $a('[data-fecha]').hidden = !fim;
-    A.firstElementChild.classList.toggle('fim', fim);
+    A.firstElementChild.classList.toggle('fim', fim); $a('.ctpor').innerHTML = i === 0 || fim ? por(P.int) : '';   // said at the beginning and at the end; the beads between are left in quiet
     if (fim) { $a('.ctnm').textContent = ''; $a('#cttexto').innerHTML = `<p class="c">${esc(nomeC(k, s))}</p>`; P.x = null; $a('.ctdone').innerHTML = doneBarHTML(); doneBar(); }
     else {
       $a('.ctdone').innerHTML = ''; $a('.ctnm').textContent = m ? FX(T.t) : '';
-      if (P.x !== x.x) { P.x = x.x; const O = $a('#cttexto'); O.innerHTML = devBlocks(T.b); enhance(O); O.classList.toggle('longo', O.textContent.length > 420); O.classList.toggle('breve', O.textContent.length < 150); }
+      if (P.x !== x.x) { P.x = x.x; const O = $a('#cttexto'); O.innerHTML = devBlocks(T.b); enhance(O); if (junto()) GT().marca(O, x.x); O.classList.toggle('longo', O.textContent.length > 420); O.classList.toggle('breve', O.textContent.length < 150); }
     }
     if (P.m !== mi) { // the Scripture of the mystery and its fruit: shut, it takes one line; it stays as the reader left it
       const op = $a('.ctmed details[open]'); P.m = mi; const B = $a('.ctmed');
@@ -255,7 +282,7 @@ window.DWContas = X => {
   // on the page of a devotion that has beads; on the card of the day's Rosary
   const hrefDe = (k, i) => { const c = Object.keys(NOME).find(c => { const x = NOME[c][2]; return x && (c === 'rosario' ? k === 'rosario' : x === k + '/' + (i || 0)); }); return c ? '#/contas/' + c + (c === 'rosario' ? '/' + CONJ[i || 0] : '') : null; };
   return {
-    page, alvo, hrefDe,
+    page, alvo, hrefDe, continuarHoje,
     hrefHoje: () => '#/contas/rosario/' + HOJE(),
     botao: (k, i) => { const h = hrefDe(k, i); return h ? `<button class="btn sm solid" data-contas="${h}">${window.DWArt.icon('rosario', 18)} ${LX('Pray with the beads', 'Rezar com as contas')}</button>` : ''; },
     cartao: (k, i, card) => { const h = k === 'rosario' && i != null && hrefDe(k, i); return h ? `<div class="devct">${card}<button class="ctgo" data-gt="${h}" data-cor="azul">${LX('Pray with the beads', 'Rezar com as contas')} ${SV.arrow}</button></div>` : card; },

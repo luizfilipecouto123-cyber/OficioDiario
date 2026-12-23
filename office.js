@@ -645,7 +645,7 @@ function compline(p) {
   o += VG('complinePs', OPT.complinePs, [['weekly', 'Of the weekday', psl(weekly[w])], ['fixed', 'Invariable (4, 31, 91, 134)', psl(inv)]]);
   o += SEC('Short Lesson', 'lesson') + rng(C, 47, 47) + VG('compline-lesson', 'a', [['a', 'Jeremiah 14:9', rng(C, 48, 48)], ['b', 'Hebrews 13:20–21', rng(C, 50, 51)]], true);
   o += rng(C, 52, 52) + VG('compline-resp', 'a', [['a', 'Short form', rng(C, 53, 53)], ['b', 'In corporate recitation', rng(C, 55, 57, GPOK && GPPASS ? [] : [57])]]);
-  o += SEC('Hymn', 'hymn') + rng(C, 58, 59) + LAT('telucis', rng(C, 60, 62), 25, 26, 27) + rng(C, 63, 63);
+  o += SEC('Hymn', 'hymn') + rng(C, 58, 59) + LAT('telucis', rng(C, 60, 62), 25, 26, 27) + '<div class="xskip" data-canto="telucis"></div>' + rng(C, 63, 63);
   o += SEC('Nunc dimittis', 'nunc') + rng(C, 64, 66) + LAT('nunc', rng(C, 67, 67), 23) + rng(C, 68, 69);
   o += SEC('Prayers', 'prayers') + rng(C, 70, 71) + LAT('pater', rng(C, 72, 72), 3) + rng(C, 73, 75);
   const cols = [['visit', 'Visit, we beseech thee', blk(C, 76)], ['keep', 'Keep watch, dear Lord', blk(C, 78)], ['jesus', 'O Lord Jesus Christ', blk(C, 80)], ['support', 'O Lord, support us', blk(C, 82)]];
