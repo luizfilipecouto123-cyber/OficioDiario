@@ -1,5 +1,5 @@
 {
-"app.js":["9cde8b3e9c5e",367,127],
+"app.js":["c09767952b74",371,128],
 "apple-touch-icon.png":["93e6cfe66c36",32,32],
 "arte.js":["48127b5d816e",46,18],
 "bible.js":["4a27534aa0a0",7,3],
@@ -152,7 +152,7 @@
 "data/bible/pt/8.js":["866eea4140a2",13,6],
 "data/bible/pt/9.js":["1a6d05b3f304",126,43],
 "data/contas.json":["5d3c8925be61",73,18],
-"data/devotions.json":["482542da1a22",1125,308],
+"data/devotions.json":["e8505e6685ac",1145,315],
 "data/festas.json":["24c9cb4b33f0",87,29],
 "data/hymns.json":["b4dc49b42614",187,56],
 "data/imagens.json":["4f53cda18c2b",1,1],
@@ -194,6 +194,7 @@
 "data/sobre/s11.json":["b12633f470ec",147,58],
 "data/sobre/s12.json":["4643e7dc84f5",79,31],
 "data/sobre/t.json":["69df2859c68e",203,69],
+"data/tempos.json":["9e00ef99d0f3",6,2],
 "emblem.svg":["99703bc1a252",2,1],
 "engine.js":["e47df53e8e17",72,23],
 "export.js":["36d7de67de74",14,6],
@@ -228,7 +229,7 @@
 "icon-192.png":["1907fa094711",39,39],
 "icon-512.png":["b7462097ae9f",158,158],
 "icon-maskable-512.png":["e90c7a4bdb4a",133,133],
-"index.html":["c3e7b9928d3f",136,33],
+"index.html":["ff25b7ef7256",138,33],
 "intencoes.js":["1c626b995089",9,4],
 "ligacoes.js":["a6f2c71d39d3",10,5],
 "manifest.webmanifest":["60c1b4790bf9",2,1],
@@ -236,6 +237,7 @@
 "office.js":["961a0f0ba163",99,37],
 "pattern.svg":["57f106d313c8",2,1],
 "penitencia.js":["04dc1bafcf86",12,5],
+"regra.js":["a73b47f54d14",21,9],
 "rezar.js":["db3fa76286b7",15,6],
 "vendor/pdfmake.min.js":["a3453acc05b2",861,307]
 }
