@@ -306,7 +306,7 @@ function colourOf(c) {
 
 // An optional memorial is offered beside the Office of the day (the feria), not in its place
 function withOpt(v, fn) { const o = OPT.optional; OPT.optional = v; try { return fn(); } finally { OPT.optional = o; } }
-function optMem(d) { const a = withOpt(false, () => E.celebration(d)), b = withOpt(true, () => E.celebration(d)); return b.sanct && b.sanct.prec >= 12 && b.name !== a.name ? b : null; }
+function optMem(d) { const a = withOpt(false, () => E.celebration(d)), b = withOpt(true, () => E.celebration(d)); return b.sanct && (b.sanct.prec >= 12 || b.sanct.escolha) && b.name !== a.name ? b : null; }
 function seasonOf(c) { const s = c.t && c.t.season; return s && !/^(Feria)$/.test(s) ? t(s) : ''; }
 
 // ---------- small UI primitives ----------
@@ -1576,11 +1576,21 @@ function massNamePT(k) {
   if (s === 'Pent') return `${ordp(N)} Domingo depois de Pentecostes`;
   return '';
 }
+// the day's page of the Martyrology. In a leap year the sixth day before the Calends of March is announced twice: on the 24th with the commemoration only, on the 25th with Saint Matthias; and what follows is read a day later (rubric of 23 February)
+const MART24 = { pt: 'A comemoração de muitíssimos santos Mártires e Confessores, e de santas Virgens.', en: 'The commemoration of very many holy Martyrs and Confessors, and of holy Virgins.', la: 'Commemorátio plurimórum sanctórum Mártyrum et Confessórum, atque sanctárum Vírginum.' };
+function martDia(mo, d) {
+  const k = E.iso(d).slice(5), n = d.getUTCDate(), leap = E.mk(d.getUTCFullYear(), 2, 29).getUTCMonth() === 1; if (!mo) return null;
+  const sem = x => x && { t: x.t, e: x.e.filter(e => !/^\/:(24 ou 25|No ano bissexto)/.test(e.pt)) };
+  if (k < '02-23' || k > '02-29') return mo[k];
+  if (!leap || k === '02-23') return leap ? mo[k] : sem(mo[k]);
+  if (k === '02-24') return { t: mo[k].t, e: [MART24] };
+  const x = sem(mo['02-' + (n - 1)]); return { t: { pt: x.t.pt, la: x.t.la }, e: x.e, bis: 1 };
+}
 async function litData(d) {
   const P = isPT(), L = P ? 'pt' : 'en', [mo, mob, R, MP, ME] = await Promise.all([doLoad('martyr/' + E.iso(d).slice(5, 7) + '.json'), doLoad('martyr/mobile.json'), doLoad('missa/rank.json'), doLoad('missa/' + L + '.json'), P ? doLoad('missa/en.json') : null]);
   // a Mass not yet translated is given in English, and says so
   const M = P && ME ? Object.assign({}, ME, MP) : MP;
-  const day = mo && mo[E.iso(d).slice(5)], mk = MOBKEY(d), mass = R && M ? do62(d, R, M) : null;
+  const day = martDia(mo, d), mk = MOBKEY(d), mass = R && M ? do62(d, R, M) : null;
   if (mass) {
     mass.v = M[mass.k]; mass.r = ((P && ME && ME[mass.k]) || mass.v || []); mass.en = P && MP && !MP[mass.k];
     mass.name = mass.k.startsWith('Tempora/') ? (P ? massNamePT(mass.k) || mass.v[0] : mass.v[0]) : (mass.v[0] || (ME && ME[mass.k] && ME[mass.k][0]) || NM(withOpt(false, () => E.celebration(d))));
@@ -1734,7 +1744,7 @@ function noSource() {
   return `<p class="note">${P ? 'Lecionário Romano atual (Ordo Lectionum Missae, 1981), que a Missa do Ordinariato segue; referências segundo a base de domínio público de J. Madharasan, texto das Bíblias deste aplicativo (Figueiredo; Coverdale e Douay-Rheims no inglês). A numeração dos versículos pode diferir ligeiramente da do Lecionário impresso.' : 'The present Roman Lectionary (Ordo Lectionum Missae, 1981), which the Ordinariate’s Mass follows; references after the public-domain tables of J. Madharasan, text from this app’s Bibles (Coverdale and Douay-Rheims; Figueiredo in Portuguese). The verse numbers may differ slightly from the printed Lectionary.'}</p>`;
 }
 
-const MTX = (e, L) => { const cut = x => (x || '').replace(/^@[^\n]*\n?/, '').trim(); return cut(e[L]) || cut(e.la); };   // "@…" is a pointer of the source, not a text
+const MTX = (e, L) => { const cut = x => (x || '').replace(/^@[^\n]*(\n|$)/gm, '').trim(); return cut(e[L]) || cut(e.la); };   // "@…" is a pointer of the source, not a text
 // a reference of the 1962 Missal as the source prints it ('Mt. 11:2-10'), in the reader's language
 const refDO = r => { const x = String(r || '').replace(/\b([A-Z][a-z]+)\.(?= \d)/g, '$1'); return isPT() ? window.DWOffice.refPT(x) : x; };
 // two cards on the day page, filled when the data has come
@@ -1815,7 +1825,7 @@ function litPage(kind) {
     const L = P ? 'pt' : 'en'; let o = `<div class="topbar"><button class="back" data-back>${SV.left} ${esc(bl)}</button><span></span></div>`, body = '', foot = '';
     if (kind === 'mart') {
       if (!x.day) { A.innerHTML = o + `<p class="note c">${P ? 'Sem texto para este dia.' : 'No text for this day.'}</p>`; A.querySelector('[data-back]').onclick = bf; return; }
-      o += `${PANO('vinho', 'martires')}<div class="of">${P ? 'Martirológio Romano' : 'The Roman Martyrology'}</div><div class="nm">${esc((L === 'en' && !MTX({ en: x.day.t.en }, 'en') ? 'Upon the ' + d.getUTCDate() + (n => n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th')(d.getUTCDate()) + ' day of ' + MONTHS[d.getUTCMonth()] : MTX(x.day.t, L)) || fmt(d))}</div><div class="dt">${esc(fmt(d))}</div></div>`;
+      o += `${PANO('vinho', 'martires')}<div class="of">${P ? 'Martirológio Romano' : 'The Roman Martyrology'}</div><div class="nm">${esc((L === 'en' && (x.day.bis || !MTX({ en: x.day.t.en }, 'en')) ? 'Upon the ' + d.getUTCDate() + (n => n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th')(d.getUTCDate()) + ' day of ' + MONTHS[d.getUTCMonth()] : MTX(x.day.t, L)) || fmt(d))}</div><div class="dt">${esc(fmt(d))}</div></div>`;
       body = (x.mobile ? `<p class="mmob">${esc(x.mobile)}</p>` : '') + x.day.e.filter(e => MTX(e, L).trim() !== '_').map(e => `<p class="mart">${esc(MTX(e, L)).replace(/\n_\n/g, '<br>').replace(/\/:(.+?):?:\//g, '<span class="r">($1)</span>')}${!P && e.n ? ' <span class="r" aria-hidden="true">*</span>' : ''}</p>`).join('') +
         `<p>${P ? 'E noutros lugares, muitos outros santos Mártires, Confessores e santas Virgens.' : 'And elsewhere many other holy Martyrs, Confessors, and holy Virgins.'}<br><span class="r">R. </span><b>${P ? 'Graças a Deus.' : 'Thanks be to God.'}</b></p>` + pretiosa() +
         `<p class="srcp">${P ? 'Martirológio Romano (1962), segundo o Divinum Officium. Tradicionalmente, lê-se na Prima da véspera.' : 'The Roman Martyrology (1962), after Divinum Officium. It is traditionally read at Prime on the eve.' + (x.day.e.some(e => e.n) ? ' The entries marked * were translated here from the Latin.' : '')}</p>`;

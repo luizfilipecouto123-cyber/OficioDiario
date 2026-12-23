@@ -263,6 +263,8 @@ function celebration(d) {
   // choose the highest-ranking candidate
   cands.sort((a, b) => a.prec - b.prec || (b.moveable ? 1 : 0) - (a.moveable ? 1 : 0));
   let best = cands[0];
+  // the Immaculate Heart upon the memorial of a saint: that year either may be said (Congregation for Divine Worship, 8 December 1998). Our Lady's is given, and the saint's stands as the choice
+  if (OPT.optional && best && best.moveable && best.date === '05-31' && t.prec > 10) { const s = cands.find(c => c !== best && c.prec === 10); if (s) best = Object.assign({}, s, { escolha: true }); }
   if (best && best.prec >= 12 && !OPT.optional) best = null;
   if (best) {
     const v = vence(best, t);
@@ -270,7 +272,7 @@ function celebration(d) {
     else if (v.com) res.commemorations.push(best); // commemoration in privileged seasons
   }
   // Universal Norms, n. 60: what is overcome by a solemnity, a Sunday or a feast is omitted that year; only beside a memorial or on a day of Lent or of its like is another commemorated
-  if ((res.sanct ? res.sanct.prec : t.prec) >= 9) for (const c of cands) if (c !== best && c.prec <= 10 && !res.commemorations.includes(c) && (!res.sanct || res.sanct.title !== c.title)) res.commemorations.push(c);
+  if ((res.sanct ? res.sanct.prec : t.prec) >= 9) for (const c of cands) if (c !== best && !(best && best.escolha && best.title === c.title) && c.prec <= 10 && !res.commemorations.includes(c) && (!res.sanct || res.sanct.title !== c.title)) res.commemorations.push(c);
   res.prec = res.sanct ? res.sanct.prec : t.prec;
   res.name = res.sanct ? titleCase(res.sanct.title) : t.name;
   res.rank = res.sanct ? res.sanct.rank : (t.sanctEntry ? t.sanctEntry.rank : rankOfTemporal(t));
@@ -766,7 +768,7 @@ function motivos(d) {
       else if (t.name.startsWith('The Holy Family')) mais.push({ k: 'familia', n: [35] });
       else if (eq(f.ckng)) mais.push({ k: 'rei', n: [6] });
     } else if (OPT.region === 'BR' && W.date === '11-01' && md(d) === '11-01' && t.w === 6) mais.push({ k: 'santosSab' });
-    else if (W.moveable && eq(add(f.sacred, 1))) mais.push(E0);
+    else if (W.moveable && eq(add(f.sacred, 1))) { mais.push(E0); const s = rest.find(x => x.prec === 10); if (s) mais.push({ k: 'dupla', b: S(s), n: 'cc' }); }
     // the others
     if (foi) resto.push({ k: OPT.region === 'BR' && foi !== f.corpus ? 'foiCnbb' : 'foiDom', a: FOI, data: md(foi), n: [7] });
     for (const [x, k] of moved) resto.push({ k: tr[k].cnbbMoved ? 'foiCnbb' : 'foi', a: S(x), c: quem(r), data: k.slice(5) });

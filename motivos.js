@@ -65,6 +65,7 @@
     familia: () => LX('The Holy Family is kept on the Sunday within the Octave of Christmas, or on December 30 when there is none.', 'A Sagrada Família guarda-se no domingo dentro da oitava do Natal, ou em 30 de dezembro quando nela não cai domingo.'),
     rei: () => LX('Christ the King is kept on the last Sunday before Advent.', 'Cristo Rei guarda-se no último domingo antes do Advento.'),
     santosSab: () => 'No Brasil, quando 2 de novembro é domingo, Todos os Santos guarda-se no sábado, dia 1.º, conforme a CNBB.',
+    dupla: v => LX(`When these two memorials meet, either may be chosen that year. This page gives that of Our Lady; under Mattins and Evensong, “Of the memorial” opens the Office with ${B(v, 1)}.`, `Quando estas duas memórias se encontram, pode escolher-se uma delas naquele ano. Aqui se dá a de Nossa Senhora; em Matinas e Vésperas, “Da memória” abre o Ofício com ${B(v, 1)}. `.trim()),
     // the others
     com: v => LX(`${B(v, 0)} is commemorated.`, `${B(v, 0)} fica como comemoração.`),
     podeCom: v => LX(`${B(v, 0)} may be commemorated.`, `${B(v, 0)} pode ficar como comemoração.`),
@@ -77,12 +78,13 @@
     facNao: v => LX(`${B(v, 0)} is optional, and is not kept on this day: ${A(v, 1)} prevails.`, `${B(v, 0)} é facultativa e não se guarda neste dia: prevalece ${A(v, 2)}.`),
     facUma: () => LX('Of several optional memorials only one is chosen.', 'Entre várias memórias facultativas escolhe-se uma só.')
   };
-  const frase = v => F[v.k] ? F[v.k](v).replace(/,,/g, ',') : '';
+  const frase = v => F[v.k] ? F[v.k](v).replace(/,,/g, ',').replace(/,\./g, '.') : '';
   function fonte(L) {
     const n = [...new Set(L.flatMap(v => Array.isArray(v.n) ? v.n : []))].sort((a, b) => a - b), o = [];
     if (n.length) o.push(LX('Universal Norms on the Liturgical Year and the Calendar, ' + (n.length > 1 ? 'nos. ' : 'no. '), 'Normas Universais do Ano Litúrgico e do Calendário, n. ') + n.join(', ').replace(/, (\d+)$/, LX(' and $1', ' e $1')));
     if (L.some(v => v.n === 'ord')) o.push(LX('The calendar of the Ordinariate', 'Calendário do Ordinariato'));
     if (L.some(v => v.n === '62')) o.push(LX('The Ember Days of 1962', 'Têmporas de 1962'));
+    if (L.some(v => v.n === 'cc')) o.push(LX('Congregation for Divine Worship, notification of December 8, 1998', 'Congregação para o Culto Divino, notificação de 8 de dezembro de 1998'));
     if (L.some(v => v.n === 'mrb')) o.push('Missal Romano (Brasil); CNBB');
     return o.length ? o.join('. ') + '.' : '';
   }
