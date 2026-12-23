@@ -62,7 +62,7 @@ window.DWOuvir = X => {
     if (!rubricas) k.querySelectorAll('.spk').forEach(x => x.remove());
     k.querySelectorAll('.src,.ps,.inc,.gp,.ref,.cap,small').forEach(x => x.before(' '));
     k.querySelectorAll('br').forEach(b => b.replaceWith(' \n ')); const s = fala(k.textContent);
-    return rubricas ? s : s.replace(/^(Oficiante e povo|Oficiante|Povo|Leitor|Todos|Officiant and People|Officiant|People|Lector|All)\s*:\s*/i, '');   // who speaks is a rubric too
+    return rubricas ? s : s.replace(/^(Oficiante e povo|Oficiante leigo|Sacerdote ou diácono|Oficiante|Povo|Leitor|Todos|Officiant and People|Lay Officiant|Priest or Deacon|Officiant|People|Lector|All)\s*:\s*/i, '');   // who speaks is a rubric too
   }
   // only the smallest blocks: a list item that holds paragraphs is left to them
   function blocos(root) {
@@ -90,7 +90,7 @@ window.DWOuvir = X => {
     const b = P.B[P.i], u = new SpeechSynthesisUtterance(P.C[P.c]), v = b.la && vozes('it')[0] || voz();   // Latin is said by an Italian voice, if the device has one
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = isPT() ? 'pt-BR' : 'en-US'; u.rate = rate();
     u.onend = () => { if (n !== vez || !P || !P.on) return; if (++P.c < P.C.length) diz(); else vai(P.i + 1); };
-    u.onerror = e => { if (n !== vez || !P || /interrupted|canceled/.test(e.error || '')) return; pausa(); aviso(LX('The voice of the device stopped. Touch play to go on.', 'A voz do aparelho parou. Toque em continuar.')); };
+    u.onerror = e => { if (n !== vez || !P || /interrupted|canceled/.test(e.error || '')) return; pausa(); aviso(LX('The voice of the device stopped. Touch play to go on.', 'A voz do aparelho parou. Toque no botão de tocar para continuar.')); };
     P.u = u; SS.speak(u);   // kept in P: some browsers lose the end of an utterance that nobody holds
   }
   function pausa() { if (!P) return; P.on = false; vez++; SS.cancel(); barra(); }
@@ -120,7 +120,7 @@ window.DWOuvir = X => {
       b.querySelector('.tg').onclick = e => { e.preventDefault(); rubricas = !rubricas; b.querySelector('.sw').classList.toggle('on', rubricas); if (!P) return; const a = P.B[P.i] && P.B[P.i].e; P.B = blocos(P.root); P.i = Math.max(0, P.B.findIndex(x => x.e === a)); };
     });
   }
-  const NOTA = () => LX('The voice is that of this device, and so is its quality. On iPhone and iPad the reading stops when the screen turns off.', 'A voz é a deste aparelho, e dela depende a qualidade. No iPhone e no iPad, a leitura para quando a tela se apaga.');
+  const NOTA = () => LX('The voice is that of this device, and so is its quality. On iPhone and iPad the reading stops when the screen turns off.', 'A voz é a deste aparelho, e a qualidade depende dele. No iPhone e no iPad, a leitura para quando a tela se apaga.');
   async function comeca() {
     if (P) return fecha(); const root = $('#officeText'); if (!root) return;
     const sem = TEM ? LX('This device has no voice in English. One can be added in its settings, under the reading of text.', 'Este aparelho não tem voz em português. É possível acrescentar uma nos ajustes dele, na parte de leitura de texto.') : LX('This browser does not read aloud.', 'Este navegador não lê em voz alta.');

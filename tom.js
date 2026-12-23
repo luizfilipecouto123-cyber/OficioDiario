@@ -52,7 +52,7 @@
   const festa = f => T.f[f].h.map(([k, n, x]) => h3(`${TIPO(k)} · ${LX('tone', 'tom')} ${n}`) + par(x)).join('');
   const nomeF = f => LX(T.f[f].n[1], T.f[f].n[0]);
   const dobra = (ti, corpo) => `<details class="tomd"><summary>${esc(ti)}</summary><div>${corpo}</div></details>`;
-  const nota = t => t.k === 'santa' ? (t.dia === -8 ? LX('From today to Holy Saturday the eight tones are silent.', 'De hoje ao Sábado Santo, os oito tons calam.') : LX('In Holy Week the eight tones are silent. They begin again at Pascha.', 'Na Semana Santa, os oito tons calam. Recomeçam na Páscoa.'))
+  const nota = t => t.k === 'santa' ? (t.dia === -8 ? LX('From today to Holy Saturday the eight tones are not sung.', 'De hoje ao Sábado Santo, não se cantam os oito tons.') : LX('In Holy Week the eight tones are not sung. They begin again at Pascha.', 'Na Semana Santa, não se cantam os oito tons. Recomeçam na Páscoa.'))
     : t.k === 'brilho' ? LX('In this week each day has its tone, from the first to the eighth, without the seventh.', 'Nesta semana, cada dia tem o seu tom, do primeiro ao oitavo, sem o sétimo.')
       : t.k === 'pentecostes' && t.n ? LX('It would be the week of tone 7, but the hymns of this week are those of Pentecost.', 'Seria a semana do tom 7, mas os hinos desta semana são os de Pentecostes.') : '';
   function corpo(d) {

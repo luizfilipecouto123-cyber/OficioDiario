@@ -145,6 +145,7 @@ const SV = {
 // ---------- routing ----------
 let PREV = null; // the page the reader came from: a page opened from the Library or the Search returns there
 function route() {
+  if (!E.D || !E.D.sanct) return;   // the address changed while the books were still coming: boot() calls again
   if (window.DWGrupo.rota(location.hash)) return;
   const before = { view: state.view, date: state.date, cal: state.cal, office: state.office, hour: state.hour, form: state.form };
   PREV = booted ? { view: before.view, h: HASH } : null; HASH = location.hash;
