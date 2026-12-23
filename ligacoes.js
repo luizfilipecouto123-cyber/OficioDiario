@@ -75,16 +75,16 @@ window.DWLig = X => {
   }
 
   // ---------- the Christian East beside the Hour ----------
-  // after "Mark as prayed" and outside the article: not a part of the Office. The Byzantine first, then the Coptic, opened at its title (data-seek)
+  // after "Mark as prayed" and outside the article: not a part of the Office. The Byzantine first, then the Coptic
   const TRIS = () => ['#/dev/oriente/0', LX('Churches of the Byzantine rite: the Trisagion Prayers', 'Igrejas de rito bizantino: orações do Triságio')];
   const SONO = () => ['#/dev/oriente/7', LX('Churches of the Byzantine rite: Prayers before Sleep', 'Igrejas de rito bizantino: orações antes do sono')];
-  const COP6 = () => ['#/dev/oriente/10', LX('Coptic Church: Troparia of the Sixth Hour', 'Igreja copta: tropários da Hora Sexta'), LX('Troparia of the Sixth Hour', 'Tropários da Hora Sexta')];
-  const COP12 = () => ['#/dev/oriente/10', LX('Coptic Church: Troparia of the Twelfth Hour', 'Igreja copta: tropários da Hora Duodécima'), LX('Troparia of the Twelfth Hour (at Bedtime)', 'Tropários da Hora Duodécima (ao deitar)')];
-  const ORI = { morning: [TRIS], sext: [COP6], compline: [SONO, COP12] };
+  // the Coptic Hour that answers to this one (devotion copta, by its part)
+  const COP = (i, en, pt) => () => ['#/dev/copta/' + i, LX('Coptic Church: ' + en + ' of the Agpeya', 'Igreja copta: ' + pt + ' da Agpeya')];
+  const ORI = { morning: [TRIS, COP(0, 'Prime', 'a Prima')], terce: [COP(1, 'Terce', 'a Terça')], sext: [COP(2, 'Sext', 'a Sexta')], none: [COP(3, 'None', 'a Noa')], evening: [COP(4, 'Vespers', 'as Vésperas')], compline: [SONO, COP(5, 'Compline', 'as Completas')] };
   function oriente(hk, d, form, mem) {
     const L = ORI[hk]; if (!L || form || mem || tempo(d).triduum) return ''; const tm = X.TOM.hora(hk, d);
     return `<nav id="oriente" class="office oriente" aria-labelledby="orienteT"><h2 class="label" id="orienteT">${LX('From the Christian East', 'Do Oriente cristão')}</h2>` +
-      L.map(f => { const [h, l, s] = f(); return lnk(h, l, ' data-volta' + (s ? ` data-seek="${esc(s)}"` : '')); }).join('') + (tm ? lnk(...tm) : '') + `</nav>`;
+      L.map(f => lnk(...f(), ' data-volta')).join('') + (tm ? lnk(...tm) : '') + `</nav>`;
   }
 
   // ---------- the fold of the private devotions ----------

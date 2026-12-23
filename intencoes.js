@@ -1,7 +1,7 @@
 // My intentions: the page #/int, the closed fold in the Hours, and their part of the safe copy.
 // localStorage['dwdo.intents'] = [{id, t, since, last, n, end?, g?}] (CONTRATO-ETAPA2.md): the text, the day it was added, the day last prayed for,
 // how many times (kept, never shown), and, once closed, the day; g: 1 when it was closed as a grace received, absent when it was laid down.
-// app.js hands over its own helpers, so this file repeats none of them: window.DWInt(X) gives {page, fold, restore}.
+// app.js hands over its own helpers, so this file repeats none of them: window.DWInt(X) gives {page, fold, folha, restore}.
 window.DWInt = X => {
   'use strict';
   const { E, $, esc, store, LX, LOC, SV, today, toast, backFrom, pano } = X;
@@ -67,6 +67,10 @@ window.DWInt = X => {
     if (pr) pr.insertAdjacentHTML(family ? 'beforebegin' : 'afterend', html);
     if (le) (lr && lr.matches('.rub') ? lr : le).insertAdjacentHTML('beforebegin', html);
     const B = [...root.querySelectorAll('.inta')];
+    dizer(B, key, L);
+  }
+  // "I have prayed for these", with its undoing, in each of the places B
+  function dizer(B, key, L) {
     const say = () => B.forEach(b => {
       b.innerHTML = SAID[key] ? `<span class="dn">${SV.check} ${LX('Prayed for', 'Rezado')}</span><button class="btn sm ghost">${LX('Undo', 'Desfazer')}</button>` : `<button class="btn sm">${LX('I have prayed for these', 'Rezei por estas')}</button>`;
       b.lastElementChild.onclick = () => {
@@ -77,6 +81,12 @@ window.DWInt = X => {
       };
     });
     say();
+  }
+
+  // ---------- the sheet, from the end of any prayer (depois.js): the open ones, and "I have prayed for these" ----------
+  function folha(key) {
+    const L = open(); if (!L.length) { location.hash = '#/int'; return; }
+    X.openSheet(LX('My intentions', 'Minhas intenções'), `<ul class="intp">${L.map(x => `<li>${esc(x.t)}</li>`).join('')}</ul><div class="inta" role="status"></div><div class="lact"><a class="btn sm ghost" href="#/int">${LX('Add or change', 'Acrescentar ou mudar')}</a></div>`, b => dizer([b.querySelector('.inta')], key, L));
   }
 
   // ---------- the safe copy ----------
@@ -92,5 +102,5 @@ window.DWInt = X => {
     });
     put(L);
   }
-  return { page, fold, restore };
+  return { page, fold, folha, restore };
 };

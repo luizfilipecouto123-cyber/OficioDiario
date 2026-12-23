@@ -144,7 +144,7 @@ function horasDia(hour) {
   return L.length ? `<h3 class="sub">${HDIAN(hour)}</h3>` + L.map(x => `<p${x[0] === '!' ? ' class="rub"' : ''}>${dtx(x)}</p>`).join('') : '';
 }
 // what is read from other files, ahead of the prayers written here: the Meditation of the day (Mattins, Compline) and the Hours of the Day
-const HLIGA = hour => (hour === 'morning' || hour === 'compline' ? IO('hd-med-' + hour, 0, LX('Meditation of the day (Imitation of Christ)', 'Meditação do dia (Imitação de Cristo)'), '<div data-liga="med"></div>') : '') +
+const HLIGA = hour => (hour === 'morning' || hour === 'compline' ? IO('hd-med-' + hour, 0, LX('Meditation of the day', 'Meditação do dia'), '<div data-liga="med"></div>') : '') +
   IO('hd-hora-' + hour, 0, HDIAN(hour), `<div data-liga="hora" data-h="${hour}">${horasDia(hour)}</div>`);
 // The private devotions of an Hour, after the rubric that allows them: a fold to open, where each prayer has its switch.
 // Closed, the fold shows only the prayers chosen, as part of the text (index.html: .pdv).
@@ -387,6 +387,11 @@ function hymnHTML(title, rubric, cel) {
   };
   o += alts.length > 1 ? VG('hymn-alt', 0, alts.map((t, i) => [i, t, one(t)]), true) : one(alts[0]);
   return o;
+}
+// the keys of the hymns the Office of a day appoints (those of an "or" among them), as hymnHTML finds them: for "when it is next sung" (app.js hinoNext)
+function hymnKeys(p) {
+  if (!p || !p.hymn) return []; HINT = hintFor(p.cel); const H = D.hymns.hymns;
+  return p.hymn.split(/\s+or:?\s+/).map(findHymn).filter(Boolean).map(h => Object.keys(H).find(k => H[k] === h));
 }
 const NOTE_PT = {
   'When there are 25 or 26 Sundays after Trinity, these propers are used in place of the First Lessons in the week preceding Christ the King Sunday (p. 49, note 2).': 'Quando há 25 ou 26 domingos depois da Trindade, estes próprios substituem as primeiras leituras da semana anterior ao domingo de Cristo Rei (p. 49, nota 2).',
@@ -826,5 +831,5 @@ function render(p, hour) {
   // a sub-heading that only repeats its section heading is dropped
   return html.replace(/(<h2 class="sec"[^>]*>([^<]+)<\/h2>)<h3 class="sub">\2<\/h3>/g, '$1');
 }
-G.DWOffice = { psJoin, marianOf, MARIAN, gloria: () => { setLang(); return GPP(); }, psHead: (l, i) => PSH(l, i), ordLang() { setLang(); return ORD; }, refPT: r => { setLang(); return refPT(r); }, lessonPT: r => lessonPT(r), psPT: r => { setLang(); return psPT(r); }, render, horasDia: h => { setLang(); return horasDia(h); }, findHymn, bookName, litanyHTML: p => { setLang(); return litanyHTML(p, false); }, dead: (p, hour) => { setLang(); return deadOffice(p, hour); }, elos: L => { setLang(); return ELOS(L); }, dirN: n => { setLang(); return dirN(n); }, tobib: (r, l, c) => { setLang(); return TOBIB(r, l, c); }, hdev: k => { setLang(); return HDEV1(k); }, latin: LA, tr, TRMISS, resetPT: () => { ORDPT = null; } };
+G.DWOffice = { psJoin, marianOf, MARIAN, gloria: () => { setLang(); return GPP(); }, psHead: (l, i) => PSH(l, i), ordLang() { setLang(); return ORD; }, refPT: r => { setLang(); return refPT(r); }, lessonPT: r => lessonPT(r), psPT: r => { setLang(); return psPT(r); }, render, hymnKeys, horasDia: h => { setLang(); return horasDia(h); }, findHymn, bookName, litanyHTML: p => { setLang(); return litanyHTML(p, false); }, dead: (p, hour) => { setLang(); return deadOffice(p, hour); }, elos: L => { setLang(); return ELOS(L); }, dirN: n => { setLang(); return dirN(n); }, tobib: (r, l, c) => { setLang(); return TOBIB(r, l, c); }, hdev: k => { setLang(); return HDEV1(k); }, latin: LA, tr, TRMISS, resetPT: () => { ORDPT = null; } };
 })(typeof window !== 'undefined' ? window : globalThis);

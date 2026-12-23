@@ -288,7 +288,7 @@ const Grupo = X => {
   const sair = () => { location.hash = propria(S.x); };
   function barra() {
     return `<section class="grubar" aria-label="${esc(LX('Praying as a group', 'Rezando em grupo'))}"><div class="grutop"><b>${LX('Praying as a group', 'Rezando em grupo')}</b><button class="btn sm ghost" data-gsai>${LX('Leave', 'Sair')}</button></div>
-      <p class="note">${LX('The text is that of whoever invited you. When you leave, your own preferences are as you left them.', 'O texto é o de quem convidou. Quando você sair, as suas preferências voltam como estavam.')}</p>
+      <p class="note">${LX('The text is that of whoever invited you. When you leave, your own settings are as you left them.', 'O texto é o de quem convidou. Quando você sair, os seus ajustes voltam como estavam.')}</p>
       <div role="group" aria-labelledby="grumT"><div class="fldl" id="grumT">${LX('My part', 'A minha parte')}</div><div class="gpartes">${PARTES().map(([k, l]) => `<button class="chip" data-parte="${k}" aria-pressed="${P.has(k)}">${esc(l)}</button>`).join('')}</div></div>
       <p class="note">${LX('You may take more than one. Two people: one takes the Officiant and Choir 1; the other the Lector, the People and Choir 2.', 'Você pode escolher mais de uma. Se forem dois, um fica com Oficiante e Coro 1; o outro, com Leitor, Povo e Coro 2.')}</p><div class="gavisos" role="status"></div></section>`;
   }

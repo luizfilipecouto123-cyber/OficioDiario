@@ -16,6 +16,7 @@ window.DWImagem = X => {
   // ---- the words of the saints
   let FR = null;
   const carrega = () => X.doLoad('frases.json').then(x => { if (x) FR = x; return FR; });
+  const duvida = k => !!(FR && FR._d && FR._d.includes(k)); // words whose reference was not confirmed: shown on their page as attributed, nowhere else
   const frase = (k, own) => { const x = FR && k ? FR[k] : null; return x && (x.w || !own) ? { t: LX(x.en, x.pt), r: LX(x.ref[1], x.ref[0]) } : null; };
   const aspas = s => `“${s}”`;
   // s: the saint shown (saintsOf). A vigil opens the page of its feast: it has no words of its own
@@ -164,7 +165,7 @@ window.DWImagem = X => {
   }
   const NOME = () => LX('Share as an image', 'Compartilhar como imagem');
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-img]'); if (!b) return; e.preventDefault(); const [q, k, art] = b.dataset.img.split('|'); if (q === 'hoje') hoje(E.parse(k)); else if (q === 'sobre') sobre(k, art); else biblia(); });
-  return window.DWImagem.feito = { carrega, linha, hoje, sobre, biblia, pintar, PANOS,
+  return window.DWImagem.feito = { carrega, duvida, linha, hoje, sobre, biblia, pintar, PANOS,
     frontal: d => `<button class="imgb" data-img="hoje|${E.iso(d)}" aria-label="${NOME()}">${SV.share.replace(/16/g, '20')}</button>`,
     botao: (k, art) => `<button class="btn sm" data-img="${k ? `sobre|${k}|${art}` : 'biblia'}">${SV.share} ${k ? LX('Image', 'Imagem') : LX('Image of a verse', 'Imagem de um versículo')}</button>` };
 };

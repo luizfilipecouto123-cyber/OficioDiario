@@ -3,7 +3,7 @@
 // dwdo.patrono = {year: page of the saint}; the examination keeps nothing but its day, in the prayer log. No reminder, no count of what was left undone.
 window.DWRegra = X => {
   'use strict';
-  const { E, $, esc, LX, isPT, SV, UI, store, save, today, isToday, openSheet, closeSheet, toast, backFrom, PANO, ruleAll, ruleSet, segHTML, thumb, switches, logAll, sobreLoad, SOBI, HRS, OTITLE, hourNow, hourHref, devsFor, DX, assuntoDe, devRow, favAll, withOpt } = X;
+  const { E, $, esc, LX, isPT, SV, UI, store, save, today, isToday, openSheet, closeSheet, toast, backFrom, PANO, ruleAll, ruleSet, ruleHas, ruleHref, ruleFull, serDia, serNum, logHas, devFeita, segHTML, thumb, switches, logAll, sobreLoad, SOBI, HRS, OTITLE, hourNow, hourHref, devsFor, DX, assuntoDe, devRow, favAll, withOpt } = X;
   const di0 = () => E.iso(today()), date = di => E.parse(di).toLocaleDateString(X.LOC(), { day: 'numeric', month: 'long', ...(di.slice(0, 4) === di0().slice(0, 4) ? {} : { year: 'numeric' }), timeZone: 'UTC' });
   const top = (b, f) => { const [bl, bf] = backFrom(b, f); return [`<div class="topbar"><button class="back" data-back>${SV.left} ${esc(bl)}</button><span></span></div>`, bf]; };
 
@@ -16,25 +16,38 @@ window.DWRegra = X => {
   // a place for it: filled now, or when the table comes in
   const tempo = k => `<span class="tpo" data-tempo-de="${esc(k)}">${dizer(k)}</span>`;
 
+  // ---------- what the rule and the series still have for today ----------
+  // [{href, t, s, r: line of the rule, tk: its key in the table of times, h: the Hour (log column) at whose end a series is offered}], the Hour of now first; what is prayed is not in it, nor the page open (fora). semHoras: only what is besides the Hours. An offer, never a debt: nobody counts it
+  const tkDe = r => r === 'rosary' ? 'c/rosario' : r === 'meditation' ? 'm' : r === 'text:angelus' ? 't/angelus' : /^dev:/.test(r) ? 'd/' + ruleHref(r).slice(6) + (/\//.test(ruleHref(r).slice(6)) ? '' : '/0') : '';
+  function pendente(fora, semHoras) {
+    const di = di0(), R = ruleAll().filter(r => ruleFull(r)), L = [], i = hourNow(), H = HRS[i], put = x => { if (x.href !== fora && !L.some(y => y.href === x.href)) L.push(x); }, A = LX('Next', 'A seguir');
+    const regra = HRS.some(h => R.includes(h[2])); if (!semHoras && (!regra || R.includes(H[2])) && !logHas(di, H[2])) put({ href: hourHref(di, i), t: OTITLE[H[1] || H[0]], s: regra ? LX('Of your rule', 'Da sua regra') : A, r: H[2], tk: 'h/' + (H[1] || H[0]) });
+    if (E.D.dev) serDia(di).filter(x => !x.st.hoje).forEach(({ T, S, st }) => put({ href: '#/dev/' + T.k, t: S.nm, s: `${serNum(S, st.num)} ${LX('of', 'de')} ${T.n}`.replace(/^./, x => x.toUpperCase()), h: T.h, tk: 'd/' + T.k }));
+    R.filter(r => !HRS.some(h => h[2] === r) && !ruleHas(di, r)).forEach(r => put({ href: ruleHref(r), t: ruleFull(r), s: LX('Of your rule', 'Da sua regra'), r, tk: tkDe(r) }));
+    return L;
+  }
+
   // ---------- how much time have I? ----------
   const QUANTO = [2, 5, 10, 20];
   function cabem(m) {
-    const d = today(), i = hourNow(), [off, hr] = HRS[i], nm = OTITLE[hr || off], di = E.iso(d), L = [], seen = new Set(), tr = !!E.temporal(d).triduum;
+    const d = today(), i = hourNow(), [off, hr] = HRS[i], nm = OTITLE[hr || off], di = E.iso(d), L = [], seen = new Set(), feita = (c, s) => !!logHas(di, c, s), tr = !!E.temporal(d).triduum;
     const put = (href, k, t, s, tk) => { const x = min(tk); if (!x || x > m || seen.has(href)) return; seen.add(href); L.push({ href, k, t, s, x }); };
-    put(hourHref(di, i), 'horas', nm, LX('The present Hour', 'A Hora atual'), 'h/' + (hr || off));
-    put(hourHref(di, i) + '/familia', 'family', LX('Family Prayer', 'Ofício Familiar'), LX(`In place of ${nm}`, `Em lugar da Hora: ${nm}`), 'f/' + (hr || off));
+    // first what the rule and the novena under way still have for today; what is prayed is not offered again
+    pendente().forEach(x => put(x.href, /^\d/.test(x.href.slice(2)) ? 'horas' : /^#\/contas/.test(x.href) ? 'rosario' : assuntoDe(x.href), x.t, x.s, x.tk)); const nP = L.length, ja = feita(HRS[i][2]);
+    if (!ja) put(hourHref(di, i), 'horas', nm, LX('The present Hour', 'A Hora atual'), 'h/' + (hr || off));
+    if (!ja) put(hourHref(di, i) + '/familia', 'family', LX('Family Prayer', 'Ofício Familiar'), LX(`In place of ${nm}`, `Em lugar da Hora: ${nm}`), 'f/' + (hr || off));
     const DV = E.D.dev && E.D.dev.dev; if (DV) {
-      const dev = (k, p, s) => { const v = DV[k]; if (!v || !v.parts[p || 0]) return; const one = v.parts.length === 1; put('#/dev/' + k + (one ? '' : '/' + (p || 0)), k, one ? DX(v.title) : DX(v.parts[p || 0].t), s || (one ? '' : DX(v.title)), 'd/' + k + '/' + (p || 0)); };
+      const dev = (k, p, s) => { const v = DV[k]; if (!v || !v.parts[p || 0] || devFeita(di, k, p || 0)) return; const one = v.parts.length === 1; put('#/dev/' + k + (one ? '' : '/' + (p || 0)), k, one ? DX(v.title) : DX(v.parts[p || 0].t), s || (one ? '' : DX(v.title)), 'd/' + k + '/' + (p || 0)); };
       dev('metodo', [0, 1, 1, 1, 2, 2][i]);
-      if (i === 0 || i === 2 || i === 4) put('#/text/angelus', 'angelus', LX('The Angelus', 'O Ângelus'), LX('Morning, noon and evening', 'Manhã, meio-dia e tarde'), 't/angelus');
+      if ((i === 0 || i === 2 || i === 4) && !feita('dev', 'text:angelus')) put('#/text/angelus', 'angelus', LX('The Angelus', 'O Ângelus'), LX('Morning, noon and evening', 'Manhã, meio-dia e tarde'), 't/angelus');
       if (i > 3) dev('exame', 0);
       const DS = withOpt(false, () => devsFor(d)); DS.forEach(([k, p]) => dev(k, p == null ? 0 : p, LX('Of the day', 'Do dia')));
-      if (!tr) put('#/contas/corda', 'oriente', LX('The prayer cord, 33 knots', 'O cordão de oração, 33 nós'), LX('Byzantine Churches', 'Igrejas bizantinas'), 'c/corda');
+      if (!tr && !feita('dev', 'contas:corda')) put('#/contas/corda', 'oriente', LX('The prayer cord, 33 knots', 'O cordão de oração, 33 nós'), LX('Byzantine Churches', 'Igrejas bizantinas'), 'c/corda');
       dev('eucaristia', 2); dev('oracoes', 0);
     }
-    put('#/med', 'med', LX('Meditation of the day', 'Meditação do dia'), LX('The Imitation of Christ', 'Imitação de Cristo'), 'm');
+    if (!feita('meditation')) put('#/med', 'med', LX('Meditation of the day', 'Meditação do dia'), LX('The Imitation of Christ', 'Imitação de Cristo'), 'm');
     // whole prayers, the Hour first, then those that fill the time best
-    const h = L.filter(x => x.k === 'horas' || x.k === 'family'), o = L.filter(x => !h.includes(x)).sort((a, b) => b.x - a.x);
+    const h = L.slice(0, nP).concat(L.slice(nP).filter(x => x.k === 'horas' || x.k === 'family')), o = L.filter(x => !h.includes(x)).sort((a, b) => b.x - a.x);
     return h.concat(o).slice(0, 6);
   }
   function quanto() {
@@ -54,9 +67,9 @@ window.DWRegra = X => {
     ['Do not lie in bed beyond the due time of rising.', 'Não fique na cama além da hora devida de levantar-se.'],
     ['Give your first thoughts to God.', 'Dê a Deus os seus primeiros pensamentos.', 'dev:metodo/0', '#/dev/metodo/0', ['Prayers of the morning', 'Orações da manhã']],
     ['Make a good visit to the Blessed Sacrament.', 'Faça bem uma visita ao Santíssimo Sacramento.', 'dev:eucaristia/2', '#/dev/eucaristia/2', ['Visit to the Blessed Sacrament', 'Visita ao Santíssimo']],
-    ['Say the Angelus devoutly.', 'Reze o Ângelus com devoção.', null, '#/text/angelus', ['The Angelus', 'O Ângelus']],
+    ['Say the Angelus devoutly.', 'Reze o Ângelus com devoção.', 'text:angelus', '#/text/angelus', ['The Angelus', 'O Ângelus']],
     ['Eat and drink to God’s glory.', 'Coma e beba para a glória de Deus.', null, '#/dev/oracoes/4', ['Grace at meals', 'Orações à mesa']],
-    ['Say the Rosary well.', 'Reze bem o Rosário.', 'rosary', '#/contas/rosario', ['The guided Rosary', 'O Rosário guiado']],
+    ['Say the Rosary well.', 'Reze bem o Rosário.', 'rosary', '#/contas/rosario', ['Pray with the beads', 'Rezar com as contas']],
     ['Be recollected.', 'Guarde o recolhimento.'],
     ['Keep out bad thoughts.', 'Afaste os maus pensamentos.'],
     ['Make your evening meditation well.', 'Faça bem a sua meditação da noite.', 'meditation', '#/med', ['Meditation of the day', 'Meditação do dia']],
@@ -95,8 +108,10 @@ window.DWRegra = X => {
   // The custom: Saint Francis Borgia's monthly patrons; and on New Year's Day the lots drawn in the convent of Saint Faustina (Diary, 360). Drawn among the saints of the calendars, once for each civil year; in December for the year to come, unless this year's patron is still kept (to the 25th)
   const patronos = () => { const P = store.get('patrono', {}); return P && typeof P === 'object' && !Array.isArray(P) ? P : {}; };
   const ano = () => { const d = today(); const y = d.getUTCFullYear(); return y + (d.getUTCMonth() === 11 && (d.getUTCDate() >= 26 || !patronos()[y]) ? 1 : 0); };
-  const diaDe = pg => { const O = { ord: 0, no: 1, v62: 2, mart: 3 }, c = (pg.cv || []).slice().sort((a, b) => O[a[1]] - O[b[1]])[0]; return c ? X.PDAY(c[0]) : ''; };
-  function patronoHTML(y) { const I = SOBI(), s = patronos()[y], pg = I && s && I.pages[s]; return pg ? { s, pg, nome: pg.n[isPT() ? 0 : 1], dia: diaDe(pg) } : null; }
+  const diaDe = pg => { const O = { ord: 0, no: 1, v62: 2, mart: 3 }, c = (pg.cv || []).slice().sort((a, b) => O[a[1]] - O[b[1]])[0]; return c ? c[0] : ''; };
+  function patronoHTML(y) { const I = SOBI(), s = patronos()[y], pg = I && s && I.pages[s]; return pg ? { s, pg, nome: pg.n[isPT() ? 0 : 1], md: diaDe(pg), dia: diaDe(pg) && X.PDAY(diaDe(pg)) } : null; }
+  // on his own day, and on no other: {s, nome}
+  const patronoDia = d => { const p = patronoHTML(d.getUTCFullYear()); return p && p.md === E.md(d) ? p : null; };
   function patronoPage() {
     const A = $('#app'), y = ano(), [tb, bf] = top(LX('Profile', 'Perfil'), () => { location.hash = '#/me'; });
     const draw = novo => { if (X.state().view !== 'patrono') return; const p = patronoHTML(y);
@@ -141,5 +156,5 @@ window.DWRegra = X => {
     if (o.regra && o.regra.k === 'newman' && /^\d{4}-\d\d-\d\d$/.test(o.regra.d) && Array.isArray(o.regra.add) && !tomada()) store.set('regra', { k: 'newman', d: o.regra.d, add: o.regra.add.filter(k => NEWMAN.some(n => n[2] === k)) });
     if (o.patrono && typeof o.patrono === 'object' && !Array.isArray(o.patrono)) { const Q = patronos(); for (const y in o.patrono) if (/^20\d\d$/.test(y) && /^[a-z0-9-]{2,80}$/.test(o.patrono[y]) && !Q[y]) Q[y] = o.patrono[y]; store.set('patrono', Q); }
   };
-  return { tempo, min, quanto, regraPage, patronoPage, perfil, exameSeg, exameBind, exameHoje, silencio, filtro, filtroBind, passa, filtrando: () => !!FIL, guarda, load };
+  return { pendente, patronoDia, tempo, min, quanto, regraPage, patronoPage, perfil, exameSeg, exameBind, exameHoje, silencio, filtro, filtroBind, passa, filtrando: () => !!FIL, guarda, load };
 };

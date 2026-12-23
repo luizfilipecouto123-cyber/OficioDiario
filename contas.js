@@ -117,7 +117,7 @@ window.DWContas = X => {
     P = null; sair();
     if (!D) {
       A.innerHTML = `<p class="note c">${LX('Loading…', 'Carregando…')}</p>`;
-      carrega().then(d => { if (location.hash !== h) return; if (d) { page(); X.pronta(); } else A.innerHTML = topo(LX('Library', 'Biblioteca')) + `<p class="note c">${LX('The beads could not be loaded.', 'Não foi possível carregar as contas.')}</p>`, A.querySelector('[data-back]') && (A.querySelector('[data-back]').onclick = () => { location.hash = '#/lib'; }); });
+      carrega().then(d => { if (location.hash !== h) return; if (d) { page(); X.pronta(); } else if (/^#\/contas\/rosario/.test(h)) location.replace(paginaDe('rosario', h.split('/')[3] || HOJE())); else A.innerHTML = topo(LX('Library', 'Biblioteca')) + `<p class="note c">${LX('The beads could not be loaded.', 'Não foi possível carregar as contas.')}</p>`, A.querySelector('[data-back]') && (A.querySelector('[data-back]').onclick = () => { location.hash = '#/lib'; }); });
       return;
     }
     const [k, s] = parte(h);
@@ -189,7 +189,7 @@ window.DWContas = X => {
   function reza() {
     const A = $('#app'), { k, s, M } = P, C = D.coroas[k], Q = conj(k, s);
     document.body.classList.add('contando'); P.q = -1; P.x = null; P.m = undefined; wake(true);
-    A.innerHTML = `<div class="ctz" data-cor="${cor(k)}"><div class="ctt"><button class="ib" data-sai aria-label="${LX('Leave; your place is kept', 'Sair; o lugar fica guardado')}">${SV.x}</button><h1>${esc(FX(Q && conjuntos(k).length > 1 ? Q.t : C.t))}</h1><button class="ib aa" data-aa aria-label="${LX('Reading settings', 'Ajustes de leitura')}">Aa</button></div>` +
+    A.innerHTML = `<div class="ctz" data-cor="${cor(k)}"><div class="ctt"><button class="ib" data-sai aria-label="${LX('Leave; your place is kept', 'Sair; o lugar fica guardado')}">${SV.x}</button><h1>${esc(FX(Q && conjuntos(k).length > 1 ? Q.t : C.t))}</h1><button class="ib aa" data-aa aria-label="${LX('Settings', 'Ajustes')}">Aa</button></div>` +
       `<div class="ctband"><div class="cttop"><div class="ctfig">${inteira(M)}</div><div class="ctwho"><p class="ctm1"></p><p class="ctm2"></p><p class="ctm3"></p></div></div><div class="ctrow"></div></div>` +
       `<div class="cttap"><h2 class="ctnm"></h2><article class="office" id="cttexto"></article></div><div class="ctmed"></div><div class="ctdone"></div>` +
       `<div class="ctbar"><i class="ctpr"><i></i></i><button class="btn" data-vo>${SV.left} ${LX('Back', 'Voltar')}</button><button class="btn solid" data-av>${LX('Next', 'Avançar')} ${SV.arrow}</button><button class="btn" data-fecha hidden>${LX('Close', 'Fechar')}</button></div><p class="sr" aria-live="polite" id="ctfala"></p></div>`;
@@ -256,6 +256,7 @@ window.DWContas = X => {
   const hrefDe = (k, i) => { const c = Object.keys(NOME).find(c => { const x = NOME[c][2]; return x && (c === 'rosario' ? k === 'rosario' : x === k + '/' + (i || 0)); }); return c ? '#/contas/' + c + (c === 'rosario' ? '/' + CONJ[i || 0] : '') : null; };
   return {
     page, alvo, hrefDe,
+    hrefHoje: () => '#/contas/rosario/' + HOJE(),
     botao: (k, i) => { const h = hrefDe(k, i); return h ? `<button class="btn sm solid" data-contas="${h}">${window.DWArt.icon('rosario', 18)} ${LX('Pray with the beads', 'Rezar com as contas')}</button>` : ''; },
     cartao: (k, i, card) => { const h = k === 'rosario' && i != null && hrefDe(k, i); return h ? `<div class="devct">${card}<button class="ctgo" data-gt="${h}" data-cor="azul">${LX('Pray with the beads', 'Rezar com as contas')} ${SV.arrow}</button></div>` : card; },
     busca: () => Object.keys(NOME).map(k => ['#/contas/' + k, NOME[k][0], NOME[k][1]]),
