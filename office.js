@@ -718,7 +718,7 @@ function anthemBody(r, xm) {
     salve: VRL('Ora pro nobis, sancta Dei Génetrix.', 'Ut digni efficiámur promissiónibus Christi.', 'OMNÍPOTENS sempitérne Deus, qui gloriósæ Vírginis Matris Maríæ corpus et ánimam, ut dignum Fílii tui habitáculum éffici mererétur, Spíritu Sancto cooperánte, præparásti: da, ut cuius commemoratióne lætámur, eius pia intercessióne, ab instántibus malis et a morte perpétua liberémur. Per eúndem Christum Dóminum nostrum.')
   }[r];
   // the Latin Anthem is followed by its Latin Versicle and Prayer (Breviarium Romanum)
-  return `<h3 class="sub">${B(A, X.title).h.replace(/<[^>]+>/g, '')}</h3>` + VG('la-marian', 'en', [['en', 'English', en + rng(A, X.vr[0], X.vr[1])], ['la', 'Latina', X.la.map(n => blk(A, n, 'latin')).join('') + LV]]);
+  return `<h3 class="sub">${B(A, X.title).h.replace(/<[^>]+>/g, '')}</h3><div class="xskip" data-canto="${r}"></div>` + VG('la-marian', 'en', [['en', 'English', en + rng(A, X.vr[0], X.vr[1])], ['la', 'Latina', X.la.map(n => blk(A, n, 'latin')).join('') + LV]]);
 }
 function marian(p, where) {
   const A = 'anthems', t = p.cel.t, d = p.date, f = t.f, r = marianOf(d);

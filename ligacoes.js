@@ -2,7 +2,7 @@
 // window.DWLig(X) gives {ciclo, favHoje, folha, oriente, encher}. Nothing is kept here: no key of its own in localStorage.
 window.DWLig = X => {
   'use strict';
-  const { E, $, esc, LX, SV, OPT, withOpt, isToday, devRow, devSet, assuntoDe, favAll, favCards, asksL, asks, openSheet, enhance, MEDLOAD, medPick, medRef } = X;
+  const { E, $, esc, LX, SV, OPT, withOpt, isToday, devRow, devSet, assuntoDe, favAll, favCards, asksL, asks, openSheet, enhance, MEDLOAD, medDe, medP, medRef } = X;
   // the day itself, not the optional memorial chosen for the Hours
   const tempo = d => withOpt(false, () => E.celebration(d)).t;
 
@@ -82,9 +82,9 @@ window.DWLig = X => {
   const COP12 = () => ['#/dev/oriente/10', LX('Coptic Church: Troparia of the Twelfth Hour', 'Igreja copta: tropários da Hora Duodécima'), LX('Troparia of the Twelfth Hour (at Bedtime)', 'Tropários da Hora Duodécima (ao deitar)')];
   const ORI = { morning: [TRIS], sext: [COP6], compline: [SONO, COP12] };
   function oriente(hk, d, form, mem) {
-    const L = ORI[hk]; if (!L || form || mem || tempo(d).triduum) return '';
+    const L = ORI[hk]; if (!L || form || mem || tempo(d).triduum) return ''; const tm = X.TOM.hora(hk, d);
     return `<nav id="oriente" class="office oriente" aria-labelledby="orienteT"><h2 class="label" id="orienteT">${LX('From the Christian East', 'Do Oriente cristão')}</h2>` +
-      L.map(f => { const [h, l, s] = f(); return lnk(h, l, ' data-volta' + (s ? ` data-seek="${esc(s)}"` : '')); }).join('') + `</nav>`;
+      L.map(f => { const [h, l, s] = f(); return lnk(h, l, ' data-volta' + (s ? ` data-seek="${esc(s)}"` : '')); }).join('') + (tm ? lnk(...tm) : '') + `</nav>`;
   }
 
   // ---------- the fold of the private devotions ----------
@@ -98,8 +98,8 @@ window.DWLig = X => {
     const M = [...root.querySelectorAll('[data-liga="med"]')].filter(vazio); if (!M.length) return;
     MEDLOAD().then(J => M.filter(vazio).forEach(z => { // asked again: the page may have changed, or another call filled it
       if (!J) { z.dataset.falta = '1'; z.innerHTML = `<p class="note">${LX('The meditations could not be loaded.', 'Não foi possível carregar as meditações.')}</p>`; return; }
-      const [k, n] = medPick(d), m = J.med[k][n % J.med[k].length]; delete z.dataset.falta;
-      z.innerHTML = `<h3 class="sub">${esc(LX(m.t[0], m.t[1]))}</h3><p>${esc(LX(m.en, m.pt))}</p><p class="srcp">${esc(medRef(m))}</p>`; enhance(z);
+      const m = medDe(J, d); delete z.dataset.falta;
+      z.innerHTML = `<h3 class="sub">${esc(LX(m.t[0], m.t[1]))}</h3>${medP(m)}<p class="srcp">${esc(medRef(m))}</p>`; enhance(z);
     }));
   }
   return { ciclo, favHoje, folha, oriente, encher };

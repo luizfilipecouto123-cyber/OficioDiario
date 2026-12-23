@@ -277,7 +277,7 @@ function celebration(d) {
   if (res.sanct && /FAITHFUL DEPARTED/.test(res.sanct.title)) res.rank = 'Commemoration';
   if ((t.ember || t.rogation) && res.sanct && (res.sanct.prec >= 10 || (OPT.region === 'BR' && t.ember && res.sanct.prec > 2))) res.commemorations.unshift({ title: t.name, rank: t.ember ? 'Ember Day' : 'Rogation Day', ember: true });
   res.color = res.sanct ? sanctColor(res.sanct, t) : (t.sanctEntry ? sanctColor(t.sanctEntry, t) : t.color);
-  if (OPT.lang === 'pt') { res.label = ptName(res); res.cnbb = cnbbName(d); res.commLabels = res.commemorations.map(x => x.ember ? cap(ptTemporal(x.title)) : ptTitle(x.title)); }
+  if (OPT.lang === 'pt') { res.label = ptName(res); res.cnbb = res.sanct && res.sanct.prec <= 8 || /Corpus Christi|Sacred Heart/.test(res.name) ? '' : cnbbName(d);   /* a solemnity or feast is not a day of the season there either */ res.commLabels = res.commemorations.map(x => x.ember ? cap(ptTemporal(x.title)) : ptTitle(x.title)); }
   else res.label = res.name;
   res.hasFE = (t.sunday && !res.sanct) || res.prec <= 3 || (res.sanct && res.sanct.lordFeast && t.sunday) || (t.sunday && res.sanct && res.sanct.prec <= 5);
   if (t.ashwed || (t.triduum && t.w !== 4) || t.holyweek && t.w >= 1 && t.w <= 4) res.hasFE = t.sunday ? res.hasFE : false;

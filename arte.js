@@ -69,11 +69,13 @@ A.natal = o => {
   if (!S) s += rays(100, 52, 32, 40, 8, 22.5 - 90, 22.5 - 90 + 315);
   // palha
   for (let i = 0; i < (S ? 9 : 17); i++) { const u = i / (S ? 8 : 16), x = 42 + 116 * u, a = -150 + 120 * u; s += L(seg(x, 143, x + (13 + 5 * sin(i * 140)) * cos(a), 143 + (13 + 5 * sin(i * 140)) * sin(a)), 'stroke-opacity=".75"'); }
-  // o Menino enfaixado
+  // o Menino enfaixado (sem ele com o.vazio, nas imagens de compartilhar: imagem.js)
+  if (!o.vazio) {
   s += nimbusCross(69, 122, 15) + L('M69 107V113M54 122H60M69 137V131') ;
   const body = 'M76 113C98 106 132 116 146 134C140 146 96 148 76 133Z';
   s += F(body) + (S ? L('M94 110L88 140M116 114L108 143') : L('M90 109.5L84 137M104 110.5L97 141.5M118 114.5L112 143.5M131 121L127 143') + L('M84 112L99 141M99 109.5L115 143.5M114 113L129 142.6', 'stroke-opacity=".45"'));
   s += B(circ(70, 122.5, 9)) + (S ? '' : L('M65.5 122.5Q67 124 68.5 122.5M72 122.5Q73.5 124 75 122.5M68.8 127Q70.3 128 71.8 127'));
+  }
   // manjedoura
   s += F('M34 141H166L152 170H48Z') + L('M39.5 151H160.5M44 160.5H156', 'stroke-opacity=".7"') + F('M58 170L46 190H54L68 170Z') + F('M142 170L154 190H146L132 170Z');
   return s;

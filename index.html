@@ -971,6 +971,9 @@ h1:focus,.ohead .nm:focus{outline:none}
 .motiv ul{margin:.2rem 0 .6rem;padding-left:1.1em}.motiv li small{color:var(--soft)}
 .office .lnk small{display:block;color:var(--soft);font-size:.82em}.office .dirn{font-size:.78rem;font-style:normal;color:var(--soft);white-space:nowrap;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:.25em;padding:.7em .15em}.office .dirp{margin:.1rem 0 .5rem;text-align:center}a.lnk{text-decoration:none}.rezar{margin-top:1.6rem}.calday button.sob{padding:5px 0;margin:-5px 0}.rezmais>summary{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--red);cursor:pointer;list-style:none}.rezmais>summary::-webkit-details-marker{display:none}.rezmais>summary::after{content:'';width:7px;height:7px;border:solid;border-width:0 1.4px 1.4px 0;transform:rotate(45deg) translate(-2px,-2px)}.rezmais[open]>summary{display:none}
 .dprog .ciclo{flex:1 0 100%;color:var(--soft)}
+.tomln{margin:6px 0 0}.tomln a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;color:var(--soft);font-size:var(--fs-md);text-decoration:none;text-align:center}.tomln svg{flex:none;width:14px;height:14px;opacity:.7}
+.office .tomh{margin:1rem 0 .2rem;font-family:var(--sc);font-weight:400;font-size:var(--fs-md);letter-spacing:.04em;color:var(--red)}.office .tomh+p{margin-top:0}
+.tomd{border-top:1px solid var(--hair)}.tomd summary{display:flex;align-items:center;min-height:44px;cursor:pointer;list-style:none}.tomd summary::-webkit-details-marker{display:none}.tomd summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 4px auto;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}.tomd[open] summary::after{transform:rotate(225deg)}.tomd>div{padding-bottom:.8rem}
 .oriente{margin:26px 0 0}.oriente h2{margin:0 0 4px}.oriente .lnk{text-decoration:none}
 .office a.hlk{display:inline-flex;align-items:center;min-height:32px;color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:.25em}
 .cpl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-top:10px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card);color:var(--ink);text-decoration:none}
@@ -993,7 +996,7 @@ h1:focus,.ohead .nm:focus{outline:none}
 .riqr p{margin:0;padding:0 16px 14px;font-size:var(--fs-md);line-height:1.5}
 .riqi{margin-top:-6px;font-family:var(--sc);font-size:.86em;color:var(--soft)}
 .riqo{margin:14px 0;padding:12px 16px;border-left:3px solid var(--gold,#b98a2f);border-radius:0 var(--r2) var(--r2) 0;background:var(--card2)}.riqo h3{margin:0 0 6px;font-size:1em;text-align:left}.riqo p{margin:0 0 .5em}.riqo p:last-child{margin:0}
-.santoc .ic{--m:58px;grid-row:1/4}.santoc>:not(.ic){grid-column:2}
+.santoc .ic{--m:58px;grid-row:1/5}.santoc>:not(.ic){grid-column:2}
 .santoc .saintl{margin:0;padding:0;border:0}.santoc .saintl .sn{min-height:44px}
 .santoc .saintl .sn small{font-family:var(--sc);font-size:calc(.9rem * var(--ui));letter-spacing:.05em;color:var(--dcx)}
 .santoc .saintl .sn span{font-size:calc(1.35rem * var(--ui));font-weight:700;line-height:1.15}
@@ -1056,6 +1059,7 @@ h1:focus,.ohead .nm:focus{outline:none}
 .pano .of{font-family:var(--sc);font-size:var(--fs-sm);letter-spacing:.05em;line-height:1.3}
 .pano .nm{color:var(--p-ink);font-size:clamp(1.55rem,6.6vw,2.2rem);line-height:1.08;margin:4px 0 6px;letter-spacing:-.01em;overflow-wrap:break-word;text-wrap:balance}
 .pano+.seg{display:flex;width:max-content;margin:0 auto}
+#medautor button{min-height:44px}
 /* 2. Sobre */
 .sobh .sobtop{gap:6px 12px;justify-content:flex-start}
 .sobh .sobrk{color:var(--p-soft)}
@@ -1279,11 +1283,48 @@ body.contando .layout{padding:0}body.contando #app{padding-bottom:0}body.contand
 html[data-mov=off] :is(.ct *,.ctpr i){transition:none}@media (prefers-reduced-motion:reduce){.ct *,.ctpr i{transition:none!important}}
 .tpol{margin:2px 0 6px;text-align:center;font-size:var(--fs-sm);color:var(--soft);min-height:1.2em}.mhd .tpo{display:block;font-size:var(--fs-xs);color:var(--soft);font-weight:400}.dprog .pqb{min-height:32px}
 .newm{list-style:none;margin:18px 0;padding:0;counter-reset:n}.newm li{counter-increment:n;display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--hair)}.newm li::before{content:counter(n);flex:none;width:1.6em;font-family:var(--sc,inherit);color:var(--red);font-size:var(--fs-lg);text-align:center}.newm li>div{flex:1;min-width:0}.newm b{display:block;font-weight:500;font-size:var(--fs-lg);line-height:1.3}.newm a{display:inline-flex;align-items:center;min-height:34px;font-size:var(--fs-sm);color:var(--red)}.newm .tg{border:0;padding:8px 0;margin:0}.newf{text-align:center;font-style:italic;font-size:var(--fs-lg);margin:6px 0 16px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.catn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}.catn .chip{min-height:44px}.cat{max-width:40em;margin:0 auto}.catc{margin:20px 0 4px;font-family:var(--sc);font-weight:500;font-size:var(--fs-sm);letter-spacing:.04em;color:var(--soft)}
+.catp{padding:14px 0;border-bottom:1px solid var(--hair);scroll-margin-top:80px}.catp h4,.catq h3{margin:0 0 4px;font-weight:500;font-size:var(--fs-lg);line-height:1.3;color:var(--ink)}.catp.alvo{margin:0 -12px;padding:14px 12px;border-radius:var(--r2);background:var(--red-a)}.catx{margin:6px 0;line-height:1.5}.catp .note,.catq .note{margin:6px 0}.catr{margin:4px 0 0;font-size:var(--fs-sm);color:var(--soft)}.catf{margin:22px 0}
+.catq{margin:14px 0 6px;padding:16px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px}.catq h2{margin:0 0 8px;font-family:var(--sc);font-weight:500;font-size:var(--fs-sm);letter-spacing:.04em;color:var(--red)}.catq .lact{margin:12px 0 0}.catq .btn,.cat .btn{min-height:44px;display:inline-flex;align-items:center}
 .exl{margin:0 0 14px;text-align:center}.exl .note{margin:0 0 6px}
 .patr{margin:20px 0;padding:20px 18px;text-align:center;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px}.patr h2{margin:4px 0 8px;font-size:var(--fs-xl);color:var(--ink)}.patr small{color:var(--soft)}.patr .reza{margin:10px auto;max-width:34em}.patr .lact{justify-content:center}
 .silen{margin:14px 0 18px;text-align:center}.silen .btn{position:relative;overflow:hidden;min-width:150px;min-height:44px}.silen.on .btn{color:var(--ink);border-color:var(--gold);background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 26%,var(--card)) calc(var(--p,0)*100%),var(--card) 0)}
 .dvfil{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px 0 10px;padding:2px 0}.dvfil::-webkit-scrollbar{display:none}.dvfil .chip{flex:none;min-height:40px;padding:6px 14px;font:inherit;font-size:var(--fs-sm);cursor:pointer}.dvfil .chip.on{background:var(--fill);border-color:var(--fill);color:#fff}
 .cter{margin:10px 0 4px;text-align:center}.cter .note{margin:6px 0}
+/* ---------- to pray as a group (grupo.js) ---------- */
+.ohctl [data-grupo]{min-height:44px}.gfolha p{margin:0 0 10px}.qrbox{display:grid;place-items:center;min-height:240px;margin:6px 0 14px}.qr{display:block;width:min(100%,300px);height:auto;border-radius:8px;border:1px solid var(--line)}.gacts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.gfolha .btn{min-height:44px}.gentra{display:flex;width:100%;margin:12px 0}#bs .gfolha .xtxt{height:6.5em;word-break:break-all}
+.grubar{margin:4px 0 16px;padding:12px 16px 14px;border:1px solid var(--red-b);border-radius:var(--r2);background:var(--card2)}.grutop{display:flex;align-items:center;justify-content:space-between;gap:12px}.grutop b{font-size:var(--fs-lg);color:var(--red);line-height:1.2}.grubar .btn,.gfim .btn{min-height:44px}.grubar .note{margin:6px 0 10px}.grubar .note:last-of-type{margin:10px 0 0}
+.gpartes{display:flex;flex-wrap:wrap;gap:8px}.gpartes .chip{min-height:44px;padding:6px 15px;font:inherit;font-size:var(--fs-md);cursor:pointer;color:var(--ink)}.gpartes .chip[aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:#fff}.gpartes .chip[aria-pressed=true]::before{content:"\2713"}
+.gaviso{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--tint);line-height:1.4}.gavisos{margin:0}.gfim{margin:16px 0;text-align:center}.gerro{padding:24px 0;text-align:center}.gerro h1{font-size:var(--fs-h1);line-height:1.2}.gerro p{max-width:34em;margin:0 auto 20px}.gerro .btn{min-height:44px}
+body.emgrupo .ohctl{margin-bottom:18px}body.emgrupo #lsw,body.emgrupo[data-view=office] :is(#altrow,#hourseg,.dnav),.office.textogrupo :is(.pills,.ioh,.massword .seg,.iog:not(.in)),.office.textogrupo.sempriv .pdv{display:none}.office.textogrupo .iog.in>.iob>.iobi{border-left:0;padding-left:0;margin-left:0}
+.office.comparte [data-dono]{color:var(--soft)}.office.comparte .meu{color:var(--ink)}.office.comparte .vm.meu{color:var(--red)}.office.comparte :is(p,span,b,i).meu:not(.vm){background:var(--red-a);border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.office.comparte p.meu{position:relative}.office.comparte p.meu::before{content:"";position:absolute;left:-9px;top:0;bottom:0;width:3px;border-radius:2px;background:var(--red)}.office.comparte p.meu [data-dono]:not(.meu){background:var(--card)}.office.comparte .meu .meu{background:none}
+@media print{.grubar,.gfim{display:none!important}}
+/* the words of the saint under the saint of the day; the sheet of the images (imagem.js) */
+.santoc .frase{margin:6px 0 2px;font-size:var(--fs-md);line-height:1.4;color:var(--ink)}.santoc .frase q{font-style:italic;quotes:"“" "”"}.santoc .frase cite{display:block;margin-top:2px;font-style:normal;font-size:var(--fs-sm);color:color-mix(in srgb,var(--soft) 60%,var(--ink))}
+.frontal .imgb{position:absolute;display:inline-grid;place-items:center;left:calc(var(--pad) + 32px);top:6px;width:44px;height:44px;border-radius:50%;color:var(--p-soft)}.com-pintura .imgb{background:rgba(14,9,7,.66)}.frontal .volta{left:calc(var(--pad) + 80px)}.frontal .imgb svg{width:20px;height:20px}
+.imgk{display:flex;gap:8px;margin:0 -18px 12px;padding:2px 18px;overflow-x:auto;scrollbar-width:none}.imgk button{flex:none;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:var(--fs-sm);color:var(--soft)}.imgk [aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:#fff}
+@media (min-width:720px){.imgk{flex-wrap:wrap;justify-content:center}.frontal .imgb{left:auto;right:52px}.frontal .volta{left:auto;right:104px}}
+.imgz{display:flex;justify-content:center}.imgz[hidden]{display:none}.imgz canvas{display:block;max-width:100%;max-height:38vh;width:auto;height:auto;border-radius:6px;box-shadow:var(--sh1)}
+.imgm{margin:12px 0;padding:14px;text-align:center;border:1px solid var(--red-b);border-radius:var(--r2);background:var(--red-a)}
+.imgv{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin:0 0 12px}.imgv label{display:inline-flex;align-items:center;gap:8px}.imgv select{min-height:44px;min-width:72px;padding:4px 10px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r2)}
+.imgf .seg button{min-height:44px}.imgf .btn{min-height:44px}.imgf .btn[hidden]{display:none}.imgf .btn:disabled{opacity:.5}
+/* ---- the chant (canto.js): the fold, the staves, the controls ---- */
+.ptt{margin:.7rem 0 1rem}.ptt>summary{list-style:none;cursor:pointer}.ptt>summary::-webkit-details-marker{display:none}.ptt[open]>summary .ar{transform:rotate(225deg);margin-bottom:-4px}
+.pttb{padding:12px 0 2px}.ptts{margin:10px 0 4px}.pauta{display:block;overflow:visible;fill:var(--ink);font-family:var(--body);margin:0 0 6px;break-inside:avoid}
+.pauta .pau{stroke:var(--soft);stroke-opacity:.6;stroke-width:.8;fill:none}.pauta .bar{stroke:var(--ink);stroke-width:1.1;fill:none}.pauta .ep{stroke:var(--ink);stroke-width:1.3;fill:none}.pauta .ic{stroke:var(--ink);stroke-width:1;fill:none}
+.pauta .ac{stroke:var(--ink);stroke-width:1.4;fill:none;stroke-linejoin:round}.pauta .ini{font-family:var(--init);fill:var(--red)}.pauta .mod{font-family:var(--sc);fill:var(--red)}.pauta .sin{fill:var(--red)}.pauta .it{font-style:italic}
+.pauta .on{fill:var(--red);stroke:var(--red);stroke-width:3.4;stroke-linejoin:round}
+.pttc{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 10px;margin:12px 0}.pttc .btn{min-height:44px}.pttc .btn[hidden]{display:none}
+.ptn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:var(--fs-sm)}.ptn .ptl{padding:0 2px 0 14px;font-family:var(--sc);letter-spacing:.04em;color:var(--soft)}.ptn button{width:44px;height:44px;color:var(--red);font-size:1.25rem;line-height:1}.ptn button[disabled]{opacity:.35}.ptn b{min-width:2.9em;text-align:center;font-weight:600}
+.office .pttt{margin:14px 0 8px}.office .pttt p{margin:.3rem 0}.pth small{display:block;font-family:var(--body);font-weight:400;font-size:var(--fs-sm);letter-spacing:0;text-transform:none;color:var(--soft)}
+/* ---- listening (ouvir.js): the bar above the tabs, the paragraph of now ---- */
+.ouvb{position:fixed;left:0;right:0;bottom:0;z-index:44;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 8px calc(4px + var(--safe-b));background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(0,0,0,.4)}
+.ouvb button{min-width:48px;height:48px;display:grid;place-items:center;border-radius:12px;color:var(--ink);font-size:var(--fs-sm)}.ouvb button:hover{background:var(--red-a)}.ouvb .pl{width:52px;border-radius:50%;background:var(--fill);color:#fff}.ouvb .pl:hover{background:var(--deep)}
+@media (max-width:719px){.ouvb{bottom:calc(var(--tab) + var(--safe-b));padding-bottom:4px}body.tabs-hidden .ouvb{bottom:0;padding-bottom:calc(4px + var(--safe-b))}}
+body.ouvindo .backtop{display:none}body.ouvindo #app{padding-bottom:80px}
+.lendo{background:var(--red-a);border-radius:8px;box-shadow:0 0 0 6px var(--red-a)}
+.ouvs .fldl{margin-top:14px}.ouvs select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--ctl-r);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-base);padding:0 12px}
+@media print{.ouvb,.ptt{display:none!important}.lendo{background:none;box-shadow:none}}
 </style>
 </head>
 <body class="noanim">
@@ -1312,17 +1353,25 @@ html[data-mov=off] :is(.ct *,.ctpr i){transition:none}@media (prefers-reduced-mo
 <script src="office.js"></script>
 <script src="bible.js"></script>
 <script src="export.js"></script>
+<script src="livreto.js"></script>
 <script src="arte.js"></script>
 <script src="glossario.js"></script>
 <script src="intencoes.js"></script>
+<script src="tom.js"></script>
 <script src="ligacoes.js"></script>
 <script src="penitencia.js"></script>
+<script src="op.js"></script>
 <script src="motivos.js"></script>
 <script src="rezar.js"></script>
 <script src="callista.js"></script>
 <script src="contas.js"></script>
 <script src="guardar.js"></script>
 <script src="regra.js"></script>
+<script src="catec.js"></script>
+<script src="grupo.js"></script>
+<script src="imagem.js"></script>
+<script src="canto.js"></script>
+<script src="ouvir.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

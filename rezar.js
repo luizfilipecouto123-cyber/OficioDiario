@@ -26,7 +26,7 @@ window.DWRezar = X => {
     'jose-esposo-da-virgem-maria': ['novenas/5|Novena of St. Joseph', 'ladainhas/2|The Litany of Saint Joseph', 'oracoes/2|To Saint Joseph', 'meses/2|March: Saint Joseph'],
     'antonio-de-padua': ['novenas/9|Novena of St. Anthony'], 'andre-apostolo': ['novenas/0|St. Andrew Christmas Novena'],
     'miguel-gabriel-e-rafael-arcanjos': ['novenas/15|Novena of St. Michael', 'saomiguel|The Chaplet of Saint Michael', 'tradicoes/6|Saint Michael (29 September)'], 'miguel-arcanjo': ['novenas/15|Novena of St. Michael', 'saomiguel|The Chaplet of Saint Michael', 'tradicoes/6|Saint Michael (29 September)'],
-    'domingos-de-gusmao': ['dominicana/0|The Fifteen Tuesdays of Saint Dominic'], 'brigida-da-suecia': ['brigida|The Fifteen Prayers of Saint Bridget'], 'afonso-maria-de-ligorio': ['viasacra|The Way of the Cross'], efrem: ['oriente/2|The Prayer of Saint Ephrem'],
+    'domingos-de-gusmao': ['dominicana/0|The Fifteen Tuesdays of Saint Dominic', 'completas|Dominican Compline'], 'brigida-da-suecia': ['brigida|The Fifteen Prayers of Saint Bridget'], 'afonso-maria-de-ligorio': ['viasacra|The Way of the Cross'], efrem: ['oriente/2|The Prayer of Saint Ephrem'],
     bras: ['tradicoes/3|Saint Blaise (3 February)', ...AUX], jorge: AUX, pantaleao: AUX, 'vito-modesto-e-crescencia': AUX, cristovao: AUX, 'dionisio-e-companheiros': AUX, 'ciriaco-largo-e-esmaragdo': AUX, 'eustaquio-e-companheiros': AUX, gil: AUX, 'margarida-de-antioquia': AUX, 'catarina-de-alexandria': AUX, barbara: AUX
   };
   // the pages of a feast or of a day: not a saint's, and the title says so. An empty list: only the hymn, if it has one of its own
