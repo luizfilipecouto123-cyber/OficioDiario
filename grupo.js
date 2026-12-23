@@ -344,7 +344,7 @@ const Grupo = X => {
   // after the page of an Hour is drawn: outside a group, the button; in one, the line, the parts and the check of the text
   function hora(T) {
     T.dataset.saltf = OPT.psalter;
-    const c = $('#app .ohctl'); if (c) { c.insertAdjacentHTML('beforeend', `<button class="btn sm" data-grupo>${S.on ? LX('Show the code', 'Mostrar o código') : LX('Pray as a group', 'Rezar em grupo')}</button>`); c.querySelector('[data-grupo]').onclick = folha; }
+    const c = !S.on && $('#app .ohmb') || $('#app .ohctl'); if (c) { c.insertAdjacentHTML('beforeend', `<button class="btn sm" data-grupo>${S.on ? LX('Show the code', 'Mostrar o código') : LX('Pray as a group', 'Rezar em grupo')}</button>`); c.querySelector('[data-grupo]').onclick = folha; }
     if (!S.on) return;
     const x = S.x; T.classList.add('textogrupo'); T.classList.toggle('sempriv', !x.a.priv);
     if (c) c.insertAdjacentHTML('beforebegin', barra());

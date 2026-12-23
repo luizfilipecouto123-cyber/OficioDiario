@@ -285,7 +285,7 @@ window.DWContas = X => {
     page, alvo, hrefDe, continuarHoje,
     hrefHoje: () => '#/contas/rosario/' + HOJE(),
     botao: (k, i) => { const h = hrefDe(k, i); return h ? `<button class="btn sm solid" data-contas="${h}">${window.DWArt.icon('rosario', 18)} ${LX('Pray with the beads', 'Rezar com as contas')}</button>` : ''; },
-    cartao: (k, i, card) => { const h = k === 'rosario' && i != null && hrefDe(k, i); return h ? `<div class="devct">${card}<button class="ctgo" data-gt="${h}" data-cor="azul">${LX('Pray with the beads', 'Rezar com as contas')} ${SV.arrow}</button></div>` : card; },
+    cartao: (k, i, card) => { const h = k === 'rosario' && i != null && hrefDe(k, i); return h ? card.replace(/#\/dev\/rosario(\/\d)?/g, h) : card; },   // one card for the Rosary: it opens the beads, and the whole text is one tap further
     busca: () => Object.keys(NOME).map(k => ['#/contas/' + k, NOME[k][0], NOME[k][1]]),
     nome: k => NOME[k] ? FX(NOME[k][0]) : k,
     pagina: k => NOME[k] && NOME[k][2]

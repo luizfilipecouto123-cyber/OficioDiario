@@ -145,7 +145,7 @@ window.DWOuvir = X => {
     if (P && !P.root.isConnected) fecha();
     const T = $('#officeText'); if (!T || $('#ouvBtn') || !/^(office|text|dev|bib|missa|mart|med|sobre|hymns)$/.test(document.body.dataset.view || '')) return;
     const b = document.createElement('button'); b.type = 'button'; b.id = 'ouvBtn'; b.className = 'btn sm'; b.innerHTML = ic('<path d="M4 9.5v5h3.6L13 19V5L7.6 9.5z"/><path d="M16 8.6a5 5 0 0 1 0 6.8M18.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>').replace(/"22"/g, '"18"') + ' ' + LX('Listen', 'Ouvir'); b.onclick = comeca;
-    let c = $('#app .ohctl'); if (!c) { c = document.createElement('div'); c.className = 'ohctl'; T.before(c); } c.appendChild(b);
+    let c = $('#app .ohctl'); if (!c) { c = document.createElement('div'); c.className = 'ohctl'; T.before(c); } c.insertBefore(b, c.querySelector('[data-mais]'));
     const n = document.createElement('p'); n.className = 'note center ouvn'; n.hidden = true; n.textContent = NOTA(); c.after(n);
   }
   // also when a page fills itself a moment after it opened
