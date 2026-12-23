@@ -804,7 +804,7 @@ p.colp{margin:0 0 .7em;line-height:1.4}p.colp i.lsw{display:inline-block;width:1
 .placa>span{flex:1;min-width:0}
 
 /* 4. as Horas: uma lista só, na ordem do dia */
-.sect .anel{display:flex;align-items:center;gap:9px;color:var(--soft);--art-gold:var(--ouro)}
+:is(.sect,.label) .anel{display:flex;align-items:center;gap:9px;color:var(--soft);--art-gold:var(--ouro)}
 .sect .anel .dwart{width:34px}
 @media (min-width:720px){
   .frontal{padding-top:26px;padding-bottom:28px;grid-template-rows:auto auto 1fr}.frontal .arte{grid-row:1/4;grid-column:2;width:264px;align-self:center}.frontal h1,.frontal .grau{grid-column:1}.frontal:has(.fav){padding-top:26px}.frontal .fav{left:auto;right:8px}}
@@ -875,7 +875,6 @@ html[data-mov=off] *,html[data-mov=off] *::before,html[data-mov=off] *::after,ht
 .frontal .volta{position:absolute;left:calc(var(--pad) + 34px);top:8px;min-height:40px;padding:0 14px;border:1px solid color-mix(in srgb,var(--fio) 45%,transparent);border-radius:999px;color:var(--p-ink);font-size:var(--fs-sm)}
 .frontal .icosp{width:16px;flex:none}
 .prim{display:flex;align-items:center;gap:4px;margin:0 0 4px;font-size:var(--fs-md);line-height:1.3}.prim a{flex:1;padding:12px 0}.prim .ib{color:var(--soft)}
-#santo{min-height:96px}
 #santo .saintl .sn{min-height:44px}#santo .saintl .sn small{font-family:var(--body);letter-spacing:0;font-size:var(--fs-sm)}#santo .saintl .sn span{font-size:1.3rem;font-weight:700;line-height:1.15}
 .lk62{min-height:32px}
 .dprog{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin:8px 0 0;font-size:var(--fs-sm);color:var(--soft)}
@@ -919,7 +918,7 @@ h1:focus,.ohead .nm:focus{outline:none}
 .label,.sect{display:flex;align-items:center;gap:10px;margin:34px 0 12px;font-family:var(--sc);font-weight:500;font-size:var(--fs-lg);line-height:1.2;letter-spacing:.07em;text-transform:none;color:var(--red)}
 .label::before,.sect::before{content:"";order:1;flex:none;width:7px;height:7px;transform:rotate(45deg);background:var(--fill);box-shadow:0 0 0 1.5px var(--card),0 0 0 2.5px var(--gold)}
 .label::after,.sect::after{content:"";order:2;flex:1;min-width:12px;height:1px;background:linear-gradient(90deg,var(--gold),color-mix(in srgb,var(--gold) 25%,transparent))}
-.sect .anel{order:3;font-family:var(--body);font-weight:400;letter-spacing:0;font-size:var(--fs-md)}
+:is(.sect,.label) .anel{order:3;font-family:var(--body);font-weight:400;letter-spacing:0;font-size:var(--fs-md)}
 /* cards and leaves */
 .devs{display:grid;gap:12px}
 .dev{display:flex;align-items:center;gap:13px;width:100%;min-width:0;min-height:62px;padding:10px 14px;text-align:left;color:var(--ink)}
@@ -954,7 +953,7 @@ h1:focus,.ohead .nm:focus{outline:none}
 .nove .f{background:var(--dcx);box-shadow:none}
 .nove .h{background:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 32%,transparent)}
 /* the saint of the day: his own card, in the colour of his day */
-#santo{min-height:150px}
+#santo{min-height:112px}
 .santoc{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;margin-top:16px;padding:16px 16px 16px 20px;border:1px solid color-mix(in srgb,var(--dc) 40%,var(--line));position:relative;overflow:hidden;border-radius:var(--r2);box-shadow:var(--sh1);background:linear-gradient(105deg,color-mix(in srgb,var(--dc) 20%,var(--card2)),var(--card2) 76%)}
 .santoc[data-cor=s-whitem],.santoc[data-cor=s-white]{background:linear-gradient(105deg,color-mix(in srgb,var(--dc) 18%,var(--card)),var(--card) 66%)}
 /* my intentions: the page, and the list in the fold of an Hour */
@@ -1174,7 +1173,7 @@ footer.foot{color:var(--soft)}footer.foot::before{content:"";display:block;width
 @media (min-width:720px){.pano{min-height:172px;padding-right:calc(var(--pad) + 190px)}.pano .oart:not(.a-vela,.a-i,.a-anel){width:172px}.calhd.pano{flex-direction:column}}
 @media print{.pano{margin:0 0 12pt;padding:0;min-height:0;background:none;color:#000}.pano::before,.pano::after,.oart,.abre .ceu{display:none!important}.pano .nm,.pano .of,.pano .rk,.pano .dt,.sobh .sobep,.sobh .sobsp,.sobh .sobrk{color:#000}.abre,.abre h1,.abre .grau{color:#000}}
 @media (min-width:720px){.frontal .volta{left:auto;right:60px}}
-.sect .anel{white-space:nowrap}
+:is(.sect,.label) .anel{white-space:nowrap}
 
 /* ---- the Hours of the day: Mattins and Evensong; Terce, Sext and None; Compline ---- */
 .horas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
@@ -1340,6 +1339,11 @@ body.ouvindo .backtop{display:none}body.ouvindo #app{padding-bottom:80px}
 @media print{.ouvb,.ptt{display:none!important}.lendo{background:none;box-shadow:none}}
 .ctint>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;list-style:none}.ctint>summary::-webkit-details-marker{display:none}.ctint>summary::after{content:"";width:8px;height:8px;margin:0 4px 4px auto;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}.ctint[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .ohmais{margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card2)}.ohmais[hidden]{display:none}.ohmb{display:flex;flex-wrap:wrap;gap:8px}.ohmais .btn{min-height:44px}.ohmais .alts:empty{display:none}[data-mais] .seta{display:inline-block;width:7px;height:7px;margin:0 2px 3px 4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}[data-mais][aria-expanded=true] .seta{transform:rotate(-135deg);margin-bottom:-2px}
+.santoc .saintl{padding-right:26px}.santoc .sn::after{content:"";position:absolute;inset:0}.santoc :is(.lk62,.patrd button){position:relative;z-index:1}.santoc>.vai{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--dcx)}.santoc>.vai svg{display:block}
+.frontal .mais.pq{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px}
+.mth.now .mhd .tpo{color:#fffaf0;opacity:.85}
+@media(max-width:560px){.abre~.ohctl{padding-left:0;justify-content:center}.ohctl .btn.sm{padding-inline:11px}}
+.panel .ln small{display:block;color:var(--soft);font-size:var(--fs-sm);line-height:1.3}#sedesBtn{--lc:var(--il-terra)}.sedes{display:grid;gap:10px}.office .sedes a.hop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card2);color:var(--ink);text-decoration:none}.sedes .hop b{display:block;color:var(--red)}.sedes .hop small{color:var(--soft);font-size:var(--fs-sm)}.sedes .hop svg{flex:none;color:var(--red)}
 </style>
 </head>
 <body class="noanim">

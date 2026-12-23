@@ -1,5 +1,5 @@
 // Short ways between things the site already has. Called by app.js (LIG), which hands in what is needed (X), so this file repeats none of it:
-// window.DWLig(X) gives {ciclo, favHoje, folha, oriente, encher}. Nothing is kept here: no key of its own in localStorage.
+// window.DWLig(X) gives {semana, ano, favHoje, folha, oriente, encher}. Nothing is kept here: no key of its own in localStorage.
 window.DWLig = X => {
   'use strict';
   const { E, $, esc, LX, SV, OPT, withOpt, isToday, devRow, devSet, assuntoDe, favAll, favCards, asksL, asks, openSheet, enhance, MEDLOAD, medDe, medP, medRef } = X;
@@ -9,11 +9,12 @@ window.DWLig = X => {
   // ---------- Today: the week of the Psalter and the year ----------
   // The book does not number the weeks: the number is ours, and "of 7" keeps it apart from the four weeks of the Liturgy of the Hours.
   // It is silent when the Psalms are not those of the course. The monthly Psalter follows the date even on a feast; the 31st repeats the 30th.
-  function ciclo(d) {
-    const [y, w] = withOpt(false, () => [E.litYear(d), E.psalterWeek(d)]), n = Math.min(d.getUTCDate(), 30);
+  function semana(d) {
+    const w = withOpt(false, () => E.psalterWeek(d)), n = Math.min(d.getUTCDate(), 30);
     const ps = OPT.psalter === '30day' ? LX(`Psalter: day ${n} of the month`, `Saltério: dia ${n} do mês`) : w.n && !w.own ? LX(`Psalter: week ${w.n} of 7`, `Saltério: semana ${w.n} de 7`) : '';
-    return `<span class="ciclo">${ps ? ps + ' · ' : ''}${LX('Year', 'Ano')} ${y.abc} | ${y.wk}</span>`;
+    return ps ? `<span class="ciclo">${ps}</span>` : '';
   }
+  const ano = d => { const y = withOpt(false, () => E.litYear(d)); return `${LX('Year', 'Ano')} ${y.abc} | ${y.wk}`; };   // beside the readings, which follow it
 
   // ---------- Today: the favourites at hand ----------
   // Not here: the days kept (they are of another date), and the Mass, the Martyrology and the Meditation of the day (their cards stand just below).
@@ -102,5 +103,5 @@ window.DWLig = X => {
       z.innerHTML = `<h3 class="sub">${esc(LX(m.t[0], m.t[1]))}</h3>${medP(m)}<p class="srcp">${esc(medRef(m))}</p>`; enhance(z);
     }));
   }
-  return { ciclo, favHoje, folha, oriente, encher };
+  return { semana, ano, favHoje, folha, oriente, encher };
 };
