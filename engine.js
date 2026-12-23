@@ -269,7 +269,8 @@ function celebration(d) {
     if (v.sim) res.sanct = Object.assign({}, best, { prec: v.p });
     else if (v.com) res.commemorations.push(best); // commemoration in privileged seasons
   }
-  for (const c of cands) if (c !== best && c.prec <= 10 && !res.commemorations.includes(c) && (!res.sanct || res.sanct.title !== c.title)) res.commemorations.push(c);
+  // Universal Norms, n. 60: what is overcome by a solemnity, a Sunday or a feast is omitted that year; only beside a memorial or on a day of Lent or of its like is another commemorated
+  if ((res.sanct ? res.sanct.prec : t.prec) >= 9) for (const c of cands) if (c !== best && c.prec <= 10 && !res.commemorations.includes(c) && (!res.sanct || res.sanct.title !== c.title)) res.commemorations.push(c);
   res.prec = res.sanct ? res.sanct.prec : t.prec;
   res.name = res.sanct ? titleCase(res.sanct.title) : t.name;
   res.rank = res.sanct ? res.sanct.rank : (t.sanctEntry ? t.sanctEntry.rank : rankOfTemporal(t));
@@ -528,12 +529,13 @@ function obsBR(d, c, t, f, w, m, day, sol) {
   const hdo = (m === 12 && day === 25) || (m === 1 && day === 1) || (m === 12 && day === 8) || iso(d) === iso(f.corpus) || (m === 11 && day === 1 && w === 6); // All Saints on its own Saturday, before All Souls on the Sunday
   if (w === 0) out.push({ k: 'mass', t: 'Domingo: participar da Missa, no dia ou na tarde de sábado.' });
   else if (hdo) out.push({ k: 'mass', t: 'Dia de preceito no Brasil: participar da Missa, no dia ou na tarde da véspera.' });
+  // The signs say the law of the Code (can. 1250 to 1252), by the user's word; the sheet (penitencia.js) adds what the conference allows.
   // CNBB, complementary legislation to can. 1251 and 1253: on Ash Wednesday and Good Friday the faithful may exchange the abstinence (not the fast); on every other Friday, Lent's too, meat, another food or another penance
-  if (t.ashwed || /Good Friday/.test(t.name)) out.push({ k: 'fast', t: 'Jejum (dos 18 aos 59 anos) e abstinência de carne (a partir dos 14 anos) ou outra penitência em lugar da abstinência, conforme a CNBB.' });
+  if (t.ashwed || /Good Friday/.test(t.name)) out.push({ k: 'fast', t: 'Jejum (dos 18 aos 59 anos) e abstinência de carne (a partir dos 14 anos).' });
   else if (t.triduum && w === 6) out.push({ k: 'fast', voto: true, t: 'Recomenda-se o jejum pascal até a Vigília da Páscoa.' });
-  else if (w === 5 && (t.lent || t.passiontide) && !sol) out.push({ k: 'abstain', t: 'Sexta-feira da Quaresma: abstinência de carne (a partir dos 14 anos) ou outra penitência em seu lugar, conforme a CNBB.' });
+  else if (w === 5 && (t.lent || t.passiontide) && !sol) out.push({ k: 'abstain', t: 'Sexta-feira da Quaresma: abstinência de carne (a partir dos 14 anos).' });
   else if (w === 5 && sol) out.push({ k: 'none', t: t.easter && t.octave ? 'Oitava da Páscoa: não há abstinência de sexta-feira.' : 'Solenidade: não há abstinência de sexta-feira.' });
-  else if (w === 5) out.push({ k: 'penance', t: 'Dia de penitência: abstinência de carne ou outra penitência, conforme a CNBB.' });
+  else if (w === 5) out.push({ k: 'penance', t: 'Sexta-feira, dia de penitência: abstinência de carne (a partir dos 14 anos).' });
   if (t.ember) out.push({ k: 'ember', t: 'Têmporas (nas datas do calendário de 1962): dia tradicional de jejum e oração.' });
   if (t.litMaior) out.push({ k: 'rogation', t: 'Rogações maiores (Ladainha Maior), no dia de São Marcos: procissão com a Ladainha de Todos os Santos, pelos frutos da terra.' });
   else if (t.rogation) out.push({ k: 'rogation', t: 'Rogações menores: dia tradicional de oração pelas colheitas, antes da Ascensão.' });

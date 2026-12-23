@@ -102,7 +102,7 @@ window.DWRezar = X => {
     const mais = L.slice(5).join('');
     return `<h2 class="sec">${TIT[q]()}</h2>` + L.slice(0, 5).join('') + (mais ? `<details class="rezmais"${ABERTO === id ? ' open' : ''}><summary>${LX('More', 'Mais')}</summary>${mais}</details>` : '');
   }
-  const vista = h => /<a class="lnk" style="text-/.test(h);
+  const vista = h => /<a class="lnk" data-volta/.test(h); // a line with its name (vaga has none and is hidden)
   function bloco(id) { const h = dentro(id); return h ? `<section class="rezar xskip" data-rez="${id}"${E.D.dev ? '' : ' data-espera'}${vista(h) ? '' : ' style="display:none"'}>${h}</section>` : ''; }
   return {
     tempo: slug => TEMPO[slug] ? bloco('t|' + slug) : '',

@@ -8,15 +8,17 @@
   // ---------- the law of today ----------
   const CIC = n => [`Code of Canon Law, can. ${n[0]}`, `Código de Direito Canônico, cân. ${n[1]}`], CNBB = 'CNBB, legislação complementar aos cân. 1251 e 1253';
   const com = (n, en, pt) => { const c = CIC(n); return [c[0] + (en ? '; ' + en : ''), c[1] + (pt ? '; ' + pt : '')]; };
-  const SEXTA = 'Hoje obriga a penitência; a forma é à sua escolha: abster-se de carne ou de outro alimento, ou praticar outra penitência, sobretudo uma obra de caridade ou de piedade.';
+  // Brazil, by the user's word (22 December 2026): the law is told as Rome gives it, the Code; what can. 1251 and 1253 leave to the bishops' conference comes after it
+  const TROCA = ' O Código de Direito Canônico permite à Conferência dos Bispos admitir outra penitência em lugar da abstinência; no Brasil, segundo a CNBB, vale qualquer forma de penitência, sobretudo obra de caridade ou de piedade.';
+  const SEXTA = 'Hoje, sexta-feira, a lei da Igreja pede abstinência de carne (a partir dos 14 anos).' + TROCA;
   const LEI = {
     // can. 1251 (both days), 1252 (ages: 14 completed; from 18 to the beginning of the 60th year); Paenitemini III, 2 (one full meal, some food morning and evening);
     // the two smaller meals: USCCB, "Fast & Abstinence"; the exchange in Brazil: CNBB on can. 1251 and 1253, which speaks of abstinence only
     cinzas: { t: ['Today fasting (18 to 59) and abstinence from meat (14 and over) are of obligation. To fast is to take one full meal, and two smaller meals that together do not equal a full meal.',
-      'Hoje obrigam o jejum (dos 18 aos 59 anos) e a abstinência de carne (a partir dos 14). Jejuar é fazer uma só refeição completa, com algum alimento de manhã e à noite. No Brasil, a abstinência pode ser trocada por outra prática de penitência, caridade ou piedade, sobretudo pela participação na liturgia do dia; a norma não fala em trocar o jejum.'],
+      'Hoje obrigam o jejum (dos 18 aos 59 anos) e a abstinência de carne (a partir dos 14). Jejuar é fazer uma só refeição completa, com algum alimento de manhã e à noite. O Código de Direito Canônico permite à Conferência dos Bispos admitir outra penitência; no Brasil, segundo a CNBB, só a abstinência pode ser trocada, e não o jejum.'],
       src: com(['1251–1252', '1251 e 1252'], 'USCCB, “Fast & Abstinence”', 'Paenitemini, III; ' + CNBB) },
     // can. 1251; USCCB, "Fast & Abstinence". Brazil: CNBB on can. 1251 and 1253: any Friday, meat or another food, or another penance, with no exception for Lent
-    quaresma: { t: ['Today abstinence from meat is of obligation (14 and over).', 'Sexta-feira da Quaresma: abstinência de carne (a partir dos 14 anos) ou outra penitência em seu lugar, conforme a CNBB.'],
+    quaresma: { t: ['Today abstinence from meat is of obligation (14 and over).', 'Hoje, sexta-feira da Quaresma, a lei da Igreja pede abstinência de carne (a partir dos 14 anos).' + TROCA],
       src: com(['1251–1252', '1251 a 1253'], 'USCCB, “Fast & Abstinence”', CNBB) },
     // ordinariate.net/ember-days: the Ember Fridays, but for that of Whitsun Week. Not the law in Brazil: the words of any Friday
     temporas: { t: ['Today abstinence from meat is of obligation in the Ordinariate (14 and over): it is an Ember Friday.', SEXTA], src: ['Ordinariate of the Chair of Saint Peter, “Ember Days”', com(['', '1250 a 1253'], '', CNBB)[1]] },

@@ -133,7 +133,7 @@ A.pentecostes = o => {
   s += wing(-1) + wing(1);
   s += F(circ(100, 131, 19)) + L('M100 150V140M81 131H91M119 131H109', 'style="stroke:var(--art-gold,var(--gold,currentColor))" stroke-width="2.6"') + (S ? '' : L(circ(100, 131, 16.4), 'stroke-opacity=".5"'));
   s += F('M100 80C80 88 80 110 92 120C90.5 123 90.5 128 92.5 131.5C94 134.5 97 136 98 137L100 143.5L102 137C103 136 106 134.5 107.5 131.5C109.5 128 109.5 123 108 120C120 110 120 88 100 80Z') + (S ? '' : L('M94 94Q100 99 106 94M92 103Q100 109 108 103M94 112Q100 117 106 112', 'stroke-opacity=".6"'));
-  const m = S ? 5 : 7; for (let i = 0; i < m; i++) { const u = (i / (m - 1) - .5) * 2; s += flame(100 + u * 76, 190 - 20 * u * u, S ? 26 : 22, 0); }
+  const m = S ? 5 : 7; for (let i = 0; i < m && !o.sem; i++) { const u = (i / (m - 1) - .5) * 2; s += flame(100 + u * 76, 190 - 20 * u * u, S ? 26 : 22, 0); }
   return s;
 };
 // parra
@@ -205,6 +205,126 @@ A.eucaristia = o => {
   return s;
 };
 
+// ---- festas com desenho próprio
+const GS = w => `stroke-width="${w}" style="stroke:var(--art-gold,var(--gold,currentColor))"`; // traço de ouro
+// Santíssima Trindade: três anéis iguais entrelaçados (cada um passa por cima do seguinte)
+A.trindade = o => {
+  const S = o.small, r = 40, c = [-90, 30, 150].map(a => [100 + 31 * cos(a), 106 + 31 * sin(a)]), w = S ? 13 : 11;
+  const arc = (i, a, b) => { const p = []; for (let k = 0; k <= 10; k++) { const t = a + (b - a) * k / 10; p.push([c[i][0] + r * cos(t), c[i][1] + r * sin(t)]); } return smooth(p); };
+  const tube = d => `<path class="a-o" d="${d}" stroke-width="${w}" stroke-linecap="butt"/><path class="a-o" d="${d}" stroke-width="${f(w - (S ? 5.6 : 3.4))}" stroke-linecap="butt" style="stroke:var(--art-gold,var(--gold,#fff))"/>`;
+  let s = rays(100, 106, 80, 93, S ? 12 : 36, 0, 360 - 360 / (S ? 12 : 36), 86);
+  for (let i = 0; i < 3; i++) s += tube(arc(i, 0, 360));
+  // onde o anel i cruza o seguinte: no ponto de fora ele passa por cima
+  for (let i = 0; i < 3; i++) { const n = c[(i + 1) % 3], mx = (c[i][0] + n[0]) / 2, my = (c[i][1] + n[1]) / 2, dx = n[0] - c[i][0], dy = n[1] - c[i][1], D = Math.hypot(dx, dy), h = Math.sqrt(r * r - D * D / 4);
+    const X = [1, -1].map(q => [mx + q * h * dy / D, my - q * h * dx / D]).sort((a, b) => Math.hypot(b[0] - 100, b[1] - 106) - Math.hypot(a[0] - 100, a[1] - 106))[0], t = Math.atan2(X[1] - c[i][1], X[0] - c[i][0]) / R; s += tube(arc(i, t - 17, t + 17)); }
+  return s;
+};
+// Sagrado Coração: o coração em chamas, coroado de espinhos, com a chaga e a cruz
+A.coracao = o => {
+  const S = o.small; let s = rays(100, 112, 72, 88, S ? 13 : 32, -215, 35, 78);
+  s += flame(100, 74, 46) + flame(84, 78, 28, 0) + flame(116, 78, 28, 0) + F('M97 18H103V32H115V38H103V62H97V38H85V32H97Z');
+  s += F('M100 174C70 152 46 130 46 102C46 82 60 70 76 70C88 70 96 77 100 87C104 77 112 70 124 70C140 70 154 82 154 102C154 130 130 152 100 174Z');
+  const y = x => 112 + 7 * Math.sin((x - 48) * 6 * R), P = g => { const p = []; for (let i = 0; i <= 24; i++) { const x = 48 + 104 * i / 24; p.push([x, 113 + g * 5 * sin(i * 60) + 8 * sin(180 * i / 24)]); } return smooth(p); };
+  s += L(P(1), `stroke-width="${S ? 4.4 : 2.8}"`) + L(P(-1), `stroke-width="${S ? 4.4 : 2.8}"`);
+  for (let i = 1; i < (S ? 7 : 12); i++) { const x = 48 + 104 * i / (S ? 7 : 12), b = 113 + 8 * sin(180 * (x - 48) / 104), q = i % 2 ? -1 : 1; s += L(seg(x, b, x + 5 * q, b + 13 * q)); }
+  s += L('M114 136L128 146', GS(S ? 5 : 3.4)) + O('M116 142C114 148 113 150 113 153A3.4 3.4 0 0 0 119.800 153C119.800 150 118 147 116 142Z');
+  return s;
+};
+// Cristo Rei: a coroa sobre o orbe com a cruz
+A.rei = o => {
+  const S = o.small; let s = rays(100, 66, 52, 65, S ? 11 : 23, -190, 10, 58);
+  s += F(circ(100, 142, 42)) + F('M58.600 135C82 145 118 145 141.400 135L141.400 147C118 157 82 157 58.600 147Z') + L('M95 101V139M105 101V139', 'stroke-opacity=".8"') + (S ? '' : [70, 85, 100, 115, 130].map(x => O(circ(x, 148.6 - Math.abs(x - 100) * .09, 2.4))).join(''));
+  s += crown(100, 86, 84, 52) + O(pattee(100, 20, 11, .42)) + L(ell(100, 87, 41, 6), 'stroke-opacity=".6"');
+  return s;
+};
+// Candelária: a vela acesa, luz para alumiar as nações, com as duas rolas da oferta
+A.candelaria = o => {
+  const S = o.small; let s = rays(100, 46, 32, 44, S ? 11 : 25, -210, 30, 38) + F('M91 164V68Q100 62 109 68V164Z') + L(seg(100, 66, 100, 58)) + flame(100, 60, 34) + L('M91 82Q95 92 97 82', 'stroke-opacity=".7"');
+  s += F('M72 164H128Q124 176 110 178V184H90V178Q76 176 72 164Z') + F('M78 184H122V191H78Z');
+  const dove = q => { const X = x => f(100 + q * (x - 100)); return F(`M${X(26)} 128C${X(22)} 116 ${X(34)} 108 ${X(43)} 115C${X(49)} 121 ${X(52)} 128 ${X(62)} 132C${X(70)} 136 ${X(76)} 142 ${X(86)} 156C${X(74)} 156 ${X(66)} 160 ${X(56)} 160C${X(38)} 160 ${X(28)} 146 ${X(26)} 128Z`) + F(`M${X(42)} 134C${X(54)} 130 ${X(68)} 138 ${X(78)} 152C${X(64)} 154 ${X(48)} 150 ${X(42)} 134Z`) + L(`M${X(26)} 124L${X(18)} 127L${X(26)} 130`) + O(circ(+X(33), 120, S ? 2.6 : 1.8)) + (S ? '' : L(`M${X(50)} 139C${X(58)} 141 ${X(66)} 146 ${X(71)} 151M${X(47)} 144C${X(54)} 148 ${X(60)} 151 ${X(65)} 152`, 'stroke-opacity=".6"')) + L(`M${X(48)} 160L${X(46)} 169M${X(56)} 160L${X(56)} 169`); };
+  return s + dove(1) + dove(-1) + L('M24 170H72M128 170H176', 'stroke-opacity=".6"');
+};
+// Batismo do Senhor: a pomba sobre as águas
+A.batismo = o => {
+  const S = o.small, wave = (y, x0, n, w, a) => { let d = `M${x0} ${y}`; for (let i = 0; i < n; i++) d += `q${w / 4} -9 ${w / 2} 0t${w / 2} 0`; return L(d, a); };
+  let s = rays(100, 60, 58, 74, S ? 11 : 27, 20, 160, 66);
+  s += '<g transform="translate(28 -8) scale(.72)">' + A.pentecostes({ small: S, sem: 1 }) + '</g>';
+  s += wave(142, 20, 4, 40, `stroke-width="${S ? 4 : 2.4}"`) + wave(156, 10, 5, 36) + wave(170, 20, 4, 40, `stroke-width="${S ? 4 : 2.4}"`) + (S ? '' : wave(184, 34, 3, 44, 'stroke-opacity=".6"'));
+  return s;
+};
+// Transfiguração: a glória sobre o monte
+A.transfiguracao = o => {
+  const S = o.small; let s = rays(100, 74, 58, 72, S ? 13 : 33, -205, 25, 65);
+  s += F('M100 20C130 44 130 100 100 128C70 100 70 44 100 20Z') + (S ? '' : L('M100 28C123 50 123 95 100 119C77 95 77 50 100 28Z', 'stroke-opacity=".6"')) + O(star(100, 74, [38, 16, 28, 16], 6, 8));
+  s += F('M8 186C24 170 34 148 46 146C56 146 62 160 72 168L58 188H8Z') + F('M192 186C176 170 166 148 154 146C144 146 138 160 128 168L142 188H192Z') + F('M40 190C62 170 78 134 100 126C122 134 138 170 160 190Z');
+  return s + (S ? '' : L('M100 134C96 148 86 162 78 176M108 146C112 158 118 168 126 178M46 154C44 164 38 172 32 180M154 154C156 164 162 172 168 180', 'stroke-opacity=".6"'));
+};
+// Santa Cruz: a cruz gemada, gloriosa
+A.cruz = o => {
+  const S = o.small; let s = rays(100, 82, 40, 74, S ? 12 : 36, 5, 355, 62);
+  s += F(circ(100, 82, 46)) + L(circ(100, 82, 40), 'stroke-opacity=".5"') + F('M92 14H108V66H156V82H108V178H92V82H44V66H92Z') + L('M96 18V174M104 18V174', 'stroke-opacity=".35"');
+  s += [[100, 26], [100, 46], [100, 104], [100, 126], [100, 148], [100, 168], [56, 74], [76, 74], [124, 74], [144, 74]].map(([x, y]) => O(circ(x, y, S ? 3.6 : 3))).join('') + O(star(100, 74, 11, 5, 4));
+  return s + F('M68 178H132L140 190H60Z');
+};
+// Dedicação de uma igreja
+A.igreja = o => {
+  const S = o.small; let s = O(pattee(100, 18, 11, .36)) + F('M80 64L100 30L120 64Z') + F('M80 64H120V104H80Z') + F('M91 98V82A9 9 0 0 1 109 82V98Z');
+  s += F('M24 128L100 96L176 128Z') + F('M32 128H168V184H32Z') + F(circ(100, 113, 7)) + F('M86 184V154A14 14 0 0 1 114 154V184Z') + L('M100 141V184', 'stroke-opacity=".7"');
+  s += [46, 62, 124, 140].map(x => F(`M${x} 170V148A7 7 0 0 1 ${x + 14} 148V170Z`)).join('') + F('M20 184H180V192H20Z');
+  return s + (S ? '' : L('M84 70H116M30 134H170', 'stroke-opacity=".6"')) + O(circ(96, 164, 1.8)) + O(circ(104, 164, 1.8));
+};
+// duas asas grandes, para os Anjos
+function asas(x, y, S) { let s = ''; [-1, 1].forEach(q => { const D = a => q > 0 ? a : 180 - a, n = S ? 6 : 9;
+  for (let i = 0; i < n; i++) { const u = i / (n - 1), px = x + q * (12 + 34 * (1 - u)), py = y - 26 * (1 - u) + 16 * u; s += leaf(px, py, D(-58 + 118 * u), 62 - 26 * u, S ? 15 : 11.5, { p: 1.7, bend: q * 20, norib: S }); }
+  for (let i = 0; i < n - 2; i++) { const u = i / (n - 3), px = x + q * (10 + 28 * (1 - u)), py = y - 20 * (1 - u) + 12 * u; s += leaf(px, py, D(-50 + 104 * u), 32 - 9 * u, S ? 13 : 10, { p: 1.5, bend: q * 14, norib: 1 }); } }); return s; }
+// São Miguel e os Arcanjos: a espada entre as asas
+A.arcanjos = o => {
+  const S = o.small; let s = rays(100, 34, 26, 38, S ? 9 : 19, -200, 20, 32) + asas(100, 90, S);
+  s += F('M94 66H106V166L100 188L94 166Z') + L('M100 72V172', 'stroke-opacity=".6"') + F('M72 58Q100 66 128 58V66Q100 74 72 66Z') + F('M95.500 34H104.500V60H95.500Z') + (S ? '' : L('M96 41H104M96 47H104M96 53H104', 'stroke-opacity=".7"')) + O(circ(100, 28, 7)) + O(circ(72, 62, 3.4)) + O(circ(128, 62, 3.4));
+  return s;
+};
+// Santos Anjos da Guarda: as asas, o nimbo e a estrela
+A.anjos = o => { const S = o.small; return rays(100, 70, 34, 46, S ? 11 : 25, -200, 20, 40) + asas(100, 104, S) + F(circ(100, 70, 26)) + L(circ(100, 70, 21), 'stroke-opacity=".6"') + O(star(100, 70, [17, 11], 4, 8)) + F('M92 98Q100 94 108 98C112 124 116 148 122 172Q100 182 78 172C84 148 88 124 92 98Z') + (S ? '' : L('M96 104C95 126 93 148 90 172M104 104C105 126 107 148 110 172', 'stroke-opacity=".6"')); };
+// São João Batista: a cruz de cana com a bandeirola, e a concha
+A.batista = o => {
+  const S = o.small; let s = rays(100, 44, 26, 40, S ? 9 : 19, -190, 10, 34);
+  s += F('M96.500 18H103.500V188H96.500Z') + F('M76 40H124V47H76Z') + (S ? '' : L('M96.500 78H103.500M96.500 116H103.500M96.500 154H103.500'));
+  s += F('M103 58C122 50 138 70 164 60C160 72 160 78 166 88C140 98 124 78 103 86Z') + F('M166 88C158 92 152 92 146 90L150 104L158 97L168 103Z') + L('M110 66C124 60 138 78 156 70M110 76C124 70 138 88 156 80', 'stroke-opacity=".6"');
+  const sh = [100, 150]; s += F('M62 122C50 124 44 136 48 150C52 164 64 172 74 176L70 184H100L96 176C108 172 118 164 122 150C126 136 120 124 108 122C98 112 72 112 62 122Z') + [-52, -28, 0, 28, 52].map(a => L(`M85 176Q${f(85 + 24 * sin(a))} ${f(158 - 14 * cos(a))} ${f(85 + 44 * sin(a))} ${f(168 - 50 * cos(a))}`, 'stroke-opacity=".7"')).join('');
+  return s + [[132, 142], [140, 156], [130, 168]].map(([x, y]) => O(`M${x} ${y - 7}C${x - 6} ${y + 2} ${x - 4} ${y + 7} ${x} ${y + 7}S${x + 6} ${y + 2} ${x} ${y - 7}Z`)).join('');
+};
+// São José: a vara florida e o esquadro
+A.jose = o => {
+  const S = o.small, w = `stroke-width="${S ? 6 : 4.4}"`; let s = F('M34 104H46V172H128V184H34Z') + (S ? '' : L('M46 116H40M46 128H38M46 140H40M46 152H38M60 172V178M74 172V180M88 172V178M102 172V180M116 172V178', 'stroke-opacity=".7"')) + L('M46 130L88 172', 'stroke-opacity=".6"');
+  s += L('M104 194C103 156 104 116 108 78', w) + leaf(104, 150, -28, 40, 12, { bend: -30 }) + leaf(104, 136, -150, 38, 12, { bend: 30 }) + L('M106 112C118 104 128 96 136 84M106 100C96 92 88 84 82 70', `stroke-width="${S ? 4 : 2.6}"`);
+  return s + lily(82, 72, -116, .84, S) + lily(136, 86, -52, .84, S) + lily(108, 78, -88, 1.06, S);
+};
+// Todos os Santos: os nimbos da multidão, sob a coroa
+A.todosantos = o => {
+  const S = o.small, n = (x, y, r) => F(circ(x, y, r)) + (S ? '' : L(circ(x, y, r * .82), 'stroke-opacity=".6"')) + O(pattee(x, y, r * .5, .36)); let s = rays(100, 62, 48, 60, S ? 11 : 25, -190, 10, 54);
+  s += [[44, 116], [156, 116], [100, 106]].map(([x, y]) => n(x, y, 23)).join('') + [[72, 136], [128, 136]].map(([x, y]) => n(x, y, 24)).join('') + [[42, 164], [158, 164], [100, 166]].map(([x, y]) => n(x, y, 24)).join('');
+  return s + crown(100, 66, 72, 46);
+};
+// a chave de São Pedro, e a espada de São Paulo
+function chave(q, S) { const w = S ? 9 : 7; return `<g transform="rotate(${q * 34} 100 104)">` + F(`M${100 - w / 2} 60H${100 + w / 2}V178H${100 - w / 2}Z`) + (q > 0 ? F('M104 146H128V152H118V160H128V176H104V168H112V156H104Z') : F('M96 146H72V152H82V160H72V176H96V168H88V156H96Z')) + F(circ(100, 40, 21)) + B(circ(100, 40, 11)) + O(circ(100, 14, 4)) + O(circ(74, 40, 4)) + O(circ(126, 40, 4)) + F('M92 62H108V70H92Z') + '</g>'; }
+const espada = S => '<g transform="rotate(34 100 104)">' + F('M94 62H106V174L100 194L94 174Z') + L('M100 68V178', 'stroke-opacity=".6"') + F('M74 54H126V62H74Z') + F('M95.500 26H104.500V54H95.500Z') + O(circ(100, 20, 6.4)) + '</g>';
+A.catedra = o => chave(1, o.small) + chave(-1, o.small) + O(pattee(100, 176, 9, .36));
+A.pedropaulo = o => espada(o.small) + chave(-1, o.small);
+A.paulo = o => { const S = o.small; return rays(100, 42, 28, 40, S ? 11 : 25, -200, 20, 34) + F('M34 124C54 112 80 114 100 126C120 114 146 112 166 124V176C146 166 120 168 100 180C80 168 54 166 34 176Z') + L('M100 126V180M44 134C60 128 78 130 92 138M44 148C60 142 78 144 92 152M156 134C140 128 122 130 108 138M156 148C140 142 122 144 108 152', 'stroke-opacity=".6"') + F('M94 48H106V142L100 160L94 142Z') + F('M76 40H124V48H76Z') + F('M95.500 16H104.500V40H95.500Z') + O(circ(100, 12, 6)); };
+// Ramos: as palmas diante da cruz
+A.ramos = o => { const S = o.small, m = S ? 11 : 19; return F('M95 30H105V188H95Z') + F('M66 62H134V72H66Z') + palm(128, 194, -108, 160, -34, m, S) + palm(72, 194, -72, 160, 34, m, S) + O(circ(100, 67, 5)); };
+// o Preciosíssimo Sangue fica com o cálice (eucaristia)
+
+// a festa e o seu desenho, pelo título inglês do calendário, com maiúsculas ou sem elas; a primeira linha que serve decide
+const FESTA = [
+  [/holy trinity|trinity sunday/, 'trindade'], [/sacred heart/, 'coracao'], [/king of the universe|christ the king/, 'rei'], [/presentation of the lord|candlemas/, 'candelaria'], [/baptism of the lord/, 'batismo'], [/transfiguration/, 'transfiguracao'],
+  [/palm sunday/, 'ramos'], [/corpus christi|body and blood|precious blood/, 'eucaristia'], [/exaltation of the holy cross|holy cross day/, 'cruz'], [/dedication of/, 'igreja'], [/chair of st\.? peter/, 'catedra'], [/peter (&|and) paul/, 'pedropaulo'], [/conversion of st\.? paul|st\.? paul the apostle/, 'paulo'],
+  [/^st\.? joseph(,? (spouse|husband|the worker)|$)/, 'jose'], [/parents of st\.? john/, 'santos'], [/john the baptist/, 'batista'], [/^all saints/, 'todosantos'], [/michael, gabriel/, 'arcanjos'], [/guardian angels/, 'anjos'], [/holy name of jesus/, 'natal'], [/joachim (&|and) anne/, 'santos'], [/passion of st/, 'martires'],
+  [/faithful departed|all souls/, 'defuntos'], [/stephen, the first martyr|holy innocents/, 'martires'],
+  [/apostle|evangelist/, 'apostolos']
+];
+const festa = t => { const s = String(t || '').toLowerCase().trim(); if (!s) return null; const x = FESTA.find(([re]) => re.test(s)); return x ? x[1] : null; };
+
 // ---- ramo de acanto para a margem: haste ondulada, volutas alternadas, folhas de bordo recortado
 function acanto(h, o) {
   const W = 64, T = 92, n = Math.max(1, Math.round(h / T)), H = n * T; let st = 'M32 0', s = '', g = '';
@@ -222,7 +342,7 @@ function acanto(h, o) {
 // ---- invólucro
 function wrap(vb, body, o, w, cls) { let n = (body.match(/class="a-l"/g) || []).length, i = 0; body = body.replace(/class="a-l"/g, () => `class="a-l" style="--i:${Math.round(i++ / n * 100) / 100}"`).replace(/(class="a-l" style=")([^"]*)"([^>]*?) style="([^"]*)"/g, '$1$2;$4"$3');
   const t = o && o.title; return `<svg class="dwart ${cls || ''}" viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" focusable="false" ${t ? `role="img" aria-label="${String(t).replace(/[<>&"]/g, '')}"` : 'aria-hidden="true"'}>${body}</svg>`; }
-const ALIAS = { septuagesima: 'quaresma', cinzas: 'quaresma', tempocomum: 'comum', trindade: 'comum', confessores: 'santos', doutores: 'santos', virgens: 'maria', senhora: 'maria', espirito: 'pentecostes', corpuschristi: 'eucaristia' };
+const ALIAS = { septuagesima: 'quaresma', cinzas: 'quaresma', tempocomum: 'comum', confessores: 'santos', doutores: 'santos', virgens: 'maria', senhora: 'maria', espirito: 'pentecostes', corpuschristi: 'eucaristia' };
 function season(k, o) { o = o || {}; const g = A[k] || A[ALIAS[k]] || A.comum; return wrap('0 0 200 200', g(o), o, o.small ? 3.2 : 1.7, 'dwart-s'); }
 
 // ---- as Horas: o arco do dia, com o sol no seu lugar
@@ -280,5 +400,5 @@ const I = {
 const icon = (k, s) => `<svg class="dwicon" width="${s || 24}" height="${s || 24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${k === 'novena' ? 3 : 1.5}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${I[k] || I.livro}"/>${IX[k] || ''}</svg>`;
 const IX = { rosario: '<circle cx="12" cy="9" r="6.4" stroke-width="2.7" stroke-dasharray=".01 4.02"/>', hinos: '<path stroke="none" fill="currentColor" d="M4.6 12.2l3.6-1.6v3.4l-3.6 1.6zM10.2 9.7l3.6-1.6v3.4l-3.6 1.6zM15.8 4.8l3.6-1.6v3.4l-3.6 1.6z"/><path d="M19.4 6v10.5"/>' };
 
-G.DWArt = { season, hour, ring, initial, margin, vela, icon, keys: Object.keys(A), alias: ALIAS, icons: Object.keys(I) };
+G.DWArt = { season, festa, hour, ring, initial, margin, vela, icon, keys: Object.keys(A), alias: ALIAS, icons: Object.keys(I) };
 })(typeof window !== 'undefined' ? window : globalThis);

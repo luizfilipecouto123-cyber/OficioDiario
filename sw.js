@@ -2,7 +2,7 @@
 // Start-up files are kept at install; everything else (the Bible, the Martyrology, the Mass) is kept as it is opened.
 // A file is answered from the copy and refreshed behind it, so a new publication reaches the reader at the next opening.
 // VERSION is set by tools/site_sync.sh at each publication; a new version clears the start-up files, but not the books already opened (BOOKS).
-const VERSION = '202612230031-7126335';
+const VERSION = '202612230054-058242c';
 const CACHE = 'oficio-' + VERSION, BOOKS = 'oficio-livros';
 const isBook = u => /\/data\/(bible|martyr|missa|sobre\/[st])|\/(fonts|img)\//.test(u);
 const CORE = ['data/sobre/index.json', './', 'index.html', 'app.js', 'engine.js', 'office.js', 'arte.js', 'glossario.js', 'intencoes.js', 'ligacoes.js', 'penitencia.js', 'motivos.js', 'rezar.js', 'callista.js', 'data/imagens.json', 'data/festas.json', 'bible.js', 'export.js', 'fonts.css', 'emblem.svg', 'pattern.svg',

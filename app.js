@@ -351,18 +351,16 @@ function hourNext(d) {
   for (const j of [0, 1, 2, 3, 4, 5].filter(x => x >= i)) if (P.includes(HRS[j]) && !logHas(di, HRS[j][2])) return j;
   return null;
 }
-function artKey(c) {
-  const col = colourOf(c), k = seasonKey(c), T = (c.sanct && c.sanct.title) || '', n = (c.t && c.t.name) || '', nm = T || c.name || '';
-  if (col === 'black' || /All Souls|Faithful Departed/.test(nm)) return 'defuntos';
-  if (c.sanct) {
+function artKey(c) { // the feast first, by the name of the calendar (DWArt.festa: capitals or not), then the colour, then the season
+  const col = colourOf(c), k = seasonKey(c), T = (c.sanct || (c.t && c.t.sanctEntry) || {}).title || '', n = (c.t && c.t.name) || '', nm = T || n || c.name || '';
+  if (col === 'black') return 'defuntos';
+  const own = DWArt.festa(nm); if (own) return own;
+  if (T) {
     if (col === 'whitem' || /\b(Our Lady|Blessed Virgin Mary|Immaculate|Assumption|Mother of God)\b/i.test(nm)) return 'maria';
-    if (/Transfiguration|of the Lord|Cross|Sacred Heart|Christ/.test(nm)) return /Cross/.test(nm) ? 'paixao' : 'epifania';
-    if (/Apostle|Evangelist/.test(nm)) return 'apostolos';
     return col === 'red' ? 'martires' : 'santos';
   }
   if (col === 'whitem') return 'maria';
-  if (/Epiphany of the Lord|Baptism of the Lord/.test(n)) return 'epifania';
-  if (/Corpus Christi|Body and Blood/.test(n)) return 'eucaristia';
+  if (/Epiphany of the Lord/.test(n)) return 'epifania';
   return { advento: 'advento', 'tempo-do-natal': 'natal', 'tempo-da-epifania': 'epifania', 'pre-quaresma': 'quaresma', quaresma: 'quaresma', 'tempo-da-paixao': 'paixao', 'semana-santa': 'paixao', 'triduo-pascal': 'paixao', 'pentecostes-oitava': 'pentecostes', 'tempo-da-ascensao': 'ascensao', 'tempo-pascal': 'pascoa' }[k] || 'comum';
 }
 // the candles of the Advent wreath: one for each Sunday reached
@@ -1225,9 +1223,9 @@ const PANO = (cor, art) => `<div class="ohead pano${firstTime('p' + state.view)}
 // the colour and the drawing of each season
 const STEMPO = { advento: ['violet', 'advento'], 'tempo-do-natal': ['gold', 'natal'], 'tempo-da-epifania': ['green', 'epifania'], 'pre-quaresma': ['violet', 'quaresma'], quaresma: ['violet', 'quaresma'], 'tempo-da-paixao': ['violet', 'paixao'], 'semana-santa': ['red', 'paixao'], 'triduo-pascal': ['red', 'paixao'], 'tempo-pascal': ['gold', 'pascoa'], 'tempo-da-ascensao': ['gold', 'ascensao'], 'pentecostes-oitava': ['red', 'pentecostes'], 'tempo-da-trindade': ['green', 'comum'] };
 // feasts and terms whose cloth or drawing the name alone does not tell
-const SOBPANO = { ...STEMPO, 'natal-do-senhor': ['gold', 'natal'], 'circuncisao-do-senhor': ['gold', 'natal'], 'sagrada-familia': ['gold', 'natal'], 'epifania-do-senhor': ['gold', 'epifania'], 'vigilia-da-epifania': ['gold', 'epifania'], 'batismo-do-senhor': ['gold', 'pentecostes'], 'apresentacao-do-senhor': ['gold', 'comum'], 'anunciacao-do-senhor': ['whitem', 'maria'], 'transfiguracao-do-senhor': ['gold', 'epifania'], 'santissimo-nome-de-jesus': ['gold', 'natal'],
-  septuagesima: ['violet', 'quaresma'], 'quarta-feira-de-cinzas': ['violet', 'quaresma'], 'domingo-de-ramos': ['red', 'martires'], 'quinta-feira-santa': ['gold', 'eucaristia'], 'sexta-feira-santa': ['red', 'paixao'], 'sabado-santo-e-vigilia-pascal': ['gold', 'pascoa'], 'domingo-de-pascoa': ['gold', 'pascoa'], 'oitava-da-pascoa': ['gold', 'pascoa'], 'ascensao-do-senhor': ['gold', 'ascensao'], 'domingo-de-pentecostes': ['red', 'pentecostes'],
-  'santissima-trindade': ['gold', 'comum'], 'corpus-christi': ['gold', 'eucaristia'], 'sagrado-coracao-de-jesus': ['gold', 'eucaristia'], 'cristo-rei': ['gold', 'comum'], 'preciosissimo-sangue': ['red', 'eucaristia'], 'exaltacao-da-santa-cruz': ['red', 'paixao'], 'invencao-da-santa-cruz': ['red', 'paixao'], 'fieis-defuntos': ['black', 'defuntos'],
+const SOBPANO = { ...STEMPO, 'natal-do-senhor': ['gold', 'natal'], 'circuncisao-do-senhor': ['gold', 'natal'], 'sagrada-familia': ['gold', 'natal'], 'epifania-do-senhor': ['gold', 'epifania'], 'vigilia-da-epifania': ['gold', 'epifania'], 'batismo-do-senhor': ['gold', 'batismo'], 'apresentacao-do-senhor': ['gold', 'candelaria'], 'anunciacao-do-senhor': ['whitem', 'maria'], 'transfiguracao-do-senhor': ['gold', 'transfiguracao'], 'santissimo-nome-de-jesus': ['gold', 'natal'],
+  septuagesima: ['violet', 'quaresma'], 'quarta-feira-de-cinzas': ['violet', 'quaresma'], 'domingo-de-ramos': ['red', 'ramos'], 'quinta-feira-santa': ['gold', 'eucaristia'], 'sexta-feira-santa': ['red', 'paixao'], 'sabado-santo-e-vigilia-pascal': ['gold', 'pascoa'], 'domingo-de-pascoa': ['gold', 'pascoa'], 'oitava-da-pascoa': ['gold', 'pascoa'], 'ascensao-do-senhor': ['gold', 'ascensao'], 'domingo-de-pentecostes': ['red', 'pentecostes'],
+  'santissima-trindade': ['gold', 'trindade'], 'corpus-christi': ['gold', 'eucaristia'], 'sagrado-coracao-de-jesus': ['gold', 'coracao'], 'cristo-rei': ['gold', 'rei'], 'preciosissimo-sangue': ['red', 'eucaristia'], 'exaltacao-da-santa-cruz': ['red', 'cruz'], 'invencao-da-santa-cruz': ['red', 'cruz'], 'fieis-defuntos': ['black', 'defuntos'],
   temporas: ['violet', 'quaresma'], rogacoes: ['violet', 'comum'], vigilia: ['violet', 'vela'], domingo: ['green', 'pascoa'], oitava: ['gold', 'comum'], 'oficio-dos-defuntos': ['black', 'defuntos'], 'antifonas-de-nossa-senhora': ['whitem', 'maria'],
   matinas: ['', 'h:mattins', 'ouro'], vesperas: ['', 'h:evensong', 'carmim'], completas: ['', 'vela', 'noite'], 'horas-menores': ['', 'h:sext', 'petroleo'], diurno: ['', 'h:terce', 'petroleo'], ladainha: ['', 'i:ladainha', 'roxo'], angelus: ['', 'i:angelus', 'petroleo'],
   'martirologio-romano': ['', 'martires', 'vinho'], 'missal-de-1962': ['', 'eucaristia', 'verde'], lecionario: ['', 'i:livro', 'verde'], salterio: ['', 'i:salterio', 'carmim'], 'cores-liturgicas': ['', 'comum', 'azul'], coleta: ['', 'i:meditacao', 'terra'], 'canticos-evangelicos': ['', 'i:hinos', 'ouro'] };
@@ -1238,6 +1236,7 @@ function sobPano(k, pg, col) {
   const t = pg.n[0].toLowerCase(), all = t + ' ' + pg.e[0].toLowerCase(), great = (pg.cv || []).some(z => /Solemnity|Feast|^Fest/.test(String(z[2])) || (z[1] === 'v62' && z[2] === 1));
   if (col === 'black') return ['black', 'defuntos'];
   if (col === 'whitem') return ['whitem', 'maria'];
+  const own = DWArt.festa(pg.n[1]); if (own) return [col === 'white' && great ? 'gold' : col, own];
   if (/apóstol|evangelista/.test(all)) return [col === 'white' ? 'gold' : col, 'apostolos'];
   if (col === 'red') return ['red', 'martires'];
   return [great || /doutor/.test(all) ? 'gold' : 'white', 'santos'];
@@ -1350,6 +1349,21 @@ const DOX = {};
 function doLoad(path) { if (!DOX[path]) DOX[path] = fetch('data/' + path).then(r => r.ok ? r.json() : null).catch(() => null).then(x => { if (x == null) delete DOX[path]; return x; }); return DOX[path]; }
 // the day's Mass in the 1962 Missal: the season's Mass, or the saint's when the saint ranks above the day
 function do62(d, R, M) {
+  const y = d.getUTCFullYear(), w = d.getUTCDay(), md = E.iso(d).slice(5), { key, sun, cls } = T62(d);
+  const has = k => k && M[k] && (M[k][3] || M[k][6]);
+  if (key === 'Quad6-5' || key === 'Quad6-6') return null;                             // Good Friday has no Mass, Holy Saturday only that of the night
+  if (w === 0 && md >= '10-25' && md <= '10-31' && has('10-DU')) return { k: '10-DU', saint: true };   // Christ the King, last Sunday of October
+  const oct = !key && (md >= '12-29' ? '12-25m2' : md >= '01-02' && md <= '01-05' ? '01-01' : md >= '01-07' && md < '01-14' ? '01-06' : null); // the octave of Christmas, and the days after 1 and 6 January
+  const dy = fix62(d, R), sk = dy && has(dy[0]) ? dy[0] : null, scl = dy ? dy[1] : 9; // the feast of the 1962 calendar on this date
+  const tk = [key, key && key + 'r', sun, sun && sun + 'r'].map(k => k && 'Tempora/' + k).find(has);
+  // the same class on both sides: a feast comes before the weekday, but not before a weekday of Lent (III class) nor a Sunday, save a feast of the Lord or the Immaculate Conception
+  // two days of the first class: the season keeps its own, and the feast has gone elsewhere (fix62), but for the Immaculate Conception and the Vigil of Christmas on a Sunday of Advent (table of precedence, 1960)
+  const LORD = ['02-02', '07-01', '08-06', '09-14', '11-09', '12-08', '12-24'];
+  if (sk && (!tk || scl < cls || scl === cls && (w === 0 ? LORD.includes(md) : !(cls === 3 && /^Quad(\d|p3)/.test(key || ''))))) return { k: sk, saint: true };
+  return tk ? { k: tk, saint: false } : sk ? { k: sk, saint: true } : has(oct) ? { k: oct, saint: true } : null;
+}
+// the day of the season in the 1962 Missal: the key of its Mass, that of its Sunday, its class
+function T62(d) {
   const y = d.getUTCFullYear(), w = d.getUTCDay(), md = E.iso(d).slice(5), df = (a, b) => E.diff(a, b), pad = n => String(n).padStart(2, '0');
   const adv1 = Y => { const x = E.mk(Y, 12, 25); return E.add(x, -(x.getUTCDay() || 7) - 21); };
   const Ez = E.easter(y), A1 = adv1(y), sept = E.add(Ez, -63), q1 = E.add(Ez, -42), trin = E.add(Ez, 56), j6 = E.mk(y, 1, 6), hf = E.add(j6, 7 - j6.getUTCDay());
@@ -1359,7 +1373,7 @@ function do62(d, R, M) {
   else if (d < sept) { const N = Math.floor(df(d, hf) / 7) + 1; key = `Epi${N}-${w}`; sun = `Epi${N}-0`; cls = w === 0 ? 2 : 4; }
   else if (d < q1) { const N = Math.floor(df(d, sept) / 7) + 1; key = `Quadp${N}-${w}`; sun = `Quadp${N}-0`; cls = w === 0 ? 2 : key === 'Quadp3-3' ? 1 : N === 3 && w > 3 ? 3 : 4; }
   else if (d < Ez) { const N = Math.floor(df(d, q1) / 7) + 1; key = `Quad${N}-${w}`; sun = `Quad${N}-0`; cls = w === 0 || N === 6 ? 1 : N === 1 && [3, 5, 6].includes(w) ? 2 : 3; }
-  else if (d < trin) { const N = Math.floor(df(d, Ez) / 7); key = `Pasc${N}-${w}`; sun = `Pasc${N}-0`; cls = N === 0 || N === 7 || w === 0 || key === 'Pasc5-4' ? 1 : N === 7 ? 2 : 4; }
+  else if (d < trin) { const N = Math.floor(df(d, Ez) / 7); key = `Pasc${N}-${w}`; sun = `Pasc${N}-0`; cls = N === 0 || N === 7 || w === 0 && N === 1 || key === 'Pasc5-4' || key === 'Pasc6-6' ? 1 : w === 0 ? 2 : 4; }
   else {
     const S = Math.floor(df(A1, trin) / 7), N = Math.floor(df(d, trin) / 7) + 1;
     const wk = N <= 23 || N === S ? `Pent${pad(N === S ? 24 : N)}` : `Epi${6 - (S - 1 - N)}`;
@@ -1367,17 +1381,25 @@ function do62(d, R, M) {
     const s1 = E.mk(y, 9, 1), s3 = E.add(s1, (7 - s1.getUTCDay()) % 7 + 14), ew = df(d, s3);
     if (ew === 3 || ew === 5 || ew === 6) { key = '093-' + ew; cls = 2; }
   }
-  const has = k => k && M[k] && (M[k][3] || M[k][6]);
   if (key === 'Epi1-' + w && w) sun = 'Epi1-0a'; if (key === 'Pent01-' + w && w) sun = 'Pent01-0a';
-  if (key === 'Quad6-5' || key === 'Quad6-6') return null;                             // Good Friday has no Mass, Holy Saturday only that of the night
-  if (w === 0 && md >= '10-25' && md <= '10-31' && has('10-DU')) return { k: '10-DU', saint: true };   // Christ the King, last Sunday of October
-  const oct = !key && (md >= '12-29' ? '12-25m2' : md >= '01-02' && md <= '01-05' ? '01-01' : md >= '01-07' && md < '01-14' ? '01-06' : null); // the octave of Christmas, and the days after 1 and 6 January
-  const dy = R.day[md], sk = dy && has(dy[0]) ? dy[0] : null, scl = dy ? dy[1] : 9; // the feast of the 1962 calendar on this date
-  const tk = [key, key && key + 'r', sun, sun && sun + 'r'].map(k => k && 'Tempora/' + k).find(has);
-  // the same class on both sides: a feast comes before the weekday, but not before a weekday of Lent (III class) nor a Sunday, save a feast of the Lord or the Immaculate Conception
-  const LORD = ['02-02', '07-01', '08-06', '09-14', '11-09', '12-08'];
-  if (sk && (!tk || scl < cls || scl === cls && (w === 0 ? LORD.includes(md) : !(cls === 3 && /^Quad\d/.test(key || ''))))) return { k: sk, saint: true };
-  return tk ? { k: tk, saint: false } : sk ? { k: sk, saint: true } : has(oct) ? { k: oct, saint: true } : null;
+  return { key, sun, cls };
+}
+// the feast of the 1962 calendar on a date, [key, class]: in leap years Saint Matthias on 25 February and Saint Gabriel on the 28th; a feast of the first class that a greater day impedes goes
+// to the next day that is not of the first or second class, and the Annunciation, when it must go after Easter, to the Monday after Low Sunday; All Souls, on a Sunday, to the Monday (Rubrics of 1960)
+const F62 = {};
+function fix62(d, R) {
+  const y = d.getUTCFullYear(), leap = E.mk(y, 2, 29).getUTCMonth() === 1, L = { '02-24': null, '02-25': '02-24', '02-27': null, '02-28': '02-27' }, own = md => R.day[leap && md in L ? L[md] : md] || null;
+  if (!F62[y]) {
+    const map = F62[y] = {}, md = x => E.iso(x).slice(5);
+    for (const f of ['03-25', '03-19', '05-01', '06-24', '06-29', '07-01', '11-02']) {
+      const x = E.mk(y, ...f.split('-').map(Number)), off = E.diff(x, E.easter(y)), e = own(f); if (!e) continue;
+      if (f === '11-02' ? x.getUTCDay() !== 0 : T62(x).cls !== 1) continue;
+      let z = f === '03-25' && off >= -7 && off <= 7 ? E.add(E.easter(y), 8) : E.add(x, 1);
+      while (T62(z).cls <= 2 || map[md(z)] || (own(md(z)) || [0, 9])[1] <= 2) z = E.add(z, 1);
+      map[f] = map[f] || 0; map[md(z)] = e;
+    }
+  }
+  const m = F62[y][E.iso(d).slice(5)]; return m === 0 ? null : m || own(E.iso(d).slice(5));
 }
 const MOBKEY = d => { const y = d.getUTCFullYear(), Ez = E.easter(y), df = E.diff(d, Ez), md = E.iso(d).slice(5); const T = { '-63': 'Quadp1-0', '-46': 'Quadp3-3', '-14': 'Quad5-0', '-9': 'Quad5-5', '-7': 'Quad6-0', '-3': 'Quad6-4', '1': 'Pasc0-1', '7': 'Pasc1-0', '39': 'Pasc5-4', '48': 'Pasc6-6', '49': 'Pasc7-0', '56': 'Pent01-0', '60': 'Pent01-4', '68': 'Pent02-5' }; if (T[df]) return T[df];
   // 1962: the Holy Name on the Sunday from 2 to 5 January, or else on the 2nd; the Holy Family on the Sunday after the Epiphany (keys of the source: a week behind)
@@ -1388,7 +1410,7 @@ const ORDP = ['', 'Primeiro', 'Segundo', 'Terceiro', 'Quarto', 'Quinto', 'Sexto'
 const ordp = n => n <= 10 ? ORDP[n] : n < 20 ? 'Décimo ' + ORDP[n - 10].toLowerCase() : n === 20 ? 'Vigésimo' : 'Vigésimo ' + ORDP[n - 20].toLowerCase();
 const WDP = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 function massNamePT(k) {
-  const x = k.replace(/^Tempora\//, '').replace(/r$/, ''), m = x.match(/^([A-Za-z]+)(\d+)-(\d)$/), F = { 'Nat1-0': 'Domingo na Oitava do Natal', 'Nat2-0': 'Santíssimo Nome de Jesus', 'Epi1-0': 'Sagrada Família de Jesus, Maria e José', 'Quadp1-0': 'Domingo da Septuagésima', 'Quadp2-0': 'Domingo da Sexagésima', 'Quadp3-0': 'Domingo da Quinquagésima', 'Quadp3-3': 'Quarta-feira de Cinzas', 'Quad5-0': 'Primeiro Domingo da Paixão', 'Quad6-0': 'Domingo de Ramos', 'Quad6-4': 'Quinta-feira Santa', 'Quad6-5': 'Sexta-feira Santa', 'Quad6-6': 'Sábado Santo', 'Pasc0-0': 'Domingo de Páscoa', 'Pasc1-0': 'Domingo in Albis', 'Pasc5-4': 'Ascensão do Senhor', 'Pasc7-0': 'Domingo de Pentecostes', 'Pent01-0': 'Santíssima Trindade', 'Pent01-4': 'Corpus Christi', 'Pent02-5': 'Sagrado Coração de Jesus', 'Pent24-0': 'Vigésimo quarto e último Domingo depois de Pentecostes', '093-3': 'Quarta-feira das Têmporas de Setembro', '093-5': 'Sexta-feira das Têmporas de Setembro', '093-6': 'Sábado das Têmporas de Setembro' };
+  const x = k.replace(/^Tempora\//, '').replace(/r$/, ''), m = x.match(/^([A-Za-z]+)(\d+)-(\d)$/), F = { 'Nat1-0': 'Domingo na Oitava do Natal', 'Pasc6-6': 'Vigília de Pentecostes', 'Nat2-0': 'Santíssimo Nome de Jesus', 'Epi1-0': 'Sagrada Família de Jesus, Maria e José', 'Quadp1-0': 'Domingo da Septuagésima', 'Quadp2-0': 'Domingo da Sexagésima', 'Quadp3-0': 'Domingo da Quinquagésima', 'Quadp3-3': 'Quarta-feira de Cinzas', 'Quad5-0': 'Primeiro Domingo da Paixão', 'Quad6-0': 'Domingo de Ramos', 'Quad6-4': 'Quinta-feira Santa', 'Quad6-5': 'Sexta-feira Santa', 'Quad6-6': 'Sábado Santo', 'Pasc0-0': 'Domingo de Páscoa', 'Pasc1-0': 'Domingo in Albis', 'Pasc5-4': 'Ascensão do Senhor', 'Pasc7-0': 'Domingo de Pentecostes', 'Pent01-0': 'Santíssima Trindade', 'Pent01-4': 'Corpus Christi', 'Pent02-5': 'Sagrado Coração de Jesus', 'Pent24-0': 'Vigésimo quarto e último Domingo depois de Pentecostes', '093-3': 'Quarta-feira das Têmporas de Setembro', '093-5': 'Sexta-feira das Têmporas de Setembro', '093-6': 'Sábado das Têmporas de Setembro' };
   if (F[x]) return F[x]; if (!m) return '';
   const [, s, n, w] = m, N = +n, W = +w, ember = W === 3 || W === 5 || W === 6;
   if (s === 'Adv') return W === 0 ? `${ordp(N)} Domingo do Advento` : `${WDP[W]} ${N === 3 && ember ? 'das Têmporas do Advento' : 'do Advento'}`;
@@ -1553,7 +1575,7 @@ function noSource() {
   return `<p class="note">${P ? 'Lecionário Romano atual (Ordo Lectionum Missae, 1981), que a Missa do Ordinariato segue; referências segundo a base de domínio público de J. Madharasan, texto das Bíblias deste aplicativo (Figueiredo; Coverdale e Douay-Rheims no inglês). A numeração dos versículos pode diferir ligeiramente da do Lecionário impresso.' : 'The present Roman Lectionary (Ordo Lectionum Missae, 1981), which the Ordinariate’s Mass follows; references after the public-domain tables of J. Madharasan, text from this app’s Bibles (Coverdale and Douay-Rheims; Figueiredo in Portuguese). The verse numbers may differ slightly from the printed Lectionary.'}</p>`;
 }
 
-const MTX = (e, L) => (x => /^@/.test(x) ? '' : x)(e[L] || '') || (x => /^@/.test(x) ? '' : x)(e.la || '');   // "@…" is a pointer of the source, not a text
+const MTX = (e, L) => { const cut = x => (x || '').replace(/^@[^\n]*\n?/, '').trim(); return cut(e[L]) || cut(e.la); };   // "@…" is a pointer of the source, not a text
 // a reference of the 1962 Missal as the source prints it ('Mt. 11:2-10'), in the reader's language
 const refDO = r => { const x = String(r || '').replace(/\b([A-Z][a-z]+)\.(?= \d)/g, '$1'); return isPT() ? window.DWOffice.refPT(x) : x; };
 // two cards on the day page, filled when the data has come
@@ -1634,7 +1656,7 @@ function litPage(kind) {
     const L = P ? 'pt' : 'en'; let o = `<div class="topbar"><button class="back" data-back>${SV.left} ${esc(bl)}</button><span></span></div>`, body = '', foot = '';
     if (kind === 'mart') {
       if (!x.day) { A.innerHTML = o + `<p class="note c">${P ? 'Sem texto para este dia.' : 'No text for this day.'}</p>`; A.querySelector('[data-back]').onclick = bf; return; }
-      o += `${PANO('vinho', 'martires')}<div class="of">${P ? 'Martirológio Romano' : 'The Roman Martyrology'}</div><div class="nm">${esc(MTX(x.day.t, L) || fmt(d))}</div><div class="dt">${esc(fmt(d))}</div></div>`;
+      o += `${PANO('vinho', 'martires')}<div class="of">${P ? 'Martirológio Romano' : 'The Roman Martyrology'}</div><div class="nm">${esc((L === 'en' && !MTX({ en: x.day.t.en }, 'en') ? 'Upon the ' + d.getUTCDate() + (n => n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th')(d.getUTCDate()) + ' day of ' + MONTHS[d.getUTCMonth()] : MTX(x.day.t, L)) || fmt(d))}</div><div class="dt">${esc(fmt(d))}</div></div>`;
       body = (x.mobile ? `<p class="mmob">${esc(x.mobile)}</p>` : '') + x.day.e.map(e => `<p class="mart">${esc(MTX(e, L)).replace(/\n_\n/g, '<br>').replace(/\/:(.+?):?:\//g, '<span class="r">($1)</span>')}</p>`).join('') +
         `<p>${P ? 'E noutros lugares, muitos outros santos Mártires, Confessores e santas Virgens.' : 'And elsewhere many other holy Martyrs, Confessors, and holy Virgins.'}<br><span class="r">R. </span><b>${P ? 'Graças a Deus.' : 'Thanks be to God.'}</b></p>` + pretiosa() +
         `<p class="srcp">${P ? 'Martirológio Romano (1962), segundo o Divinum Officium. Tradicionalmente, lê-se na Prima da véspera.' : 'The Roman Martyrology (1962), after Divinum Officium. It is traditionally read at Prime on the eve.'}</p>`;
@@ -1815,8 +1837,8 @@ const ASKK = ['preceito', 'sextas', 'cinzas', 'pascal', 'domingos', 'comunhao', 
 function asksL() {
   if (isPT()) return [
       ['Dias de preceito', 'Todos os domingos; o Natal do Senhor (25 de dezembro); Santa Maria, Mãe de Deus (1.º de janeiro); o Santíssimo Corpo e Sangue de Cristo (na quinta-feira depois da Santíssima Trindade); e a Imaculada Conceição (8 de dezembro). A Epifania, a Ascensão, São Pedro e São Paulo, a Assunção e Todos os Santos celebram-se no domingo, conforme a CNBB. Quando 2 de novembro é domingo, Todos os Santos guarda-se no sábado, dia 1.º.'],
-      ['Sextas-feiras', 'Toda sexta-feira do ano é dia de penitência, a não ser que nela caia uma Solenidade: abster-se de carne ou de outro alimento, ou praticar outra penitência, sobretudo uma obra de caridade ou de piedade. Nas sextas-feiras da Quaresma, a tradição da Igreja recomenda a abstinência de carne (a partir dos 14 anos).'],
-      ['Quarta-feira de Cinzas e Sexta-feira Santa', 'Jejum (dos 18 aos 59 anos: uma só refeição completa, com algum alimento de manhã e à noite) e abstinência de carne (a partir dos 14 anos). No Brasil, a abstinência pode ser trocada por outra prática de penitência, caridade ou piedade, sobretudo pela participação na liturgia do dia; a norma não fala em trocar o jejum.'],
+      ['Sextas-feiras', 'Toda sexta-feira do ano é dia de penitência, a não ser que nela caia uma Solenidade: a lei da Igreja pede abstinência de carne a partir dos 14 anos (cân. 1250 a 1252). O Código permite à Conferência dos Bispos admitir outra penitência em seu lugar (cân. 1253); no Brasil, segundo a CNBB, vale praticar outra penitência, sobretudo uma obra de caridade ou de piedade.'],
+      ['Quarta-feira de Cinzas e Sexta-feira Santa', 'Jejum (dos 18 aos 59 anos: uma só refeição completa, com algum alimento de manhã e à noite) e abstinência de carne (a partir dos 14 anos). No Brasil, segundo a CNBB, a abstinência pode ser trocada por outra penitência; o jejum, não.'],
       ['Preceito pascal', 'Comungar ao menos uma vez por ano, no Tempo Pascal.'],
       ['Domingos e dias de preceito', 'Participar da Missa, no dia ou na tarde da véspera, e abster-se dos trabalhos e negócios que impeçam o culto, a alegria ou o descanso.'],
       ['Antes da Sagrada Comunhão', 'Jejum de uma hora de todo alimento e bebida, exceto água e remédios; estão dispensados os doentes, os idosos e quem deles cuida.'],
