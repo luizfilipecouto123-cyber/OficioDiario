@@ -29,24 +29,48 @@ window.DWLig = X => {
   }
 
   // ---------- the sheet of a day's sign ----------
-  // which lines of "What the Church asks" explain which sign
-  const REGRA = { mass: ['preceito', 'domingos'], fast: ['cinzas'], abstain: ['sextas'], penance: ['sextas'], ember: ['temporas'], rogation: ['temporas'] };
-  const lnk = (href, label, at) => `<a class="lnk" style="text-decoration:none"${at || ''} href="${href}"><span>${esc(label)}</span>${SV.arrow}</a>`;
+  // which lines of "What the Church asks" explain which sign; the signs of penance have words of their own (penitencia.js)
+  const REGRA = { mass: ['preceito', 'domingos'], ember: ['temporas'], rogation: ['temporas'] };
+  const lnk = (href, label, at) => `<a class="lnk"${at || ''} href="${href}"><span>${esc(label)}</span>${SV.arrow}</a>`;
+  // what a day asks and what it does not are two blocks: the law first, then what is done freely, which begins at "None"
+  const fraseVoto = d => {
+    const q = X.UI.pen; if (!/^(62|op)$/.test(q || '')) return '';
+    const v = X.PEN.voto(d, q); if (!v) return `<p>${LX('The Rule of 1923 asks no fast today.', 'Hoje a Regra de 1923 não pede jejum.')}</p>`;
+    return `<p>${esc(LX(...v.t))}</p><p class="srcp">${esc(LX(...v.src))}</p>`;
+  };
+  function penHTML(d) {
+    const l = X.PEN.lei(d), q = /^(62|op)$/.test(X.UI.pen || '') ? X.UI.pen : '', manda = /^(fast|abstain|penance)$/.test(l.k || '') && !l.voto;
+    return `<section id="penlei" aria-labelledby="penleiT"><h3 class="sub" id="penleiT">${LX('The law of the Church, today', 'Lei da Igreja, hoje')}</h3><p>${esc(LX(...l.t))}</p>` +
+      (manda ? `<p>${LX('For a just cause, and according to the Bishop’s norms, the parish priest may dispense or commute (can. 1245).', 'Por causa justa, e segundo as normas do Bispo, o pároco pode dispensar ou trocar (cân. 1245).')}</p>` : '') + `<p class="srcp">${esc(LX(...l.src))}</p></section>` +
+      `<hr style="border:0;border-top:1px solid var(--hair);margin:1.2rem 0"><section id="penvoto" aria-labelledby="penvotoT"><h3 class="sub" id="penvotoT">${LX('By devotion, not by obligation', 'Por devoção, sem obrigação')}</h3>` +
+      `<div style="text-align:center"><div class="seg" role="group" aria-labelledby="penvotoT">${[['', LX('None', 'Nenhuma')], ['62', '1962'], ['op', LX('Third Order', 'Ordem Terceira')]].map(([v, n]) => `<button data-pen="${v}" class="${v === q ? 'on' : ''}" aria-pressed="${v === q}">${n}</button>`).join('')}</div></div>` +
+      `<div id="penfrase" aria-live="polite">${fraseVoto(d)}</div><p>${LX('Do not fast against your health. If in doubt, speak with your confessor.', 'Não jejue contra a saúde. Na dúvida, fale com o seu confessor.')}</p></section>`;
+  }
+  // the choice changes only the words under the buttons: the button touched is never drawn again, and keeps the focus
+  function penBind(b, d) {
+    const S = b.querySelector('#penvoto .seg'); if (!S) return; b.scrollTop = 0; // the sheet keeps the place where the last one was left
+    const B = [...S.querySelectorAll('[data-pen]')];
+    B.forEach(x => { x.scrollIntoView = () => {}; }); // openSheet brings the chosen button to the middle; here the law, above it, must be what is seen first
+    B.forEach(x => x.onclick = () => {
+      if (x.classList.contains('on')) return;
+      X.setPen(x.dataset.pen); B.forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-pressed', y === x); });
+      b.querySelector('#penfrase').innerHTML = fraseVoto(d);
+      if (X.thumb) X.thumb(S); else window.dispatchEvent(new Event('resize')); // the thumb slides to the new choice (app.js, thumbs)
+    });
+  }
   function folha(k, d, extra) {
-    const R = REGRA[k]; if (!R) return;
-    const pen = /^(fast|abstain|penance)$/.test(k), t = tempo(d), sab = k === 'fast' && t.triduum && d.getUTCDay() === 6;
-    // on Holy Saturday the fast is commended, not commanded: the day's own words and the prayers, never the rule of the days of obligation
-    const L = sab ? [] : asksL().filter(([x]) => R.includes(x));
+    const pen = /^(fast|abstain|penance|voto)$/.test(k), R = REGRA[k]; if (!pen && !R) return;
+    const L = pen ? [] : asksL().filter(([x]) => R.includes(x));
     openSheet(pen ? LX('Penance of the day', 'Penitência do dia') : LX('What the Church asks', 'O que a Igreja pede'), `<div class="office">` +
-      E.observances(d).filter(x => x.k === k).map(x => `<p>${esc(x.t)}</p>`).join('') +
+      (pen ? penHTML(d) : E.observances(d).filter(x => x.k === k).map(x => `<p>${esc(x.t)}</p>`).join('')) +
       (L.length ? `<ul class="asks">${L.map(([, a, b]) => `<li><b>${a}:</b> ${b}</li>`).join('')}</ul>` : '') + (extra || '') +
       (pen ? lnk('#/dev/viasacra', LX('The Way of the Cross', 'Via Sacra')) + lnk('#/dev/metodo/4', LX('To prepare for Confession', 'Preparar-se para a Confissão')) : '') +
-      (sab ? '' : `<button class="lnk" data-tudo><span>${LX('See the whole list', 'Ver a lista inteira')}</span>${SV.arrow}</button>`) + `</div>`,
+      `<button class="lnk" data-tudo><span>${LX('See the whole list', 'Ver a lista inteira')}</span>${SV.arrow}</button></div>`,
       b => {
+        penBind(b, d);
         // a link changes the address, and the change of address shuts the sheet (app.js)
-        const q = b.querySelector('[data-tudo]'); if (!q) return;
         // the same sheet with other words: it stays open, so that closing it still returns to the sign; the button is gone, and the new title takes the focus
-        q.onclick = () => { const [h, r] = asks().split('</h2>'), T = $('#bsT'); T.textContent = h.replace(/<[^>]+>/g, ''); b.innerHTML = r; b.scrollTop = 0; T.tabIndex = -1; T.style.outline = 'none'; T.focus({ preventScroll: true }); };
+        b.querySelector('[data-tudo]').onclick = () => { const [h, r] = asks().split('</h2>'), T = $('#bsT'); T.textContent = h.replace(/<[^>]+>/g, ''); b.innerHTML = r; b.scrollTop = 0; T.tabIndex = -1; T.style.outline = 'none'; T.focus({ preventScroll: true }); };
       });
   }
 

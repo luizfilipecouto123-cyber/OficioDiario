@@ -197,7 +197,7 @@ function transfers(start) {
   const BRM = OPT.region === 'BR' ? brMoves(start) : null;
   for (const [d, s] of sols) {
     if (BRM && BRM.moved.has(norm(s.title))) continue;
-    const t = temporal(d);
+    const t = temporal(d); if (fixaBR(s, t)) continue;
     if (t.prec < 3 || (t.prec === 3 && t.solemnity)) {
       let x = add(d, 1);
       if (/ANNUNCIATION/.test(s.title) && t.holyweek || /ANNUNCIATION/.test(s.title) && t.octave) x = add(f.E, 8);
@@ -209,7 +209,10 @@ function transfers(start) {
   if (BRM) for (const k in BRM.map) { map[k] = BRM.map[k]; }
   TRC[start] = map; return map;
 }
-// Brazil (CNBB): Sts. Peter & Paul, the Assumption and All Saints are kept on the following Sunday
+// Brazil: the Immaculate Conception is kept on 8 December even on a Sunday of Advent (Roman Missal of Brazil, by leave of the Holy See, February 1973; cnbb.org.br/imaculada-conceicao-2o-domingo-advento/)
+const fixaBR = (s, t) => OPT.region === 'BR' && t.sunday && s.date === '12-08' && /IMMACULATE CONCEPTION/.test(s.title);
+// Brazil (CNBB): Sts. Peter & Paul, the Assumption and All Saints are kept on the following Sunday; but when 2 November is that Sunday, All Souls keeps it
+// and All Saints stays on Saturday the 1st (cnbb.org.br/dia-2-de-novembro-todos-os-santos-ou-fieis-defuntos/, 27 October 2025)
 function brMoves(start) {
   const Y = start + 1, map = {}, moved = new Set();
   const sun = (m, d) => { const x = mk(Y, m, d); return add(x, (7 - x.getUTCDay()) % 7); };
@@ -217,22 +220,18 @@ function brMoves(start) {
     const orig = re.source === 'PETER & PAUL' ? mk(Y, 6, 29) : mk(Y, m, d), tgt = sun(m, d);
     const s = sanctOn(md(orig)).find(x => re.test(x.title)); if (!s) continue;
     moved.add(norm(s.title));
+    if (md(tgt) === '11-02') continue;
     if (iso(tgt) === iso(orig)) continue;
     map[iso(orig)] = 'out'; map[iso(tgt)] = Object.assign({}, s, { cnbbMoved: md(orig) });
-    if (/ALL SAINTS/.test(s.title) && md(tgt) === '11-02') { // All Souls goes to the Monday
-      const souls = sanctOn('11-02').find(x => /FAITHFUL DEPARTED/.test(x.title));
-      map[iso(tgt) + '#drop'] = 'FAITHFUL DEPARTED';
-      if (souls) map[iso(add(tgt, 1))] = Object.assign({}, souls, { cnbbMoved: '11-02' });
-    }
   }
   return { map, moved };
 }
 
 // ---------- the day ----------
-function celebration(d) {
+// what falls on the day: the day of the season (t) and the celebrations of the calendar, those moved to it included. Read by celebration and by motivos
+function candidatos(d) {
   const t = temporal(d), f = t.f, tr = transfers(f.start);
   let cands = (tr[iso(d)] === 'out') ? [] : sanctOn(md(d)).filter(s => !(t.sanct && t.sanct === s.date));
-  if (tr[iso(d) + '#drop']) cands = cands.filter(s => !s.title.includes(tr[iso(d) + '#drop']));
   if (OPT.region === 'BR' && tr[iso(d)] && tr[iso(d)] !== 'out') cands = cands.filter(s => norm(s.title) !== norm(tr[iso(d)].title));
   if (tr[iso(d)] && tr[iso(d)] !== 'out') cands.push(Object.assign({}, tr[iso(d)], { transferred: true }));
   if (iso(d) === iso(add(f.sacred, 1))) cands.push({ date: '05-31', title: 'The Immaculate Heart of the Blessed Virgin Mary', rank: 'Memorial', regions: [], prec: 10, moveable: true });
@@ -246,6 +245,17 @@ function celebration(d) {
       cands.push({ date: md(d), title: 'St. Mary on Saturday', rank: 'Optional Memorial', regions: [], prec: 12.5, moveable: true, saturday: true, colour: 'white',
         common: 'of the Blessed Virgin Mary: ' + (d < mk(t.f.start + 1, 2, 2) && d >= t.f.xmas ? 'From Christmas to Candlemas' : 'From Candlemas to Advent') });
   }
+  return { t, tr, cands };
+}
+const emberFirst = t => t.ember && (t.season !== 'Advent' || OPT.region === 'BR'); // the Ember Days that come before a memorial
+// a celebration c against the day of the season t: its place (p), whether it takes the day (sim) or is commemorated (com)
+function vence(c, t) {
+  const p = c.lordFeast && c.prec === 7 ? 5 : c.prec; // Lord feasts take precedence over ordinary Sundays (5 < 6); other feasts give way to Sundays
+  const sim = fixaBR(c, t) || p < t.prec || (p === t.prec && !t.sunday && !emberFirst(t) && !t.rogation);
+  return { p, sim, com: !sim && c.prec >= 10 && !!(t.prec === 9 || emberFirst(t) || t.rogation) };
+}
+function celebration(d) {
+  const { t, cands } = candidatos(d);
   if (t.sanct) { // Christmas octave saints are in temporal data with sanctorale propers
     const s = sanctOn(t.sanct)[0]; if (s) Object.assign(t, { sanctEntry: s });
   }
@@ -255,12 +265,9 @@ function celebration(d) {
   let best = cands[0];
   if (best && best.prec >= 12 && !OPT.optional) best = null;
   if (best) {
-    // Lord feasts take precedence over ordinary Sundays (5 < 6); other feasts give way to Sundays
-    const p = best.lordFeast && best.prec === 7 ? 5 : best.prec;
-    if (p < t.prec || (p === t.prec && !t.sunday && !(t.ember && (t.season !== 'Advent' || OPT.region === 'BR')) && !t.rogation)) {
-      if (t.prec === 9 && best.prec >= 10) { res.commemorations.push(best); best = null; } // commemoration in privileged seasons
-      else res.sanct = Object.assign({}, best, { prec: p });
-    } else if (best.prec >= 10 && (t.prec === 9 || (t.ember && (t.season !== 'Advent' || OPT.region === 'BR')) || t.rogation)) res.commemorations.push(best);
+    const v = vence(best, t);
+    if (v.sim) res.sanct = Object.assign({}, best, { prec: v.p });
+    else if (v.com) res.commemorations.push(best); // commemoration in privileged seasons
   }
   for (const c of cands) if (c !== best && c.prec <= 10 && !res.commemorations.includes(c) && (!res.sanct || res.sanct.title !== c.title)) res.commemorations.push(c);
   res.prec = res.sanct ? res.sanct.prec : t.prec;
@@ -504,10 +511,10 @@ function observances(d) {
   else if (hdo === 'asc') out.push({ k: 'mass', t: 'Holy day of obligation, kept on its traditional date, forty days after Easter, by the Ordinariate’s decree of 2016.' });
   else if (hdo) out.push({ k: 'mass', t: 'Holy day of obligation: take part in Mass, on the day or on the evening before.' });
   if (t.ashwed || /Good Friday/.test(t.name)) out.push({ k: 'fast', t: 'Fast and abstinence from meat. Fasting (18 to 59): one full meal, and two smaller meals that together do not equal a full meal. Abstinence (14 and over).' });
-  else if (t.triduum && w === 6) out.push({ k: 'fast', t: 'The Paschal fast is commended until the Easter Vigil.' });
+  else if (t.triduum && w === 6) out.push({ k: 'fast', voto: true, t: 'The Paschal fast is commended until the Easter Vigil.' });
   else if (w === 5 && (t.lent || t.passiontide) && !sol) out.push({ k: 'abstain', t: 'Abstinence from meat (14 and over), as on every Friday of Lent.' });
   else if (w === 5 && !sol && t.ember && (t.season === 'Advent' || /September/.test(t.name))) out.push({ k: 'abstain', t: 'Ember Friday: abstinence of obligation in the Ordinariate, by the Bishop’s decree.' });
-  else if (w === 5 && sol) out.push({ k: 'none', t: 'A Solemnity: no Friday penance.' });
+  else if (w === 5 && sol) out.push({ k: 'none', t: t.easter && t.octave ? 'Octave of Easter: no Friday abstinence.' : 'A Solemnity: no Friday abstinence.' });
   else if (w === 5) out.push({ k: 'penance', t: 'A day of penance. Abstinence from meat is especially recommended; another act of penance, prayer or charity may be chosen instead.' });
   if (t.ember) out.push({ k: 'ember', t: 'Ember Day: a traditional day of fasting and prayer.' });
   if (t.rogation) out.push({ k: 'rogation', t: 'Rogation Day: a traditional day of prayer for the harvest.' });
@@ -518,18 +525,20 @@ function observances(d) {
 // Brazil (CNBB): days of precept and penance
 function obsBR(d, c, t, f, w, m, day, sol) {
   const out = [];
-  const hdo = (m === 12 && day === 25) || (m === 1 && day === 1) || (m === 12 && day === 8) || iso(d) === iso(f.corpus);
+  const hdo = (m === 12 && day === 25) || (m === 1 && day === 1) || (m === 12 && day === 8) || iso(d) === iso(f.corpus) || (m === 11 && day === 1 && w === 6); // All Saints on its own Saturday, before All Souls on the Sunday
   if (w === 0) out.push({ k: 'mass', t: 'Domingo: participar da Missa, no dia ou na tarde de sábado.' });
   else if (hdo) out.push({ k: 'mass', t: 'Dia de preceito no Brasil: participar da Missa, no dia ou na tarde da véspera.' });
-  if (t.ashwed || /Good Friday/.test(t.name)) out.push({ k: 'fast', t: 'Jejum (dos 18 aos 59 anos) e abstinência de carne (a partir dos 14 anos).' });
-  else if (t.triduum && w === 6) out.push({ k: 'fast', t: 'Recomenda-se o jejum pascal até a Vigília da Páscoa.' });
-  else if (w === 5 && (t.lent || t.passiontide) && !sol) out.push({ k: 'abstain', t: 'Abstinência de carne (a partir dos 14 anos), como em todas as sextas-feiras da Quaresma.' });
-  else if (w === 5 && sol) out.push({ k: 'none', t: 'Solenidade: não há penitência de sexta-feira.' });
-  else if (w === 5) out.push({ k: 'penance', t: 'Dia de penitência: abstinência de carne ou outra obra de penitência, oração ou caridade.' });
+  // CNBB, complementary legislation to can. 1251 and 1253: on Ash Wednesday and Good Friday the faithful may exchange the abstinence (not the fast); on every other Friday, Lent's too, meat, another food or another penance
+  if (t.ashwed || /Good Friday/.test(t.name)) out.push({ k: 'fast', t: 'Jejum (dos 18 aos 59 anos) e abstinência de carne (a partir dos 14 anos) ou outra penitência em lugar da abstinência, conforme a CNBB.' });
+  else if (t.triduum && w === 6) out.push({ k: 'fast', voto: true, t: 'Recomenda-se o jejum pascal até a Vigília da Páscoa.' });
+  else if (w === 5 && (t.lent || t.passiontide) && !sol) out.push({ k: 'abstain', t: 'Sexta-feira da Quaresma: abstinência de carne (a partir dos 14 anos) ou outra penitência em seu lugar, conforme a CNBB.' });
+  else if (w === 5 && sol) out.push({ k: 'none', t: t.easter && t.octave ? 'Oitava da Páscoa: não há abstinência de sexta-feira.' : 'Solenidade: não há abstinência de sexta-feira.' });
+  else if (w === 5) out.push({ k: 'penance', t: 'Dia de penitência: abstinência de carne ou outra penitência, conforme a CNBB.' });
   if (t.ember) out.push({ k: 'ember', t: 'Têmporas (nas datas do calendário de 1962): dia tradicional de jejum e oração.' });
   if (t.litMaior) out.push({ k: 'rogation', t: 'Rogações maiores (Ladainha Maior), no dia de São Marcos: procissão com a Ladainha de Todos os Santos, pelos frutos da terra.' });
   else if (t.rogation) out.push({ k: 'rogation', t: 'Rogações menores: dia tradicional de oração pelas colheitas, antes da Ascensão.' });
-  if (c.sanct && c.sanct.cnbbMoved) { const [mm, dd] = c.sanct.cnbbMoved.split('-'); out.push({ k: 'note', t: (/FAITHFUL/.test(c.sanct.title) ? 'Transferida de ' : 'Transferida de ') + (+dd) + '/' + (+mm) + (/FAITHFUL/.test(c.sanct.title) ? ' para a segunda-feira, porque o domingo é de Todos os Santos.' : ' para o domingo, conforme a CNBB.') }); }
+  if (c.sanct && c.sanct.cnbbMoved) { const [mm, dd] = c.sanct.cnbbMoved.split('-'); out.push({ k: 'note', t: `Transferida de ${+dd}/${+mm} para o domingo, conforme a CNBB.` }); }
+  if (m === 11 && day === 1 && w === 6) out.push({ k: 'note', t: 'Todos os Santos guarda-se hoje, e não no domingo, porque amanhã, 2 de novembro, é o dia de Finados.' });
   if (c.sanct && (c.sanct.regions || []).includes('BR')) out.push({ k: 'note', t: 'Próprio do Brasil.' });
   if (iso(d) === iso(f.asc)) out.push({ k: 'note', t: 'No Brasil, a Ascensão celebra-se no domingo, conforme a CNBB.' });
   return out;
@@ -695,6 +704,85 @@ function psalterWeek(d) {
 // Sundays A, B, C; weekdays I (odd years), II (even years): from the First Sunday of Advent
 function litYear(d) { const f = frame(d); return { abc: 'ABC'[f.start % 3], wk: f.lectYear }; }
 
+// ---------- how the day was determined ----------
+// { caiam: [{t, rank, de}], venceu: {k, a, b, data}, resto: [{k, a, b, c, data}] }: what fell on the day, what prevailed and why, what became of the rest
+// How the day was determined, for app/motivos.js, which has the words. caiam: what fell on the day; venceu: what prevailed; mais: how the date is found;
+// resto: the others. k is the key of a sentence; a, b, c are celebrations { t: name in the language of the page, rank, tempo: a day of the season }; data and
+// pascoa are 'MM-DD'; n the numbers of the Universal Norms, 'ord' (the Ordinariate's calendar) or '62' (the Ember Days of 1962), 'mrb' (the Roman Missal of Brazil). Where nothing is sure, no key
+function motivos(d) {
+  const o = OPT.optional; OPT.optional = false;
+  try {
+    const { t, tr, cands } = candidatos(d), f = t.f, id = iso(d), r = celebration(d), W = r.sanct, PTL = OPT.lang === 'pt', same = (x, y) => norm(x.title) === norm(y.title);
+    const T = z => ({ t: z.t.sanctEntry ? (PTL ? ptTitle : titleCase)(z.t.sanctEntry.title) : PTL ? ptTemporal(z.t.name) : z.t.name, rank: z.t.sanctEntry ? z.t.sanctEntry.rank : rankOfTemporal(z.t), tempo: !z.t.sanctEntry, dom: z.t.sunday });
+    const S = x => ({ t: PTL ? ptTitle(x.title) : titleCase(x.title), rank: /FAITHFUL DEPARTED/.test(x.title) ? 'Commemoration' : x.rank });
+    const quem = z => z.sanct ? S(z.sanct) : T(z), fac = x => x.prec >= 12;
+    // the entries of this date kept on another day this year, and the rest of that date, which celebration does not look at
+    const here = sanctOn(md(d)), moved = here.map(x => [x, Object.keys(tr).find(k => k !== id && tr[k].title && tr[k].date === x.date && same(tr[k], x))]).filter(x => x[1]);
+    const lost = tr[id] === 'out' ? here.filter(x => !moved.some(m => m[0] === x)) : [];
+    const own = cands.filter(x => !x.transferred).concat(lost).sort((a, b) => a.prec - b.prec), com = x => r.commemorations.some(c => !c.ember && same(c, x));
+    // a feast of the season whose own date this is, kept on a Sunday: 6 January, the Thursdays of the Ascension and of Corpus Christi
+    const foi = md(d) === '01-06' && id !== iso(f.epi) ? f.epi : id === iso(add(f.E, 39)) && id !== iso(f.asc) ? f.asc : id === iso(add(f.E, 60)) && id !== iso(f.corpus) ? f.corpus : null, FOI = foi && T(celebration(foi));
+    const caiam = [T(r)].concat(FOI || [], moved.map(m => S(m[0])), own.map(S)), rest = own.filter(x => !(W && same(W, x))), resto = [], mais = [];
+    let venceu, dito = null; // dito: the celebration already accounted for in the sentence of what prevailed
+    const orig = x => mk(x.date.startsWith('12') ? f.start : f.start + 1, ...x.date.split('-').map(Number));
+    const nT = t.lent || t.litMaior ? null : t.ember && OPT.region === 'BR' && !t.whitsun ? '62' : t.ember || t.rogation || t.whitsun ? 'ord' : null;
+    if (W) {
+      const A = S(W);
+      if (W.transferred) {
+        if (W.cnbbMoved) venceu = { k: 'cnbb', a: A, data: W.cnbbMoved };
+        else { const x = orig(W), joseph = x > d; venceu = { k: 'transf', a: A, c: quem(celebration(x)), data: W.date, n: W.rank !== 'Solemnity' ? 'ord' : joseph ? null : [60] }; }
+      } else if (fixaBR(W, t)) venceu = { k: 'imaculada', a: A, n: 'mrb' };
+      else if (t.sunday) venceu = W.prec === 5 ? { k: 'senhor', n: [5] } : { k: 'lugar', a: A, n: A.rank === 'Commemoration' ? [59] : [5] };
+      else if (W.prec === t.prec) venceu = { k: 'temporasMem', a: A, n: 'ord' };
+      else venceu = { k: 'grau', a: A, b: T(r), n: [59] };
+      if (r.commemorations.some(c => c.ember)) { if (venceu.k !== 'temporasMem') resto.push({ k: 'com', b: T(r) }); }
+    } else {
+      const b = rest.find(x => !fac(x)), B = b && S(b), A = T(r), some = rest.length > 0, high = t.solemnity || t.feastLord || r.t.sanctEntry, algo = moved.length || foi;
+      if (b) dito = b;
+      if (b && com(b)) venceu = high || t.sunday ? { k: 'grauCom', a: A, b: B } : { k: t.ember ? 'temporasCom' : t.rogation ? 'rogacoesCom' : 'tempo', b: B, pode: t.lent, n: t.lent ? [14, 16] : nT || t.litMaior ? nT : (t.season === 'Christmas' ? [35, 59] : [16]) };
+      else if (b && high) venceu = { k: t.feastLord && b.rank === 'Feast' ? 'grauSenhor' : 'grau', a: A, b: B, omite: true, n: t.name.startsWith('The Holy Family') ? [35, 59, 60] : [59, 60] };
+      else if (b && t.sunday) venceu = { k: 'domingo', b: B, n: [5, 60] };
+      else if (b) venceu = { k: 'alto', b: B, n: t.octave ? [24, 60] : [16, 60] };
+      else if (t.octave && some) venceu = { k: 'altoSo', n: [24] };
+      else if (high) venceu = { k: some || algo ? 'guarda' : 'soA', a: A };
+      else if (t.sunday) venceu = algo ? { k: 'altoSo', n: [5] } : some ? { k: 'domingoSo', n: [5] } : { k: 'so' };
+      else if (t.ember) venceu = { k: 'temporas', n: nT };
+      else if (t.rogation) venceu = { k: 'rogacoes', n: nT };
+      else if (t.prec <= 2) venceu = some || algo ? { k: 'altoSo', n: [t.triduum ? 59 : 16] } : { k: 'so' };
+      else if (t.prec === 9 && some) venceu = { k: 'tempoSo', n: nT || (t.season === 'Christmas' ? [35, 59] : [16]) };
+      else venceu = { k: some ? 'soFac' : algo ? 'tempoDia' : 'so', varias: rest.length > 1 };
+    }
+    // how the date is found
+    const eq = x => id === iso(x), E0 = { k: 'movel', pascoa: md(f.E) };
+    if (!W) {
+      if (eq(f.E)) mais.push({ k: 'pascoa' });
+      else if (eq(f.asc) && OPT.ascension === 'sunday' && OPT.region === 'BR') mais.push({ k: 'cnbbT', a: T(r), n: [7] }, E0);
+      else if (eq(f.corpus) && OPT.corpus === 'sunday') mais.push({ k: 'corpusDom', n: [7] }, E0);
+      else if ([f.sept, add(f.sept, 7), add(f.sept, 14), f.ash, f.palm, add(f.E, -3), add(f.E, -2), add(f.E, -1), f.asc, f.pent, f.trin, f.corpus, f.sacred].some(eq)) mais.push(E0);
+      else if (eq(f.epi) && OPT.epiphany === 'sunday') mais.push(OPT.region === 'BR' ? { k: 'cnbbT', a: T(r), n: [7, 37] } : { k: 'epifaniaDom', n: [7, 37] });
+      else if (eq(f.bapt)) mais.push({ k: t.sunday ? 'batismo' : 'batismo2', n: t.sunday ? [38] : null });
+      else if (t.name.startsWith('The Holy Family')) mais.push({ k: 'familia', n: [35] });
+      else if (eq(f.ckng)) mais.push({ k: 'rei', n: [6] });
+    } else if (OPT.region === 'BR' && W.date === '11-01' && md(d) === '11-01' && t.w === 6) mais.push({ k: 'santosSab' });
+    else if (W.moveable && eq(add(f.sacred, 1))) mais.push(E0);
+    // the others
+    if (foi) resto.push({ k: OPT.region === 'BR' && foi !== f.corpus ? 'foiCnbb' : 'foiDom', a: FOI, data: md(foi), n: [7] });
+    for (const [x, k] of moved) resto.push({ k: tr[k].cnbbMoved ? 'foiCnbb' : 'foi', a: S(x), c: quem(r), data: k.slice(5) });
+    let livres = 0; const obr = !!W || rest.some(x => !fac(x) && com(x));
+    for (const x of rest) {
+      if (x === dito) continue;
+      const v = vence(x, t), b = S(x);
+      if (com(x)) resto.push({ k: t.lent && !fac(x) ? 'podeCom' : 'com', b, n: t.lent ? [14, 16] : null });
+      else if (!fac(x)) resto.push({ k: 'omite', b });
+      else if (!obr && v.sim) { livres++; resto.push({ k: 'fac', b }); }
+      else if (!obr && v.com) { livres++; resto.push({ k: 'facCom', b }); }
+      else resto.push({ k: 'facNao', b, a: quem(r) });
+    }
+    if (livres > 1) resto.push({ k: 'facUma', n: [14] });
+    return { caiam, venceu, mais, resto };
+  } finally { OPT.optional = o; }
+}
+
 // psalm reference expansion: "119:I–III" -> with verse ranges
 function psalmRef(s) {
   if (!s) return '';
@@ -708,5 +796,5 @@ function psalmRef(s) {
 // ---------- lifecycle: init() takes every data file at once (pt included); reset() after any change of OPT
 function reset() { applyLang(); indexPropers(); for (const k in YC) delete YC[k]; for (const k in TRC) delete TRC[k]; }
 function init(data) { Object.assign(D, data); PROP_EN = null; PROP_LANG = null; HY_EN = null; reset(); }
-G.DWEngine = { regionOK, commonPT, ptTitle, ptTemporal, cnbbName, D, OPT, observances, mk, add, diff, iso, parse, md, easter, frame, temporal, celebration, plan, psalterWeek, litYear, propT, propS, weekdayProp, lectDay, sanctLect, psalmRef, titleCase, norm, WDL, WD, ORDN, init, reset };
+G.DWEngine = { motivos, regionOK, commonPT, ptTitle, ptTemporal, cnbbName, D, OPT, observances, mk, add, diff, iso, parse, md, easter, frame, temporal, celebration, plan, psalterWeek, litYear, propT, propS, weekdayProp, lectDay, sanctLect, psalmRef, titleCase, norm, WDL, WD, ORDN, init, reset };
 })(typeof window !== 'undefined' ? window : globalThis);

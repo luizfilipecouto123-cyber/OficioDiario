@@ -121,6 +121,10 @@ const HDEVS = {
 };
 // discreet links from one prayer to another, not part of the text (.xskip: left out of the export)
 const ELOS = L => `<p class="elos xskip">${L.map(([h, en, pt]) => `<a data-volta href="${h}">${LX(en, pt)}</a>`).join('')}</p>`;
+// the number of the Directory at the end of a rubric (or under the title of the Te Deum) that comes from it: opens the Directory at that paragraph and comes back to the
+// line. Not part of the text (.xskip: left out of the PDF, the copied text and the Contents). Only where the paragraph says what the rubric says
+const dirN = n => `<a class="dirn xskip" data-volta href="#/text/directory/${n}" aria-label="${LX('Directory, number', 'Diretório, número')} ${n}: ${LX('open the rule', 'abrir a norma')}"> ${LX('Directory, no.', 'Diretório, n.')} ${n}</a>`;
+const comDir = (h, n, p) => p && p.form ? h : h.replace('</p>', dirN(n) + '</p>');   // at the end of the first paragraph of h; not in the shorter forms of an Hour, of which the Directory does not speak
 // after the Act of Contrition at Compline: the night prayers and the Confession of the Method. Nothing of the examination is kept
 const ELO = { 'hd-contrition': () => ELOS([['#/dev/metodo/2', 'More prayers for the night', 'Outras orações da noite'], ['#/dev/metodo/4', 'To prepare for Confession', 'Preparar-se para a Confissão']]) };
 const HDEV = hour => (HDEVS[hour] || []).map(([k, en, pt, f]) => IO(k, 0, LX(en, pt), `<h3 class="sub">${LX(en, pt)}</h3>${f()}${ELO[k] ? ELO[k]() : ''}`)).join('');
@@ -452,7 +456,7 @@ function foreOffice(p) {
 function withMass(off, p) {
   const dir = B('directory', off === 'morning' ? 41 : 43); if (!dir || p.cel.t.triduum) return '';
   const txt = dir.h.replace(/^(\s*(?:<[^>]+>\s*)*)\d+\.\s*/, '$1');
-  let h = `<p class="rub">${txt}</p>`;
+  let h = `<p class="rub">${txt}${dirN(off === 'morning' ? 28 : 30)}</p>`;
   h += SEC('The Collect of the Mass', 'mass-collect') + p.collects.slice(0, 1).map(collectHTML).join('');
   h += SEC('The Liturgy of the Word', 'mass-word') + `<div class="massword" data-d="${E.iso(p.date)}"><p class="rub">${LX('The readings of the Mass of the day are being loaded…', 'Carregando as leituras da Missa do dia…')}</p></div>`;
   h += rub(LX('The Mass continues. The Suffrages are made in place of the Prayers of the People, and are followed by the Penitential Rite.', 'A Missa continua. Os Sufrágios fazem-se em lugar da Oração dos fiéis e são seguidos do Rito penitencial.'));
@@ -475,7 +479,7 @@ function morning(p) {
   } else {
     const [a, b] = invAntBlocks(p);
     INV = true; const antInv = rng(M, a + 1, b); INV = false;
-    o += rub('Invitatory Antiphon') + antInv;
+    o += comDir(rub('Invitatory Antiphon'), 13) + antInv;
     const jub = p.cel.rank === 'Solemnity' || p.cel.rank === 'Feast' || (t.easter && t.sunday); // Directory 13
     GPOK = !t.passiontide && !p.noGP; o += jub ? rng(M, 59, 63) : rng(M, 52, 57); GPOK = !p.noGP;
     o += antInv;
@@ -507,7 +511,7 @@ function morningCanticle(p) {
     pick = { 1: [90, 92], 2: [79, 86], 3: pen ? [96, 98] : [93, 95], 4: [99, 101], 5: pen ? [96, 98] : [102, 104], 6: [79, 86] }[w] || [105, 107];
   }
   const body = (a, b) => rng(M, a + (B(M, a).k === 'rubric' ? 1 : 0), b);
-  const teDeum = () => blk(M, 75) + LAT('tedeum', rng(M, 76, 78), 11, 12, 13, 14, 15);
+  const teDeum = () => blk(M, 75) + `<p class="dirp xskip">${dirN(41)}</p>` + LAT('tedeum', rng(M, 76, 78), 11, 12, 13, 14, 15);
   if (festal) {
     // Directory 41: in Advent the Surge, illuminare, in Pre-Lent the Benedicite, in Lent the Salvator mundi may replace the Te Deum
     const alt = t.season === 'Advent' ? ['surge', 'Surge, illuminare', body(93, 95)] : t.prelent ? ['benedicite', 'Benedicite', body(79, 86)] : (t.lent || t.passiontide) ? ['salvator', 'Salvator mundi', body(87, 89)] : null;
@@ -521,9 +525,9 @@ function creed(off, a, b, p) {
   if (/^Trinity Sunday/.test(t.name) && t.sunday && !p.cel.sanct) {
     const L = ORD.litany; const i = L.findIndex(x => /Quicumque/.test(x.h));
     const ath = L.slice(i + 1, i + 40).filter(x => x.k !== 'h1' && x.k !== 'h2' && x.k !== 'h3').map(x => x.k === 'rubric' ? `<p class="rub">${x.h}</p>` : `<p>${expandGP(x.h)}</p>`).join('');
-    return SEC('The Creed', 'creed') + VG('creed-trinity', 'ath', [['ath', 'Athanasian Creed', ath], ['ap', 'Apostles’ Creed', rng(off, a, a) + LAT('creed', rng(off, b, b), 9)]], true);
+    return SEC('The Creed', 'creed') + VG('creed-trinity', 'ath', [['ath', 'Athanasian Creed', comDir(ath, 22, p)], ['ap', 'Apostles’ Creed', comDir(rng(off, a, a), 22, p) + LAT('creed', rng(off, b, b), 9)]], true);
   }
-  return SEC('The Apostles’ Creed', 'creed') + rng(off, a, a) + LAT('creed', rng(off, b, b), 9);
+  return SEC('The Apostles’ Creed', 'creed') + comDir(rng(off, a, a), 22, p) + LAT('creed', rng(off, b, b), 9);
 }
 function prayers(off, p, X) {
   const t = p.cel.t; let o = '';
@@ -549,7 +553,7 @@ function prayers(off, p, X) {
 }
 function litanyHTML(p, inOffice) {
   const L = 'litany', t = p ? p.cel.t : {};
-  let o = rng(L, inOffice ? 4 : 3, 9);
+  let o = inOffice ? rng(L, 4, 9) : comDir(rng(L, 3, 9), 25); // the rubric that Directory 25 lies behind is printed only where the Litany stands by itself
   o += IO('lit-ember', !!t.ember, 'For Ember Days and before an Ordination', rng(L, 11, 11), true);
   o += rng(L, 12, 12) + rng(L, 16, 20) + rng(L, 21, 21) + LAT('pater', rng(L, 22, 22), 3);
   if (inOffice) o += rng(L, 23, 23) + p.collects.slice(0, 1).map(collectHTML).join('');
@@ -579,7 +583,7 @@ function evening(p) {
     const pick = p.firstEvensong && w === 6 ? [114, 115] : w === 0 ? (pen ? [121, 122] : [117, 119]) : ({ 1: [124, 125], 5: [124, 125], 3: [127, 130], 2: [132, 133], 4: [132, 133], 6: [114, 115] })[w];
     const nm = B(V, pick[0]).h.replace(/<[^>]+>/g, '').split('.')[0];
     // Directory 45: when Compline is to be said later, a New Testament Canticle replaces the Nunc dimittis
-    o += VG('compline-later', OPT.compline ? 'nt' : 'nunc', [['nunc', 'Nunc dimittis', blk(V, 37) + LAT('nunc', rng(V, 38, 38), 23)], ['nt', nm + ' (Compline later)', rub('Compline is to be said later: in place of the Nunc dimittis, the following Canticle is said.') + rng(V, pick[0], pick[1])]]);
+    o += VG('compline-later', OPT.compline ? 'nt' : 'nunc', [['nunc', 'Nunc dimittis', blk(V, 37) + LAT('nunc', rng(V, 38, 38), 23)], ['nt', nm + ' (Compline later)', comDir(rub('Compline is to be said later: in place of the Nunc dimittis, the following Canticle is said.'), 45) + rng(V, pick[0], pick[1])]]);
   }
   o += creed(V, 40, 42, p);
   o += prayers(V, p, { lord: [44, 46], lay: [48, 50], kyrie: [51, 54], suff: { A: [56, 62], B: [63, 70], C: [71, 72] }, collectRub: 73, fixed: [76, 80], opt: [81, 82], wk: { 5: 83, 6: 85, 0: 87 }, extra: [90, 97], thanks: [98, 104], concl: [105, 107] });
@@ -723,7 +727,7 @@ function marian(p, where) {
   const body = anthemBody(r, xm);
   // Directory 26 and 40: after the final Office of the day
   const def = where === 'compline' || !OPT.compline;
-  return IO('marian-' + where, def, 'Anthem of the Blessed Virgin Mary', SEC('Anthem of the Blessed Virgin Mary', 'marian') + rng(A, 2, 2) + body, where === 'evening');
+  return IO('marian-' + where, def, 'Anthem of the Blessed Virgin Mary', SEC('Anthem of the Blessed Virgin Mary', 'marian') + comDir(rng(A, 2, 2), 26, p) + body, where === 'evening');
 }
 // ---------- the shorter forms of an Hour, composed as the Hours themselves: Family Prayer and the Diurnum ----------
 // Their texts are the devotions 'family' (parts 1 to 4) and 'diurnum' (part 0), read here by kind of block; from the day come the Antiphon of the
@@ -822,5 +826,5 @@ function render(p, hour) {
   // a sub-heading that only repeats its section heading is dropped
   return html.replace(/(<h2 class="sec"[^>]*>([^<]+)<\/h2>)<h3 class="sub">\2<\/h3>/g, '$1');
 }
-G.DWOffice = { psJoin, marianOf, MARIAN, gloria: () => { setLang(); return GPP(); }, psHead: (l, i) => PSH(l, i), ordLang() { setLang(); return ORD; }, refPT: r => { setLang(); return refPT(r); }, lessonPT: r => lessonPT(r), psPT: r => { setLang(); return psPT(r); }, render, horasDia: h => { setLang(); return horasDia(h); }, findHymn, bookName, litanyHTML: p => { setLang(); return litanyHTML(p, false); }, dead: (p, hour) => { setLang(); return deadOffice(p, hour); }, elos: L => { setLang(); return ELOS(L); }, tobib: (r, l, c) => { setLang(); return TOBIB(r, l, c); }, hdev: k => { setLang(); return HDEV1(k); }, latin: LA, tr, TRMISS, resetPT: () => { ORDPT = null; } };
+G.DWOffice = { psJoin, marianOf, MARIAN, gloria: () => { setLang(); return GPP(); }, psHead: (l, i) => PSH(l, i), ordLang() { setLang(); return ORD; }, refPT: r => { setLang(); return refPT(r); }, lessonPT: r => lessonPT(r), psPT: r => { setLang(); return psPT(r); }, render, horasDia: h => { setLang(); return horasDia(h); }, findHymn, bookName, litanyHTML: p => { setLang(); return litanyHTML(p, false); }, dead: (p, hour) => { setLang(); return deadOffice(p, hour); }, elos: L => { setLang(); return ELOS(L); }, dirN: n => { setLang(); return dirN(n); }, tobib: (r, l, c) => { setLang(); return TOBIB(r, l, c); }, hdev: k => { setLang(); return HDEV1(k); }, latin: LA, tr, TRMISS, resetPT: () => { ORDPT = null; } };
 })(typeof window !== 'undefined' ? window : globalThis);
