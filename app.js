@@ -431,7 +431,7 @@ function pictureFor(c, d, key) {
   if (k !== sk) return turn('pagina:' + k);
   return turn(dia) || turn('pagina:' + sk, PICT.test(key) && sk !== 'pre-quaresma' ? 'tempo:' + key : ''); // the days before Lent are not yet Lent
 }
-const picHTML = x => { const set = e => x.w.map(w => `img/${x.f}-${w}.${e} ${w}w`).join(', '); return `<picture class="pintura" style="--foco:${x.x}% ${x.y}%">${x.avif ? `<source type="image/avif" srcset="${set('avif')}" sizes="(min-width:760px) 760px, 100vw">` : ''}<img src="img/${x.f}-${x.w[0]}.webp" srcset="${set('webp')}" sizes="(min-width:760px) 760px, 100vw" alt="${esc(x.alt[isPT() ? 1 : 0])}" decoding="async"></picture>`; };
+const picHTML = x => { const set = e => x.w.map(w => `img/${x.f}-${w}.${e} ${w}w`).join(', '); return `<picture class="pintura" style="--foco:${x.x}% ${x.y}%">${x.avif ? `<source type="image/avif" srcset="${set('avif')}" sizes="(min-width:720px) 370px, 250px">` : ''}<img src="img/${x.f}-${x.w[0]}.webp" srcset="${set('webp')}" sizes="(min-width:720px) 370px, 250px" alt="${esc(x.alt[isPT() ? 1 : 0])}" decoding="async"></picture>`; };
 const picCredit = x => { const w = esc(x.credit[isPT() ? 1 : 0]); return `<small class="obra">${/^https:/.test(x.u || '') ? `<a href="${esc(x.u)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;color:inherit">${w}</a>` : w}</small>`; };
 // an ornament draws itself once for each page in a session; after that it is simply there
 function firstTime(k) { try { const S = sessionStorage, s = JSON.parse(S.getItem('dwdo.seen') || '[]'); if (s.includes(k)) return ''; s.push(k); S.setItem('dwdo.seen', JSON.stringify(s.slice(-60))); } catch (e) { return ''; } return ' bordar'; }
@@ -2789,16 +2789,26 @@ function medPick(d) { // [season, day of the season]: after Trinity the count ru
   return [k, E.diff(d, a)];
 }
 let MEDS = null;
-// beside it, Dom Guéranger from Septuagesima to Low Sunday (data/guer.json, tools/guer_build.py), by the same key of season and day. The reader chooses
+// beside it, Dom Guéranger from Septuagesima to Pentecost (data/guer.json, tools/guer_build.py), by the same key of season and day; after Easter the day is counted from Easter (guerKey). The reader chooses
 // (UI.v.med); without a choice, or on a day he has no passage for, the Imitation. Either is the one meditation of the day: the log has a single mark for it
 let GUER = null;
 const MEDLOAD = () => Promise.all([doLoad('meditations.json'), doLoad('guer.json')]).then(([M, G]) => { GUER = G; return MEDS = M; });
-const guerDe = d => GUER && GUER.d[medPick(d).join('/')];
+// where the Ascension is kept on the Sunday (Brazil): from the Wednesday to the Friday before it, easter/39 to 41; on the Saturday, the Vigil (easter/38); after it, the days of the week as in the octave
+function guerKey(d) {
+  const F = withOpt(false, () => E.celebration(d)).t.f, n = E.diff(d, F.E), dom = E.diff(F.asc, F.E) === 42;
+  if (n < 0) return d < F.sept ? null : medPick(d).join('/');
+  if (n > 49) return null;
+  if (n === 49) return 'pentecost/0';
+  if (dom && n >= 38) return n < 41 ? 'easter/' + (n + 1) : n === 41 ? 'easter/38' : 'ascension/' + (n === 42 ? 0 : n - 39);
+  return n < 39 ? 'easter/' + n : 'ascension/' + (n - 39);
+}
+const guerDe = d => { const k = GUER && guerKey(d); return k ? GUER.d[k] : null; };
+const guerN = d => { const F = withOpt(false, () => E.celebration(d)).t.f; return [E.diff(d, F.sept) + 1, E.diff(F.pent, F.sept) + 1]; }; // which of the days it is, and of how many
 const medDe = (M, d) => { const [k, n] = medPick(d); return UI.v.med === 'guer' && guerDe(d) || M.med[k][n % M.med[k].length]; };
 const medP = m => LX(m.en, m.pt).split('\n\n').map(x => `<p>${esc(x)}</p>`).join('');
 function guerEspera(d) { // when his passages are next, in one line
-  const f = y => withOpt(false, () => E.celebration(new Date(Date.UTC(y, 0, 20)))).t.f, y = d.getUTCFullYear(); let F = f(y); if (d > F.sept) F = f(y + 1);
-  const [a, b] = [F.sept, E.add(F.E, 7)].map(x => x.toLocaleDateString(LOC(), { day: 'numeric', month: 'long', timeZone: 'UTC' })), Y = F.E.getUTCFullYear();
+  const f = y => withOpt(false, () => E.celebration(new Date(Date.UTC(y, 0, 20)))).t.f, y = d.getUTCFullYear(); let F = f(y); if (d > F.pent) F = f(y + 1);
+  const [a, b] = [F.sept, F.pent].map(x => x.toLocaleDateString(LOC(), { day: 'numeric', month: 'long', timeZone: 'UTC' })), Y = F.E.getUTCFullYear();
   return LX(`Dom Guéranger, with the season: from ${a} to ${b}, ${Y}.`, `Dom Guéranger, conforme o tempo: de ${a} a ${b} de ${Y}.`);
 }
 const medSeason = (M, k) => M.seasons.find(s => s.k === k);
@@ -2826,7 +2836,7 @@ const CON = window.DWContas({ E, $, esc, LX, SV, isPT, UI, store, save, today, s
   volta: x => backFrom(...x) });
 const GUA = window.DWGuardar({ E, $, esc, LX, isPT, withOpt, today, doLoad, openSheet, toast, SITE, optMem, litData, noBody, refKey, sobreLoad, devsFor, ISAPP: () => ISAPP(), nomeLivro: n => BIBLE[n - 1][isPT() ? 2 : 1], state: () => state,
   // the picture of the day, in the size this screen takes, in each of its formats
-  figura: d => { const c = withOpt(false, () => E.plan(d, 'morning')).c, x = pictureFor(['dia:' + E.md(d), 'pagina:' + celKey(c, d), 'tempo:' + artKey(c)]); if (!x) return []; const F = {}, px = Math.min(760, innerWidth) * (window.devicePixelRatio || 1); for (const [, f, e, w] of picHTML(x).matchAll(/(img\/[^\s,"]+\.(\w+)) (\d+)w/g)) (F[e] = F[e] || []).push([+w, f]); return Object.values(F).map(L => { L.sort((a, b) => a[0] - b[0]); return (L.find(y => y[0] >= px) || L[L.length - 1])[1]; }); } });
+  figura: d => { const c = withOpt(false, () => E.plan(d, 'morning')).c, x = pictureFor(c, d, artKey(c)); if (!x) return []; const F = {}, px = (innerWidth < 720 ? 250 : 370) * (window.devicePixelRatio || 1); for (const [, f, e, w] of picHTML(x).matchAll(/(img\/[^\s,"]+\.(\w+)) (\d+)w/g)) (F[e] = F[e] || []).push([+w, f]); return Object.values(F).map(L => { L.sort((a, b) => a[0] - b[0]); return (L.find(y => y[0] >= px) || L[L.length - 1])[1]; }); } });
 // a rule of life (regra.js): the rule of Newman, how much time one has, the patron of the year, the quiet after the Lessons, the filters of the Prayer Book
 const GRU = window.DWGrupo({ E, $, esc, LX, SV, OPT, UI, state: () => state, OTITLE, FORMNM, openSheet, closeSheet, toast, today, fmtS, FRAMED, redesenha: () => keepScroll(office)() });
 const DEP = window.DWDepois({ $, esc, LX, SV, E, today, fmtS, hhmm, toast, logHas, refHas, INT, alvo: logTargets, marcar, desmarcar, segue: oQueSegue, nota: notaDe, anotar,
@@ -2857,13 +2867,13 @@ function medPage() {
     state.medName = LX(m.t[0], m.t[1]); state.medRef = medRef(m);
     // on the cover and at the foot of what is exported: the work and the author, not the Office
     state.medCredito = m.v ? LX('Dom Prosper Guéranger, The Liturgical Year', 'Dom Prosper Guéranger, O Ano Litúrgico') : LX('Thomas à Kempis, The Imitation of Christ, tr. William Benham (1874)', 'Tomás de Kempis, Imitação de Cristo, tradução desta edição');
-    const nav = j => g ? (x => guerDe(x) ? '#/med/' + E.iso(x) : null)(E.add(d, j - i)) : j >= 0 && j < L.length ? `#/med/${k}/${j}` : null, pv = nav(i - 1), nx = nav(i + 1), GK = g ? Object.keys(GUER.d) : L;
+    const nav = j => g ? (x => guerDe(x) ? '#/med/' + E.iso(x) : null)(E.add(d, j - i)) : j >= 0 && j < L.length ? `#/med/${k}/${j}` : null, pv = nav(i - 1), nx = nav(i + 1), GN = g ? guerN(d) : [i + 1, L.length];
     A.innerHTML = `<div class="topbar"><button class="back" data-back>${SV.left} ${esc(bl)}</button><span></span></div>` +
       `${PANO('roxo', 'vela')}<div class="of">${esc(LX(S.n[0], S.n[1]))}${g ? '' : ' · ' + esc(LX(S.th[0], S.th[1]))}</div><div class="nm">${esc(LX(m.t[0], m.t[1]))}</div><div class="rk">${esc(medRef(m))}</div>${d ? `<div class="dt">${esc(fmt(d))}</div>` : ''}</div>` +
       (temG ? segHTML('medautor', [['imit', LX('Imitation', 'Imitação')], ['guer', LX('Dom Guéranger, with the season', 'Dom Guéranger, conforme o tempo')]], g ? 'guer' : 'imit', `id="medautor" role="group" aria-label="${LX('Author of the meditation', 'Autor da meditação')}"`) : '') +
       `<div class="ohctl"><button class="btn sm" data-exp>${SV.share} ${t('Export')}</button></div><article class="office" id="officeText">${isPT() || g ? '' : `<p class="srcp">${esc(m.ch[0])}</p>`}${medP(m)}</article>` +
       doneBarHTML() +
-      `<div class="lnav"><button class="btn sm" data-mn="${pv || ''}" ${pv ? '' : 'disabled'} aria-label="${LX('Previous meditation', 'Meditação anterior')}">${SV.left}</button><b>${(g ? GK.indexOf(medPick(d).join('/')) : i) + 1} ${LX('of', 'de')} ${GK.length}</b><button class="btn sm" data-mn="${nx || ''}" ${nx ? '' : 'disabled'} aria-label="${LX('Next meditation', 'Próxima meditação')}">${SV.arrow}</button></div>` +
+      `<div class="lnav"><button class="btn sm" data-mn="${pv || ''}" ${pv ? '' : 'disabled'} aria-label="${LX('Previous meditation', 'Meditação anterior')}">${SV.left}</button><b>${GN[0]} ${LX('of', 'de')} ${GN[1]}</b><button class="btn sm" data-mn="${nx || ''}" ${nx ? '' : 'disabled'} aria-label="${LX('Next meditation', 'Próxima meditação')}">${SV.arrow}</button></div>` +
       (g ? `<p class="note">${esc(LX(`Dom Prosper Guéranger (1805–1875), L’Année liturgique: ${GUER.vol[m.v][0]}. Translated from the French for this edition; the title is ours. When he speaks of the Office or the Mass of the day, he means the Roman books of his time.`, `Dom Prosper Guéranger (1805 a 1875), L’Année liturgique: ${GUER.vol[m.v][1]}. Traduzido do francês para esta edição; o título é nosso. Quando ele fala do Ofício ou da Missa do dia, trata-se dos livros romanos do seu tempo.`))} <a href="${m.u}" target="_blank" rel="noopener">${LX('The French text', 'O texto francês')}</a></p>` :
       `<div class="lact"><button class="btn sm ghost" data-mall>${SV.list} ${LX('All the meditations of the year', 'Todas as meditações do ano')}</button></div>` +
       (d && GUER && !temG ? `<p class="note">${esc(guerEspera(d))}</p>` : '') +

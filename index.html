@@ -110,7 +110,7 @@ header.top .in{max-width:1180px;height:100%;margin:0 auto;display:flex;align-ite
 /* =========================================================
    Layout
    ========================================================= */
-.layout{display:grid;grid-template-columns:minmax(0,1fr) min(var(--w),100%) minmax(0,1fr);gap:0 28px;padding:26px 0 70px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) min(var(--w),100% - 56px) minmax(0,1fr);gap:0 28px;padding:26px 0 70px;align-items:start}
 body[data-view=cal]{--w:980px}
 .side{grid-column:1;justify-self:end;width:230px;position:sticky;top:calc(var(--hdr) + 26px);max-height:calc(100vh - var(--hdr) - 52px);overflow:auto;display:none;scrollbar-width:thin}
 .sheet{grid-column:2;background:var(--card);border-radius:var(--r);box-shadow:var(--sh1);min-height:60vh;transition:background .3s}
@@ -782,14 +782,12 @@ p.colp{margin:0 0 .7em;line-height:1.4}p.colp i.lsw{display:inline-block;width:1
 .frontal .fav{position:absolute;left:calc(var(--pad) - 12px);top:6px;width:44px;height:44px;color:var(--p-soft)}
 .frontal .fav.on{color:var(--fio2)}
 .frontal:has(.fav){padding-top:14px}
-/* com pintura: <picture class="pintura"><img loading="lazy" decoding="async" alt="…" width height></picture> + <small class="obra"> */
-.frontal .pintura{position:absolute;inset:0;z-index:-1;overflow:hidden}
+/* a pintura fica no lugar do bordado, à direita, sem texto por cima dela, e desfaz-se na cor do dia; o resto do pano é o de sempre */
+.frontal .pintura{position:absolute;z-index:-1;top:0;right:0;width:min(62%,250px);height:196px;overflow:hidden;--m1:linear-gradient(90deg,transparent,#000 26%);--m2:linear-gradient(#000 74%,transparent);-webkit-mask-image:var(--m1),var(--m2);-webkit-mask-composite:source-in;mask-image:var(--m1),var(--m2);mask-composite:intersect}
 .frontal .pintura img{width:100%;height:100%;object-fit:cover;object-position:var(--foco,50% 25%)}
-.frontal .pintura::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,9,7,.72) 42%,rgba(14,9,7,0) 82%),linear-gradient(rgba(14,9,7,0) 70px,rgba(14,9,7,.80) 190px,rgba(14,9,7,.88))}
-.com-pintura :is(.fav,.volta){background:rgba(14,9,7,.66)}.com-pintura .fav{border-radius:50%}
-@media (min-width:720px){.frontal .pintura::after{background:linear-gradient(90deg,rgba(14,9,7,.86) 50%,rgba(14,9,7,.12) 88%),linear-gradient(rgba(14,9,7,0) 38%,rgba(14,9,7,.68) 54%)}.com-pintura .obra{max-width:50%}}
-.frontal.com-pintura{--p-ink:#fff8ea;--p-soft:#efe2cc;--fio2:#f0c765;--pl:var(--marfim);--pl-ink:var(--vinho);--pl-soft:#6b4a3a}
-.frontal.com-pintura .arte{visibility:hidden}
+@media (min-width:720px) and (max-width:840px){.hnav a[href="#/start"]{display:none}.hnav a{padding-inline:8px}}   /* it is in the drawer */
+@media (min-width:720px){.frontal .pintura{width:370px;height:300px}.frontal.com-pintura :is(.fav,.imgb,.volta){top:248px}.com-pintura .obra{max-width:50%}}
+.frontal.com-pintura .arte{visibility:hidden}.frontal.com-pintura .volta{background:rgba(14,9,7,.7);color:#fff8ea;border-color:transparent}
 .frontal .obra{grid-column:1/-1;margin-top:10px;font-size:var(--fs-xs);color:var(--p-soft)}
 
 /* 3. a placa: o único botão cheio da página */
@@ -1312,7 +1310,7 @@ body.emgrupo .ohctl{margin-bottom:18px}body.emgrupo #lsw,body.emgrupo[data-view=
 @media print{.grubar,.gfim{display:none!important}}
 /* the words of the saint under the saint of the day; the sheet of the images (imagem.js) */
 .santoc .frase{margin:6px 0 2px;font-size:var(--fs-md);line-height:1.4;color:var(--ink)}.santoc .frase q{font-style:italic;quotes:"“" "”"}.santoc .frase cite{display:block;margin-top:2px;font-style:normal;font-size:var(--fs-sm);color:color-mix(in srgb,var(--soft) 60%,var(--ink))}
-.frontal .imgb{position:absolute;display:inline-grid;place-items:center;left:calc(var(--pad) + 32px);top:6px;width:44px;height:44px;border-radius:50%;color:var(--p-soft)}.com-pintura .imgb{background:rgba(14,9,7,.66)}.frontal .volta{left:calc(var(--pad) + 80px)}.frontal .imgb svg{width:20px;height:20px}
+.frontal .imgb{position:absolute;display:inline-grid;place-items:center;left:calc(var(--pad) + 32px);top:6px;width:44px;height:44px;border-radius:50%;color:var(--p-soft)}.frontal .volta{left:calc(var(--pad) + 80px)}.frontal .imgb svg{width:20px;height:20px}
 .imgk{display:flex;gap:8px;margin:0 -18px 12px;padding:2px 18px;overflow-x:auto;scrollbar-width:none}.imgk button{flex:none;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:var(--fs-sm);color:var(--soft)}.imgk [aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:#fff}
 @media (min-width:720px){.imgk{flex-wrap:wrap;justify-content:center}.frontal .imgb{left:auto;right:52px}.frontal .volta{left:auto;right:104px}}
 .imgz{display:flex;justify-content:center}.imgz[hidden]{display:none}.imgz canvas{display:block;max-width:100%;max-height:38vh;width:auto;height:auto;border-radius:6px;box-shadow:var(--sh1)}
