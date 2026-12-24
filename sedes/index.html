@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sé Apostólica</title>
+<meta name="claude:search" content="Sedes, simulador de governo papal em português, narrado por IA. O jogador escreve o que o Papa faz e a Cúria, o Colégio dos Cardeais, as Igrejas e o mundo respondem. Tem sessão zero, Papas prontos de 590 a 2041, governo mês a mês, tesouro, viagens, facções e conclave.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -688,15 +689,135 @@ details.viag:not([open]){padding-block:10px}
 details.viag>*:not(summary){margin-top:6px}
 .badge.festa{background:var(--gold-soft);color:var(--ink)}
 #viagens .dic-grade{align-items:start}
+
+/* ===== 3.0: tela de título, conexão, espera ===== */
+.palco{display:none}
+body.na-capa .palco{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#0A1020,#141B33 60%,#0A0F1D)}
+.palco svg{width:100%;height:100%;display:block}
+.palco::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,24,.35),transparent 28%,rgba(8,12,24,.15) 50%,rgba(8,12,24,.82) 82%)}
+body.na-capa.capa-aberta .palco{opacity:.28}
+body.na-capa main{padding-block:0;position:relative;z-index:1}
+.home{overflow:visible;padding-bottom:0}
+.titulo-tela{min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding-block:14px 12px}
+.titulo-tela.hidden{display:none}
+.titulo-tela .marca{padding:6px 0 0;gap:0}
+.titulo-tela .emblema svg{width:54px;height:54px}
+.home .titulo-tela .home-t{font-size:clamp(2.7rem,14vw,4.4rem);text-shadow:0 3px 22px rgba(0,0,0,.7);margin-top:2px}
+.titulo-tela .marca-sub{letter-spacing:.14em;text-transform:none;font-size:.95rem;text-shadow:0 1px 8px #000}
+.mj{display:flex;flex-direction:column;gap:7px;width:100%;max-width:440px;margin:0 auto}
+.mj button{font-family:var(--display)}
+.mj-b,.mj-cont,.ia-falta{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--ink);background:rgba(12,19,34,.82);border:1px solid #41507A;border-radius:6px;padding:0 14px;min-height:50px;font-weight:500}
+.mj-b b{font-size:1.04rem;letter-spacing:.05em;font-weight:600}
+.mj-b small{margin-left:auto;font-family:var(--sans);font-size:.78rem;color:var(--muted);text-align:right}
+.mj-s{color:var(--gold);font-size:1.4rem;line-height:1}
+.mj-b:hover,.mj-b:focus-visible,.mj-cont:hover{border-color:var(--gold);background:rgba(28,38,66,.95)}
+.mj-cont{border:1px solid var(--gold);background:linear-gradient(90deg,rgba(74,58,20,.94),rgba(20,29,49,.92));padding:8px 14px;min-height:72px}
+.mj-cont.hidden,.ia-falta.hidden{display:none}
+.mj-br{line-height:0;flex:0 0 auto}
+.mj-tx{display:flex;flex-direction:column;min-width:0;flex:1}
+.mj-tx em{font-style:normal;font-size:.82rem;color:var(--gold);letter-spacing:.06em}
+.mj-tx b{font-size:1.25rem;line-height:1.15;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mj-tx small{font-family:var(--sans);font-size:.8rem;color:#C9CFDD}
+.ia-falta{flex-direction:column;align-items:flex-start;gap:1px;justify-content:center;background:var(--gold);color:#15110A;border-color:var(--gold);padding:9px 14px}
+.ia-falta b{font-size:1.02rem}.ia-falta span{font-family:var(--sans);font-size:.82rem;font-weight:400}
+.ia-falta:hover{background:#E4C67E}
+.mj-pe{display:grid;grid-template-columns:1.35fr 1fr .95fr 1fr;gap:6px}
+.mj-pe button{background:rgba(12,19,34,.78);color:var(--ink);border:1px solid #33416A;border-radius:6px;padding:0 2px;min-height:44px;font-size:.76rem;font-weight:500;letter-spacing:0;white-space:nowrap}
+.mj-pe button:hover{border-color:var(--gold)}
+.mj-st{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.78rem;color:#C2C9D9;min-height:32px}
+.ia-chip{display:inline-flex;align-items:center;gap:7px;background:none;border:0;color:inherit;font:inherit;font-family:var(--sans)!important;font-weight:400;padding:8px 0}
+.ia-chip i{width:9px;height:9px;border-radius:50%;background:#8C94A8}.ia-chip.on i{background:#6FC79A}.ia-chip.off i{background:#E58A7B}
+.home .nuvem-status{margin:0;font-size:.78rem;text-align:right;padding:0;border:0;background:none}
+.painel-capa{padding-block:10px 40px}
+.pc-topo{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;display:flex;align-items:center;gap:14px;margin-inline:-16px;padding:10px 16px;background:#0C1322;border-bottom:1px solid var(--line)}
+.pc-topo .capa-h{margin:0}
+.painel-capa .mais summary{cursor:pointer;padding:12px 0;color:var(--gold)}
+@media (max-height:640px){.titulo-tela .emblema{display:none}.home .titulo-tela .home-t{font-size:2.4rem}.mj{gap:5px}.mj-b{min-height:44px}.mj-cont{min-height:60px}}
+@media (min-width:900px){
+  body.na-capa main{max-width:1180px}
+  .titulo-tela{justify-content:center;gap:34px;align-items:flex-start;padding-inline:12px}
+  .titulo-tela .marca{align-items:flex-start;text-align:left}.home .titulo-tela .home-t{padding-left:0;font-size:5rem}.titulo-tela .marca-sub{font-size:1.1rem}
+  .mj{margin:0;width:410px}
+  body.na-capa .palco svg{width:78%;margin-left:22%}
+  .palco::after{background:linear-gradient(90deg,#0B1122 22%,rgba(11,17,34,.55) 42%,transparent 62%)}
+  .painel-capa{max-width:760px;margin:0 auto}
+}
+/* conexão */
+#conexao h2{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
+.cx-n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--bg);font-size:.95rem;flex:0 0 auto}
+.cx-est{display:flex;align-items:center;gap:9px;margin:14px 0 0;font-weight:600}
+.cx-est::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red)}.cx-est.on::before{background:var(--green)}
+.cx-intro{max-width:62ch}
+#conexao .provs{grid-template-columns:1fr 1fr}
+@media (min-width:620px){#conexao .provs{grid-template-columns:repeat(4,1fr)}}
+.prov em{font-style:normal;font-size:.78rem;color:var(--green);font-weight:600}
+.prov[data-prov="openai"] em,.prov[data-prov="anthropic"] em{color:var(--muted)}
+.prov[aria-checked="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.cx-abrir{display:flex;justify-content:center;align-items:center;min-height:50px;padding:0 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;text-align:center}
+.cx-passos{margin:12px 0;padding-left:1.35em}.cx-passos li{margin:6px 0}
+.cx-campo{display:flex;gap:8px;margin-top:6px}.cx-campo input{flex:1;min-width:0;min-height:48px;margin:0}
+.cx-msg{margin:10px 0 0;min-height:1.5em;font-weight:500}.cx-msg.erro{color:var(--red)}.cx-msg.ok{color:var(--green)}
+.cx-msg .mais{color:var(--ink);font-weight:400}.cx-msg .note{overflow-wrap:anywhere}
+.cx-jogar{display:block;width:100%;margin-top:10px;min-height:50px}
+.cx-qual{margin-top:18px}
+#cxQual{display:grid;gap:8px}@media (min-width:620px){#cxQual{grid-template-columns:repeat(3,1fr)}}
+.qual{display:grid;grid-template-columns:1fr auto;gap:0 10px;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:400}
+.qual small{color:var(--muted);grid-column:1}.qual em{font-style:normal;font-size:.82rem;grid-column:2;grid-row:1/3;align-self:center;text-align:right;max-width:15ch}
+@media (min-width:620px){.qual{grid-template-columns:1fr}.qual em{grid-column:1;grid-row:auto;text-align:left;max-width:none;margin-top:4px}}
+.qual[aria-checked="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.cx-bloco{margin-top:22px;border-top:1px solid var(--line);padding-top:4px}
+.aviso-ia{display:block;width:100%;margin:10px 0;text-align:left;background:var(--gold-soft);color:var(--ink);border:1px solid var(--gold);min-height:46px}
+.aviso-ia.hidden{display:none}
+/* espera */
+body.em-espera{overflow:hidden}
+.espera{position:fixed;inset:0;z-index:70;display:grid;place-items:center;overflow:auto;background:#0A1020;color:#EFE9DA;padding:max(18px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));animation:fadein .3s ease both}
+.espera.hidden,.esp-pil.hidden{display:none}
+.esp-arte{position:absolute;inset:0;opacity:.4}.esp-arte svg{width:100%;height:100%;display:block}
+.esp-cx{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;width:100%;max-width:440px;background:radial-gradient(closest-side,rgba(10,16,32,.86),rgba(10,16,32,.7) 70%,transparent)}
+.esp-rosa{position:relative;width:170px;height:170px;color:#D2B062;display:grid;place-items:center}
+.rosa-esp{position:absolute;inset:0;opacity:.75}.rosa-esp svg{width:100%;height:100%}.rosa-esp path{opacity:.6}.rosa-esp .rosa-giro{animation-duration:24s}
+.esp-chama{position:relative;display:block;width:18px;height:30px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#FFF6D8 0 22%,#F6C65B 45%,#D9772B 80%);box-shadow:0 0 34px 12px rgba(246,190,90,.45);transform-origin:50% 100%;animation:chama .9s ease-in-out infinite alternate}
+.espera h2{font-family:var(--display);font-size:1.35rem;margin:0;color:#EFE9DA;outline:0;text-wrap:balance}
+.espera blockquote{margin:0;font-family:var(--serif);font-style:italic;font-size:1.05rem;color:#D8D3C4;overflow-wrap:anywhere}
+.esp-et{list-style:none;display:flex;gap:6px;padding:0;margin:4px 0 0;width:100%}
+.esp-et.hidden{display:none}
+.esp-et li{flex:1;font-size:.8rem;color:#98A2BA;border-top:3px solid #33416A;padding-top:6px}
+.esp-et .feita{border-color:#D2B062;color:#D8D3C4}.esp-et .atual{border-color:#D2B062;color:#fff;font-weight:600}
+.esp-tempo{margin:0;font-variant-numeric:tabular-nums;color:#C2C9D9;font-size:.9rem;display:flex;flex-direction:column;gap:2px}
+.esp-dica{margin:4px 0;min-height:4.4em;color:#EFE9DA;font-size:.98rem;max-width:36ch}
+.esp-bt{display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px}
+.esp-bt button{min-height:48px;background:#D2B062;color:#15110A;border:1px solid #D2B062}.esp-bt .ghost{background:transparent;color:#EFE9DA;border-color:#56648F}
+.esp-pil{position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);background:#141D31;color:#EFE9DA;border:1px solid #D2B062;border-radius:24px;padding:10px 18px;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap}
+.esp-pil .esp-chama{width:10px;height:16px;box-shadow:none}
+.cv-msg.pensando p,p.pensando{animation:pensa 1.2s ease-in-out infinite alternate}
+@keyframes pensa{from{opacity:.25}to{opacity:1}}
+@media (max-height:640px){.esp-rosa{width:110px;height:110px}.esp-dica{min-height:3em}}
+@media (prefers-reduced-motion:reduce){.esp-chama,.pensando,.espera,.rosa-esp .rosa-giro{animation:none!important}}
+/* ajustes finos */
+.home .nuvem-status.alerta-nuvem{color:#F2B0A4}
+.toast{width:max-content}
+details.mais>summary{list-style-position:inside}
+#settings .bar+.note{margin-top:14px}.cx-intro{margin-top:12px}.cx-qual{margin-bottom:12px}
+@media (max-width:350px){.mj-b small{display:none}.mj-b .mj-s{margin-left:auto}.mj-st{font-size:.72rem}}
+/* cena no celular */
+.caixa-btn{position:static;margin-left:auto;flex:0 0 auto;min-height:44px}
+.papa>div:nth-child(2){min-width:0}
+.pauta summary{list-style-position:inside}
+@media (max-width:640px){
+  .caixa-btn .lbl{display:none}
+  #game .tabs button{flex:1 1 auto;font-size:.6rem;letter-spacing:0;padding-inline:1px}
+  .toast{padding:8px 12px;gap:9px}.toast-ic{width:32px;height:32px;flex-basis:32px}.toast-ic svg{width:19px;height:19px}.toast b{font-size:.95rem}.toast span{font-size:.78rem}
+}
 </style>
 </head>
 <body>
 <main>
 
+<div class="palco" id="palco" aria-hidden="true"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="halo"><stop offset="0" stop-color="#D9973F" stop-opacity=".55"/><stop offset=".5" stop-color="#7A3E4A" stop-opacity=".28"/><stop offset="1" stop-color="#0C1322" stop-opacity="0"/></radialGradient><linearGradient id="cup" x1="0" x2="1"><stop offset="0" stop-color="#1D2949"/><stop offset=".45" stop-color="#34456F"/><stop offset="1" stop-color="#18223D"/></linearGradient><linearGradient id="fac" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#22304F"/><stop offset="1" stop-color="#2F3656"/></linearGradient><linearGradient id="praca" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2A2B45"/><stop offset="1" stop-color="#0A0F1D"/></linearGradient></defs><g fill="#F3E9CE" class="estrelas"><circle cx="663" cy="77" r="1.7" opacity="0.67"/><circle cx="148" cy="420" r="0.7" opacity="0.49"/><circle cx="118" cy="259" r="0.9" opacity="0.27"/><circle cx="888" cy="214" r="0.7" opacity="0.41"/><circle cx="1128" cy="217" r="0.7" opacity="0.79"/><circle cx="253" cy="114" r="0.7" opacity="0.63"/><circle cx="812" cy="25" r="0.9" opacity="0.28"/><circle cx="272" cy="148" r="1.7" opacity="0.34"/><circle cx="241" cy="292" r="1.2" opacity="0.61"/><circle cx="370" cy="52" r="0.9" opacity="0.49"/><circle cx="1121" cy="364" r="0.7" opacity="0.62"/><circle cx="421" cy="254" r="1.7" opacity="0.76"/><circle cx="953" cy="299" r="1.7" opacity="0.49"/><circle cx="508" cy="406" r="0.9" opacity="0.70"/><circle cx="499" cy="41" r="1.2" opacity="0.59"/><circle cx="703" cy="373" r="1.7" opacity="0.44"/><circle cx="149" cy="60" r="1.7" opacity="0.36"/><circle cx="700" cy="77" r="1.7" opacity="0.52"/><circle cx="158" cy="391" r="1.2" opacity="0.47"/><circle cx="717" cy="304" r="1.7" opacity="0.63"/><circle cx="934" cy="35" r="0.7" opacity="0.86"/><circle cx="970" cy="356" r="0.7" opacity="0.29"/><circle cx="634" cy="331" r="1.7" opacity="0.43"/><circle cx="790" cy="342" r="1.2" opacity="0.26"/><circle cx="945" cy="181" r="0.9" opacity="0.65"/><circle cx="1011" cy="30" r="0.9" opacity="0.75"/><circle cx="264" cy="378" r="0.9" opacity="0.51"/><circle cx="1016" cy="41" r="0.9" opacity="0.54"/><circle cx="1125" cy="142" r="0.9" opacity="0.78"/><circle cx="1126" cy="142" r="1.7" opacity="0.89"/><circle cx="779" cy="118" r="0.9" opacity="0.30"/><circle cx="309" cy="118" r="0.9" opacity="0.26"/><circle cx="373" cy="134" r="1.2" opacity="0.25"/><circle cx="858" cy="273" r="1.2" opacity="0.65"/><circle cx="652" cy="64" r="0.7" opacity="0.55"/><circle cx="1145" cy="200" r="1.7" opacity="0.51"/><circle cx="212" cy="246" r="1.7" opacity="0.29"/><circle cx="137" cy="106" r="1.7" opacity="0.36"/><circle cx="696" cy="307" r="0.7" opacity="0.32"/><circle cx="1160" cy="77" r="0.7" opacity="0.87"/><circle cx="52" cy="36" r="0.9" opacity="0.65"/><circle cx="304" cy="324" r="1.2" opacity="0.87"/><circle cx="745" cy="242" r="0.7" opacity="0.32"/><circle cx="999" cy="238" r="1.7" opacity="0.56"/><circle cx="175" cy="73" r="0.7" opacity="0.74"/><circle cx="542" cy="245" r="0.9" opacity="0.59"/><circle cx="420" cy="270" r="1.2" opacity="0.35"/><circle cx="1112" cy="13" r="1.2" opacity="0.89"/><circle cx="186" cy="356" r="1.2" opacity="0.59"/><circle cx="342" cy="182" r="0.9" opacity="0.60"/><circle cx="1029" cy="168" r="0.9" opacity="0.65"/><circle cx="399" cy="412" r="0.9" opacity="0.78"/><circle cx="464" cy="102" r="1.7" opacity="0.48"/><circle cx="59" cy="14" r="1.2" opacity="0.56"/><circle cx="396" cy="354" r="1.2" opacity="0.54"/><circle cx="715" cy="186" r="0.7" opacity="0.39"/><circle cx="464" cy="240" r="0.9" opacity="0.47"/><circle cx="988" cy="319" r="0.7" opacity="0.56"/><circle cx="704" cy="409" r="0.7" opacity="0.79"/><circle cx="245" cy="198" r="0.9" opacity="0.56"/><circle cx="365" cy="222" r="1.2" opacity="0.31"/><circle cx="810" cy="237" r="1.7" opacity="0.73"/><circle cx="173" cy="371" r="0.9" opacity="0.36"/><circle cx="260" cy="14" r="0.9" opacity="0.63"/><circle cx="953" cy="412" r="0.9" opacity="0.65"/><circle cx="971" cy="336" r="1.2" opacity="0.35"/><circle cx="1122" cy="67" r="0.7" opacity="0.26"/><circle cx="210" cy="269" r="0.9" opacity="0.53"/><circle cx="398" cy="422" r="0.9" opacity="0.27"/><circle cx="435" cy="149" r="0.9" opacity="0.75"/><circle cx="667" cy="132" r="1.7" opacity="0.79"/><circle cx="124" cy="378" r="1.2" opacity="0.83"/><circle cx="1194" cy="417" r="1.7" opacity="0.79"/><circle cx="1027" cy="66" r="0.9" opacity="0.59"/><circle cx="38" cy="225" r="0.9" opacity="0.65"/><circle cx="306" cy="88" r="0.9" opacity="0.56"/><circle cx="246" cy="284" r="0.7" opacity="0.46"/><circle cx="1061" cy="271" r="1.7" opacity="0.76"/><circle cx="217" cy="286" r="0.7" opacity="0.41"/><circle cx="567" cy="21" r="0.7" opacity="0.58"/><circle cx="1150" cy="14" r="0.7" opacity="0.54"/><circle cx="1035" cy="310" r="0.9" opacity="0.70"/><circle cx="926" cy="260" r="1.7" opacity="0.58"/><circle cx="507" cy="357" r="1.2" opacity="0.85"/><circle cx="414" cy="430" r="1.7" opacity="0.34"/><circle cx="249" cy="200" r="1.7" opacity="0.46"/><circle cx="492" cy="219" r="0.7" opacity="0.39"/><circle cx="620" cy="401" r="0.7" opacity="0.83"/><circle cx="316" cy="366" r="1.2" opacity="0.34"/><circle cx="281" cy="239" r="0.9" opacity="0.74"/><circle cx="192" cy="203" r="1.7" opacity="0.36"/><circle cx="458" cy="82" r="1.7" opacity="0.90"/><circle cx="827" cy="173" r="1.7" opacity="0.38"/><circle cx="652" cy="47" r="1.2" opacity="0.26"/><circle cx="1134" cy="234" r="1.7" opacity="0.71"/><circle cx="787" cy="169" r="1.2" opacity="0.58"/><circle cx="131" cy="57" r="0.9" opacity="0.88"/><circle cx="214" cy="43" r="1.2" opacity="0.43"/><circle cx="371" cy="138" r="0.9" opacity="0.78"/><circle cx="529" cy="207" r="0.9" opacity="0.60"/><circle cx="1054" cy="292" r="1.7" opacity="0.71"/><circle cx="183" cy="142" r="0.7" opacity="0.77"/><circle cx="375" cy="217" r="0.7" opacity="0.42"/><circle cx="34" cy="324" r="0.7" opacity="0.77"/><circle cx="171" cy="311" r="0.9" opacity="0.29"/><circle cx="249" cy="232" r="0.7" opacity="0.47"/><circle cx="1132" cy="213" r="1.2" opacity="0.65"/><circle cx="88" cy="269" r="0.9" opacity="0.86"/><circle cx="330" cy="134" r="0.7" opacity="0.37"/><circle cx="638" cy="321" r="1.2" opacity="0.60"/></g><ellipse cx="600" cy="560" rx="560" ry="330" fill="url(#halo)"/><g><path d="M596 178h8v30h-8zM588 188h24v6h-24z" fill="#E2B95C"/><circle cx="600" cy="214" r="8" fill="#E2B95C"/><path d="M586 222h28l4 40h-36z" fill="#2B3A5F"/><path d="M592 230h4v26h-4zM604 230h4v26h-4z" fill="#E2B95C" opacity=".7"/><path d="M576 262h48v8h-48z" fill="#1B2744"/><path d="M478 420C478 336 530 276 600 268C670 276 722 336 722 420Z" fill="url(#cup)"/><path d="M589 270C531 300 503 350 497 420" fill="none" stroke="#46577F" stroke-width="3"/><path d="M593 270C555 300 537 350 533 420" fill="none" stroke="#46577F" stroke-width="3"/><path d="M597 270C584 300 577 350 575 420" fill="none" stroke="#46577F" stroke-width="3"/><path d="M603 270C616 300 623 350 625 420" fill="none" stroke="#46577F" stroke-width="3"/><path d="M607 270C645 300 663 350 667 420" fill="none" stroke="#46577F" stroke-width="3"/><path d="M611 270C669 300 697 350 703 420" fill="none" stroke="#46577F" stroke-width="3"/><ellipse cx="516" cy="388" rx="4" ry="6" fill="#E2B95C" opacity=".55"/><ellipse cx="558" cy="388" rx="4" ry="6" fill="#E2B95C" opacity=".55"/><ellipse cx="600" cy="388" rx="4" ry="6" fill="#E2B95C" opacity=".55"/><ellipse cx="642" cy="388" rx="4" ry="6" fill="#E2B95C" opacity=".55"/><ellipse cx="684" cy="388" rx="4" ry="6" fill="#E2B95C" opacity=".55"/><ellipse cx="534" cy="344" rx="4" ry="6" fill="#E2B95C" opacity=".55"/><ellipse cx="567" cy="344" rx="4" ry="6" fill="#E2B95C" opacity=".55"/><ellipse cx="600" cy="344" rx="4" ry="6" fill="#E2B95C" opacity=".55"/><ellipse cx="633" cy="344" rx="4" ry="6" fill="#E2B95C" opacity=".55"/><ellipse cx="666" cy="344" rx="4" ry="6" fill="#E2B95C" opacity=".55"/><ellipse cx="576" cy="306" rx="4" ry="6" fill="#E2B95C" opacity=".55"/><ellipse cx="600" cy="306" rx="4" ry="6" fill="#E2B95C" opacity=".55"/><ellipse cx="624" cy="306" rx="4" ry="6" fill="#E2B95C" opacity=".55"/><path d="M466 420h268v12H466z" fill="#46577F"/><path d="M478 432h244v66H478z" fill="#1B2744"/><path d="M488 432h8v66h-8z" fill="#3A4A72"/><path d="M515 432h8v66h-8z" fill="#3A4A72"/><path d="M542 432h8v66h-8z" fill="#3A4A72"/><path d="M569 432h8v66h-8z" fill="#3A4A72"/><path d="M596 432h8v66h-8z" fill="#3A4A72"/><path d="M623 432h8v66h-8z" fill="#3A4A72"/><path d="M650 432h8v66h-8z" fill="#3A4A72"/><path d="M677 432h8v66h-8z" fill="#3A4A72"/><path d="M704 432h8v66h-8z" fill="#3A4A72"/><path d="M501 486v-26a6.500 6.500 0 0 1 13 0v26z" fill="#E2B95C" opacity="0.55"/><path d="M528 486v-26a6.500 6.500 0 0 1 13 0v26z" fill="#E2B95C" opacity="0.55"/><path d="M555 486v-26a6.500 6.500 0 0 1 13 0v26z" fill="#E2B95C" opacity="0.9"/><path d="M582 486v-26a6.500 6.500 0 0 1 13 0v26z" fill="#E2B95C" opacity="0.9"/><path d="M609 486v-26a6.500 6.500 0 0 1 13 0v26z" fill="#E2B95C" opacity="0.9"/><path d="M636 486v-26a6.500 6.500 0 0 1 13 0v26z" fill="#E2B95C" opacity="0.9"/><path d="M663 486v-26a6.500 6.500 0 0 1 13 0v26z" fill="#E2B95C" opacity="0.55"/><path d="M690 486v-26a6.500 6.500 0 0 1 13 0v26z" fill="#E2B95C" opacity="0.55"/></g><path d="M390 392h4v22h-4z" fill="#E2B95C"/><path d="M385 412h14v14h-14z" fill="#2B3A5F"/><path d="M354 470C354 440 372 426 392 424C412 426 430 440 430 470Z" fill="#27355A"/><path d="M350 470h84v34h-84z" fill="#1B2744"/><path d="M361 500v-16a4 4 0 0 1 8 0v16z" fill="#E2B95C" opacity=".6"/><path d="M379 500v-16a4 4 0 0 1 8 0v16z" fill="#E2B95C" opacity=".6"/><path d="M397 500v-16a4 4 0 0 1 8 0v16z" fill="#E2B95C" opacity=".6"/><path d="M415 500v-16a4 4 0 0 1 8 0v16z" fill="#E2B95C" opacity=".6"/><path d="M806 392h4v22h-4z" fill="#E2B95C"/><path d="M801 412h14v14h-14z" fill="#2B3A5F"/><path d="M770 470C770 440 788 426 808 424C828 426 846 440 846 470Z" fill="#27355A"/><path d="M766 470h84v34h-84z" fill="#1B2744"/><path d="M777 500v-16a4 4 0 0 1 8 0v16z" fill="#E2B95C" opacity=".6"/><path d="M795 500v-16a4 4 0 0 1 8 0v16z" fill="#E2B95C" opacity=".6"/><path d="M813 500v-16a4 4 0 0 1 8 0v16z" fill="#E2B95C" opacity=".6"/><path d="M831 500v-16a4 4 0 0 1 8 0v16z" fill="#E2B95C" opacity=".6"/><path d="M286 498h628v24H286z" fill="#33436B"/><path d="M296 522h608v150H296z" fill="url(#fac)"/><path d="M297 498v-14q3-7 6 0v14zM298 480a2.500 2.500 0 1 1 4 0z" fill="#33436B"/><path d="M347 498v-14q3-7 6 0v14zM348 480a2.500 2.500 0 1 1 4 0z" fill="#33436B"/><path d="M397 498v-14q3-7 6 0v14zM398 480a2.500 2.500 0 1 1 4 0z" fill="#33436B"/><path d="M447 498v-14q3-7 6 0v14zM448 480a2.500 2.500 0 1 1 4 0z" fill="#33436B"/><path d="M497 498v-14q3-7 6 0v14zM498 480a2.500 2.500 0 1 1 4 0z" fill="#33436B"/><path d="M547 498v-14q3-7 6 0v14zM548 480a2.500 2.500 0 1 1 4 0z" fill="#33436B"/><path d="M597 498v-14q3-7 6 0v14zM598 480a2.500 2.500 0 1 1 4 0z" fill="#33436B"/><path d="M647 498v-14q3-7 6 0v14zM648 480a2.500 2.500 0 1 1 4 0z" fill="#33436B"/><path d="M697 498v-14q3-7 6 0v14zM698 480a2.500 2.500 0 1 1 4 0z" fill="#33436B"/><path d="M747 498v-14q3-7 6 0v14zM748 480a2.500 2.500 0 1 1 4 0z" fill="#33436B"/><path d="M797 498v-14q3-7 6 0v14zM798 480a2.500 2.500 0 1 1 4 0z" fill="#33436B"/><path d="M847 498v-14q3-7 6 0v14zM848 480a2.500 2.500 0 1 1 4 0z" fill="#33436B"/><path d="M897 498v-14q3-7 6 0v14zM898 480a2.500 2.500 0 1 1 4 0z" fill="#33436B"/><path d="M500 540L600 500L700 540Z" fill="#46577F"/><path d="M516 536L600 505L684 536Z" fill="#22304F"/><path d="M304 540h10v132h-10z" fill="#46577F"/><path d="M356 540h10v132h-10z" fill="#46577F"/><path d="M408 540h10v132h-10z" fill="#46577F"/><path d="M460 540h10v132h-10z" fill="#46577F"/><path d="M506 540h10v132h-10z" fill="#46577F"/><path d="M552 540h10v132h-10z" fill="#46577F"/><path d="M640 540h10v132h-10z" fill="#46577F"/><path d="M686 540h10v132h-10z" fill="#46577F"/><path d="M732 540h10v132h-10z" fill="#46577F"/><path d="M784 540h10v132h-10z" fill="#46577F"/><path d="M836 540h10v132h-10z" fill="#46577F"/><path d="M888 540h10v132h-10z" fill="#46577F"/><path d="M326 590v-22a8 8 0 0 1 16 0v22z" fill="#E2B95C" opacity=".5"/><path d="M325 672v-46a9 9 0 0 1 18 0v46z" fill="#0B1122"/><path d="M378 590v-22a8 8 0 0 1 16 0v22z" fill="#E2B95C" opacity=".5"/><path d="M377 672v-46a9 9 0 0 1 18 0v46z" fill="#0B1122"/><path d="M430 590v-22a8 8 0 0 1 16 0v22z" fill="#E2B95C" opacity=".5"/><path d="M429 672v-46a9 9 0 0 1 18 0v46z" fill="#0B1122"/><path d="M478 590v-22a8 8 0 0 1 16 0v22z" fill="#E2B95C" opacity=".5"/><path d="M477 672v-46a9 9 0 0 1 18 0v46z" fill="#0B1122"/><path d="M526 590v-22a8 8 0 0 1 16 0v22z" fill="#E2B95C" opacity=".5"/><path d="M525 672v-46a9 9 0 0 1 18 0v46z" fill="#0B1122"/><path d="M666 590v-22a8 8 0 0 1 16 0v22z" fill="#E2B95C" opacity=".5"/><path d="M665 672v-46a9 9 0 0 1 18 0v46z" fill="#0B1122"/><path d="M706 590v-22a8 8 0 0 1 16 0v22z" fill="#E2B95C" opacity=".5"/><path d="M705 672v-46a9 9 0 0 1 18 0v46z" fill="#0B1122"/><path d="M754 590v-22a8 8 0 0 1 16 0v22z" fill="#E2B95C" opacity=".5"/><path d="M753 672v-46a9 9 0 0 1 18 0v46z" fill="#0B1122"/><path d="M806 590v-22a8 8 0 0 1 16 0v22z" fill="#E2B95C" opacity=".5"/><path d="M805 672v-46a9 9 0 0 1 18 0v46z" fill="#0B1122"/><path d="M858 590v-22a8 8 0 0 1 16 0v22z" fill="#E2B95C" opacity=".5"/><path d="M857 672v-46a9 9 0 0 1 18 0v46z" fill="#0B1122"/><path d="M578 600v-30a22 22 0 0 1 44 0v30z" fill="#F6D27C"/><path d="M572 600h56v8h-56z" fill="#46577F"/><path d="M583 608h34v34h-34z" fill="#8E1F2F"/><path d="M575 672v-34h50v34z" fill="#0B1122" opacity=".0"/><path d="M580 672v-26a20 20 0 0 1 40 0v26z" fill="#E2B95C" opacity=".85"/><path d="M296 610L-20 588V604L296 624Z" fill="#33436B"/><path d="M296 624L-20 604V716L296 672Z" fill="#0E1527"/><path d="M288 623V673" stroke="#4A5B86" stroke-width="4.1"/><path d="M269 622V676" stroke="#4A5B86" stroke-width="4.3"/><path d="M250 621V678" stroke="#4A5B86" stroke-width="4.4"/><path d="M231 620V681" stroke="#4A5B86" stroke-width="4.6"/><path d="M212 619V684" stroke="#4A5B86" stroke-width="4.8"/><path d="M193 617V686" stroke="#4A5B86" stroke-width="5.0"/><path d="M174 616V689" stroke="#4A5B86" stroke-width="5.2"/><path d="M155 615V692" stroke="#4A5B86" stroke-width="5.3"/><path d="M136 614V694" stroke="#4A5B86" stroke-width="5.5"/><path d="M117 613V697" stroke="#4A5B86" stroke-width="5.7"/><path d="M98 611V700" stroke="#4A5B86" stroke-width="5.9"/><path d="M79 610V702" stroke="#4A5B86" stroke-width="6.1"/><path d="M60 609V705" stroke="#4A5B86" stroke-width="6.2"/><path d="M41 608V708" stroke="#4A5B86" stroke-width="6.4"/><path d="M22 607V710" stroke="#4A5B86" stroke-width="6.6"/><path d="M3 605V713" stroke="#4A5B86" stroke-width="6.8"/><path d="M-16 604V715" stroke="#4A5B86" stroke-width="7.0"/><path d="M904 610L1220 588V604L904 624Z" fill="#33436B"/><path d="M904 624L1220 604V716L904 672Z" fill="#0E1527"/><path d="M912 623V673" stroke="#4A5B86" stroke-width="4.1"/><path d="M931 622V676" stroke="#4A5B86" stroke-width="4.3"/><path d="M950 621V678" stroke="#4A5B86" stroke-width="4.4"/><path d="M969 620V681" stroke="#4A5B86" stroke-width="4.6"/><path d="M988 619V684" stroke="#4A5B86" stroke-width="4.8"/><path d="M1007 617V686" stroke="#4A5B86" stroke-width="5.0"/><path d="M1026 616V689" stroke="#4A5B86" stroke-width="5.2"/><path d="M1045 615V692" stroke="#4A5B86" stroke-width="5.3"/><path d="M1064 614V694" stroke="#4A5B86" stroke-width="5.5"/><path d="M1083 613V697" stroke="#4A5B86" stroke-width="5.7"/><path d="M1102 611V700" stroke="#4A5B86" stroke-width="5.9"/><path d="M1121 610V702" stroke="#4A5B86" stroke-width="6.1"/><path d="M1140 609V705" stroke="#4A5B86" stroke-width="6.2"/><path d="M1159 608V708" stroke="#4A5B86" stroke-width="6.4"/><path d="M1178 607V710" stroke="#4A5B86" stroke-width="6.6"/><path d="M1197 605V713" stroke="#4A5B86" stroke-width="6.8"/><path d="M1216 604V715" stroke="#4A5B86" stroke-width="7.0"/><path d="M0 716L296 672H904L1200 716V800H0Z" fill="url(#praca)"/><path d="M560 672L520 800M640 672L680 800M440 672L300 800M760 672L900 800" stroke="#2B3A5F" stroke-width="2" opacity=".6"/><path d="M598 560h4v14h-4zM594 564h12v3h-12z" fill="#E2B95C"/><path d="M594 582L600 572L606 582L612 712H588Z" fill="#53648F"/><path d="M580 712h40v14h-40zM572 726h56v12h-56z" fill="#3A4A72"/><g fill="#F2B65A"><circle cx="330" cy="753" r="1.6" opacity="0.77"/><circle cx="397" cy="757" r="2.1" opacity="0.95"/><circle cx="157" cy="735" r="1.0" opacity="0.68"/><circle cx="314" cy="767" r="1.7" opacity="0.91"/><circle cx="228" cy="777" r="2.1" opacity="0.64"/><circle cx="626" cy="769" r="2.2" opacity="0.62"/><circle cx="638" cy="754" r="2.0" opacity="0.94"/><circle cx="470" cy="747" r="2.2" opacity="0.79"/><circle cx="771" cy="743" r="1.6" opacity="0.59"/><circle cx="175" cy="788" r="1.2" opacity="0.44"/><circle cx="878" cy="791" r="1.4" opacity="0.49"/><circle cx="206" cy="777" r="2.2" opacity="0.88"/><circle cx="806" cy="753" r="1.8" opacity="0.78"/><circle cx="166" cy="764" r="1.3" opacity="0.55"/><circle cx="123" cy="751" r="1.5" opacity="0.58"/><circle cx="680" cy="755" r="1.3" opacity="0.93"/><circle cx="436" cy="748" r="1.5" opacity="0.40"/><circle cx="510" cy="740" r="1.7" opacity="0.68"/><circle cx="325" cy="750" r="1.7" opacity="0.40"/><circle cx="390" cy="787" r="1.1" opacity="0.62"/><circle cx="162" cy="760" r="1.0" opacity="0.57"/><circle cx="358" cy="740" r="1.8" opacity="0.69"/><circle cx="888" cy="744" r="1.9" opacity="0.79"/><circle cx="1020" cy="773" r="1.5" opacity="0.58"/><circle cx="626" cy="744" r="1.4" opacity="0.74"/><circle cx="268" cy="737" r="2.2" opacity="0.79"/><circle cx="645" cy="775" r="1.6" opacity="0.79"/><circle cx="637" cy="743" r="2.3" opacity="0.81"/><circle cx="702" cy="788" r="2.1" opacity="0.41"/><circle cx="822" cy="772" r="2.1" opacity="0.79"/><circle cx="829" cy="776" r="1.3" opacity="0.42"/><circle cx="256" cy="775" r="1.5" opacity="0.46"/><circle cx="975" cy="763" r="1.8" opacity="0.75"/><circle cx="761" cy="769" r="2.0" opacity="0.67"/><circle cx="123" cy="764" r="2.1" opacity="0.81"/><circle cx="635" cy="792" r="1.7" opacity="0.76"/><circle cx="187" cy="782" r="2.0" opacity="0.54"/><circle cx="196" cy="789" r="1.4" opacity="0.80"/><circle cx="330" cy="749" r="2.0" opacity="0.94"/><circle cx="625" cy="789" r="1.5" opacity="0.66"/><circle cx="820" cy="753" r="2.1" opacity="0.74"/><circle cx="778" cy="747" r="1.1" opacity="0.48"/><circle cx="380" cy="776" r="2.0" opacity="0.57"/><circle cx="701" cy="743" r="1.0" opacity="0.43"/><circle cx="395" cy="778" r="1.1" opacity="0.52"/><circle cx="621" cy="753" r="2.0" opacity="0.56"/><circle cx="597" cy="764" r="2.1" opacity="0.95"/><circle cx="682" cy="747" r="1.4" opacity="0.45"/><circle cx="604" cy="736" r="1.4" opacity="0.44"/><circle cx="638" cy="763" r="2.4" opacity="0.61"/><circle cx="1058" cy="748" r="1.1" opacity="0.45"/><circle cx="885" cy="768" r="1.4" opacity="0.60"/><circle cx="737" cy="787" r="1.9" opacity="0.55"/><circle cx="235" cy="780" r="1.5" opacity="0.67"/><circle cx="1017" cy="766" r="1.6" opacity="0.49"/><circle cx="623" cy="778" r="1.6" opacity="0.57"/><circle cx="264" cy="761" r="1.5" opacity="0.57"/><circle cx="980" cy="756" r="1.0" opacity="0.81"/><circle cx="979" cy="760" r="1.2" opacity="0.91"/><circle cx="850" cy="735" r="2.3" opacity="0.56"/><circle cx="501" cy="739" r="1.6" opacity="0.95"/><circle cx="723" cy="739" r="1.5" opacity="0.64"/><circle cx="401" cy="789" r="1.1" opacity="0.46"/><circle cx="974" cy="777" r="1.4" opacity="0.91"/><circle cx="375" cy="752" r="1.6" opacity="0.57"/><circle cx="911" cy="758" r="2.1" opacity="0.64"/><circle cx="149" cy="786" r="2.1" opacity="0.62"/><circle cx="1016" cy="770" r="1.8" opacity="0.80"/><circle cx="170" cy="781" r="1.6" opacity="0.74"/><circle cx="261" cy="776" r="2.2" opacity="0.67"/><circle cx="1053" cy="770" r="1.2" opacity="0.66"/><circle cx="471" cy="753" r="1.4" opacity="0.81"/><circle cx="788" cy="751" r="1.6" opacity="0.53"/><circle cx="614" cy="770" r="1.9" opacity="0.47"/><circle cx="778" cy="745" r="1.1" opacity="0.68"/><circle cx="951" cy="766" r="1.8" opacity="0.65"/><circle cx="460" cy="783" r="1.6" opacity="0.48"/><circle cx="317" cy="750" r="1.1" opacity="0.59"/><circle cx="213" cy="755" r="1.3" opacity="0.54"/><circle cx="703" cy="747" r="2.2" opacity="0.81"/><circle cx="542" cy="759" r="1.6" opacity="0.69"/><circle cx="505" cy="752" r="1.5" opacity="0.43"/><circle cx="404" cy="771" r="2.4" opacity="0.47"/><circle cx="635" cy="768" r="1.9" opacity="0.87"/><circle cx="341" cy="740" r="1.4" opacity="0.54"/><circle cx="529" cy="776" r="1.6" opacity="0.92"/><circle cx="989" cy="787" r="2.2" opacity="0.41"/><circle cx="153" cy="762" r="2.0" opacity="0.89"/><circle cx="604" cy="772" r="1.7" opacity="0.44"/><circle cx="1072" cy="787" r="1.7" opacity="0.66"/></g></svg></div>
 <section id="home" class="home">
-  <div class="rosa" aria-hidden="true"><svg viewBox="0 0 200 200"><g class="rosa-giro"><path d="M100 100 L188.0 100.0 A88 88 0 0 1 176.2 144.0 Z" fill="#2B4C8C" opacity=".28"/><path d="M100 100 L176.2 144.0 A88 88 0 0 1 144.0 176.2 Z" fill="#A3262A" opacity=".28"/><path d="M100 100 L144.0 176.2 A88 88 0 0 1 100.0 188.0 Z" fill="#C9A227" opacity=".28"/><path d="M100 100 L100.0 188.0 A88 88 0 0 1 56.0 176.2 Z" fill="#2E6B3F" opacity=".28"/><path d="M100 100 L56.0 176.2 A88 88 0 0 1 23.8 144.0 Z" fill="#5E3A7A" opacity=".28"/><path d="M100 100 L23.8 144.0 A88 88 0 0 1 12.0 100.0 Z" fill="#2B6C8C" opacity=".28"/><path d="M100 100 L12.0 100.0 A88 88 0 0 1 23.8 56.0 Z" fill="#2B4C8C" opacity=".28"/><path d="M100 100 L23.8 56.0 A88 88 0 0 1 56.0 23.8 Z" fill="#A3262A" opacity=".28"/><path d="M100 100 L56.0 23.8 A88 88 0 0 1 100.0 12.0 Z" fill="#C9A227" opacity=".28"/><path d="M100 100 L100.0 12.0 A88 88 0 0 1 144.0 23.8 Z" fill="#2E6B3F" opacity=".28"/><path d="M100 100 L144.0 23.8 A88 88 0 0 1 176.2 56.0 Z" fill="#5E3A7A" opacity=".28"/><path d="M100 100 L176.2 56.0 A88 88 0 0 1 188.0 100.0 Z" fill="#2B6C8C" opacity=".28"/><line x1="100" y1="100" x2="188.0" y2="100.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="176.2" y2="144.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="144.0" y2="176.2" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="100.0" y2="188.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="56.0" y2="176.2" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="23.8" y2="144.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="12.0" y2="100.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="23.8" y2="56.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="56.0" y2="23.8" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="100.0" y2="12.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="144.0" y2="23.8" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="176.2" y2="56.0" stroke="currentColor" stroke-width="1.5"/><circle cx="156.0" cy="115.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="141.0" cy="141.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="115.0" cy="156.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="85.0" cy="156.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="59.0" cy="141.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="44.0" cy="115.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="44.0" cy="85.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="59.0" cy="59.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="85.0" cy="44.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="115.0" cy="44.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="141.0" cy="59.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="156.0" cy="85.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/></g><circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="100" cy="100" r="30" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="100" cy="100" r="12" fill="currentColor" opacity=".5"/></svg></div>
-  <header class="marca">
-    <div class="emblema" aria-hidden="true"><svg viewBox="0 0 120 120" width="84" height="84">
+  <div id="capa-jogar" class="titulo-tela">
+    <header class="marca">
+      <div class="emblema" aria-hidden="true"><svg viewBox="0 0 120 120" width="84" height="84">
       <g stroke-linecap="round" stroke-width="6"><line x1="30" y1="104" x2="92" y2="40" stroke="#C9A227"/><line x1="90" y1="104" x2="28" y2="40" stroke="#BFC3C9"/></g>
       <g stroke-width="5" stroke-linecap="round"><line x1="88" y1="44" x2="98" y2="54" stroke="#C9A227"/><line x1="82" y1="50" x2="90" y2="58" stroke="#C9A227"/><line x1="32" y1="44" x2="22" y2="54" stroke="#BFC3C9"/><line x1="38" y1="50" x2="30" y2="58" stroke="#BFC3C9"/></g>
       <circle cx="28" cy="106" r="8" fill="none" stroke="#C9A227" stroke-width="4.5"/><circle cx="92" cy="106" r="8" fill="none" stroke="#BFC3C9" stroke-width="4.5"/>
@@ -704,72 +825,50 @@ details.viag>*:not(summary){margin-top:6px}
       <path d="M45 56h30M46 44h28M50 32h20" stroke="#C9A227" stroke-width="4"/>
       <circle cx="60" cy="12" r="4" fill="#C9A227"/><path d="M60 4v6M57 7h6" stroke="#C9A227" stroke-width="2"/>
     </svg></div>
-    <h1 class="home-t">Sedes</h1>
-    <p class="marca-sub">Sé Apostólica</p>
-    <div class="friso" aria-hidden="true"></div>
-    <p class="home-sub">Você governa por escrito. A Igreja e o mundo respondem com direito canônico, história e política reais.</p>
-  </header>
-  <nav class="capa-abas" id="capaAbas" role="tablist" aria-label="Menu principal">
-    <button type="button" role="tab" data-capa="jogar" aria-selected="true"><kbd>1</kbd>Jogar</button>
-    <button type="button" role="tab" data-capa="colecao" aria-selected="false"><kbd>2</kbd>Coleção</button>
-    <button type="button" role="tab" data-capa="diario" aria-selected="false"><kbd>3</kbd>Diário</button>
-    <button type="button" role="tab" data-capa="ajuda" aria-selected="false"><kbd>4</kbd>Como jogar</button>
-    <button type="button" id="goSettings" class="capa-opc">Opções</button>
-  </nav>
-
-  <div id="capa-jogar" role="tabpanel">
-    <p class="note nuvem-status" id="nuvemStatus" role="status"></p>
-    <div id="aiWait" class="note hidden">Conectando ao Claude…</div>
-    <div id="noSample" class="warn hidden">
-    <p id="noSampleTxt">Nenhuma IA conectada.</p>
-    <p class="note">Três jeitos de jogar:</p>
-    <ol class="passos">
-      <li><b>Pelo link, no claude.ai.</b> Entre na sua conta (há plano gratuito) e abra o link do jogo: ele usa a sua conta e pede permissão uma vez.</li>
-      <li><b>Baixando o jogo</b> e conectando o ChatGPT, o Gemini ou o Claude com uma chave, em três passos.</li>
-      <li><b>Numa conversa com qualquer IA:</b> copie o roteiro e cole numa conversa nova. A própria IA conduz o jogo.</li>
-    </ol>
-    <div class="bar"><button class="ghost small" type="button" id="goConn">Configurar conexão própria</button><button class="ghost small" type="button" id="btnBaixarJogo">Baixar o jogo</button><button class="ghost small" type="button" id="btnRoteiro">Copiar o roteiro para qualquer IA</button></div>
-  </div>
-
-  
-    <div id="menuPrincipal">
-      <button class="dossie hidden" id="mContinuar" type="button"></button>
-      <h2 class="capa-h">Novo pontificado</h2>
-      <div class="cards">
-      <button class="modecard" id="goPapado" type="button">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34l14-14M20 34l14-14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="36" r="4" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="36" cy="36" r="4" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M24 6l3 6h-6z" fill="currentColor"/></svg>
-        <span class="mc-t">Novo pontificado</span>
-        <span class="mc-d">Monte o seu Papa na sessão zero: época, trajetória, nome, atributos, metas e dificuldade. O que ficar em branco o narrador preenche.</span>
-        <span class="mc-tags">Sessão zero completa</span>
-      </button>
-      <button class="modecard" id="goQuick" type="button">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M26 4L10 28h12l-4 16 20-26H26z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>
-        <span class="mc-t">Modo rápido</span>
-        <span class="mc-d">Treze Papas prontos, do ano 590 a 2041, ou três novos imaginados pelo narrador no estilo que você pedir.</span>
-        <span class="mc-tags">Ficha pronta, editável</span>
-      </button>
-      </div>
-      <h2 class="capa-h">Pontificados guardados</h2>
-      <div id="continueWrap"><div id="continueList" class="pastas"></div></div>
-      <button class="modecard small externo" id="goImport" type="button">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 6h18l8 8v28H12z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M24 20v14M18 28l6 6 6-6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
-      <span class="mc-t">Importar de outra IA</span>
-      <span class="mc-d">Traga uma partida jogada no ChatGPT, no Gemini, numa conversa do Claude ou em outro aparelho: o app dá o prompt, a outra IA gera o Livro de Estado e o narrador completa o resto.</span>
-    </button>
+      <h1 class="home-t">Sedes</h1>
+      <p class="marca-sub">Governe a Igreja por escrito</p>
+    </header>
+    <div class="mj" id="menuPrincipal">
+      <button class="ia-falta hidden" id="noSample" type="button"><b>Conecte uma IA para jogar</b><span id="noSampleTxt">Há opção gratuita. Leva um minuto.</span></button>
+      <button class="mj-cont hidden" id="mContinuar" type="button"></button>
+      <button class="mj-b" id="goPapado" type="button"><b>Novo pontificado</b><small>Crie o seu Papa</small><span class="mj-s" aria-hidden="true">›</span></button>
+      <button class="mj-b" id="goQuick" type="button"><b>Papa pronto</b><small>Treze, de 590 a 2041</small><span class="mj-s" aria-hidden="true">›</span></button>
+      <button class="mj-b" type="button" data-capa="guardados"><b>Partidas</b><small id="mGuardados">Guardadas e importar</small><span class="mj-s" aria-hidden="true">›</span></button>
+      <nav class="mj-pe" id="capaAbas" aria-label="Mais">
+        <button type="button" data-capa="ajuda">Como jogar</button>
+        <button type="button" data-capa="colecao">Coleção</button>
+        <button type="button" data-capa="diario">Diário</button>
+        <button type="button" id="goSettings">Opções</button>
+      </nav>
+      <div class="mj-st"><button type="button" id="iaChip" class="ia-chip"><i></i><span id="iaChipTxt">Verificando a IA…</span></button><span class="nuvem-status" id="nuvemStatus" role="status"></span></div>
     </div>
   </div>
 
-  <div id="capa-colecao" class="hidden" role="tabpanel">
-    <h2 class="capa-h">Livro dos Papas</h2>
+  <div id="capa-guardados" class="painel-capa hidden">
+    <div class="pc-topo"><button type="button" class="ghost small pc-volta">‹ Menu</button><h2 class="capa-h">Partidas</h2></div>
+    <p class="note" id="nuvemDet"></p>
+    <div id="continueWrap"><div id="continueList" class="pastas"></div></div>
+    <button class="modecard small externo" id="goImport" type="button">
+      <span class="mc-t">Importar uma partida</span>
+      <span class="mc-d">De um arquivo de segurança ou de uma conversa no ChatGPT, no Gemini ou no Claude.</span>
+    </button>
+  </div>
+
+  <div id="capa-colecao" class="painel-capa hidden">
+    <div class="pc-topo"><button type="button" class="ghost small pc-volta">‹ Menu</button><h2 class="capa-h">Livro dos Papas</h2></div>
     <p class="note">Todo pontificado encerrado recebe uma nota de 0 a 100 e entra neste livro, do mais alto ao mais baixo.</p>
     <div id="livroPapas"></div>
     <h2 class="capa-h">Carimbos <span class="note" id="capaConqN"></span></h2>
-    <p class="note">Conquistas que valem para você, somando todas as partidas. Os feitos de cada pontificado ficam na aba O Papa.</p>
+    <p class="note">Conquistas que valem para você, somando todas as partidas. Os feitos de cada pontificado ficam na aba Pontificado.</p>
     <div id="conqList" class="feitos"></div>
   </div>
 
-  <div id="capa-diario" class="hidden" role="tabpanel">
-    <h2 class="capa-h">Diário da Sé</h2>
+  <div id="capa-diario" class="painel-capa hidden">
+    <div class="pc-topo"><button type="button" class="ghost small pc-volta">‹ Menu</button><h2 class="capa-h">Diário da Sé</h2></div>
+    <article class="versao"><h3>3.0 · 23 de dezembro de 2026</h3>
+      <p><b>Novidade.</b> Tela de título que cabe na tela. Conexão com a IA em tela própria: escolha o serviço, cole a chave e o jogo faz o resto, com o custo estimado por jogada. Tela de espera enquanto o narrador escreve, que você pode recolher para consultar as abas.</p>
+      <p><b>Correção.</b> Chaves novas do Gemini, modelos aposentados do ChatGPT e do Gemini, respostas vazias e limite por minuto dos planos gratuitos.</p></article>
+    <details class="mais"><summary>Versões anteriores</summary>
     <article class="versao"><h3>2.10 · 13 de novembro de 2026</h3>
       <p><b>Revisão.</b> Partidas testadas em 1300, 1590, 1870, 1958 e 2025. Os órgãos da Cúria têm o nome da época (ofícios, congregações ou dicastérios; Santo Ofício, Governador de Roma, Palácios Apostólicos, Governatorato). Atalhos de teclado na ordem das seis abas. Cada aba desenha só o que mostra, e as listas de nomeação se montam quando abertas: o jogo responde mais depressa em partidas longas.</p></article>
     <article class="versao"><h3>2.9 · 13 de novembro de 2026</h3>
@@ -804,12 +903,13 @@ details.viag>*:not(summary){margin-top:6px}
       <p><b>Novidade.</b> Aba O Papa, com ficha, metas, promessas e feitos. Subabas em todas as abas. Início padrão em 8 de maio de 2025.</p></article>
     <article class="versao"><h3>1.8 · outubro de 2026</h3>
       <p><b>Novidade.</b> Ritmo ágil, equilibrado ou detalhado. Partidas guardadas na conta do claude.ai. Ordens, jurisdições especiais e movimentos no Painel da Igreja.</p></article>
+    </details>
   </div>
 
-  <div id="capa-ajuda" class="hidden" role="tabpanel">
-    <h2 class="capa-h">Como jogar</h2>
+  <div id="capa-ajuda" class="painel-capa hidden">
+    <div class="pc-topo"><button type="button" class="ghost small pc-volta">‹ Menu</button><h2 class="capa-h">Como jogar</h2></div>
     <div id="howBox" class="howbox">
-      <p><b>Você escreve o que faz</b>, em texto livre, ou toca numa das opções de ação. O Claude narra o resultado e dá voz a todos os outros, mas nunca decide nem fala por você.</p>
+      <p><b>Você escreve o que faz</b>, em texto livre, ou toca numa das opções de ação. O narrador (a IA) conta o resultado e dá voz a todos os outros, mas nunca decide nem fala por você.</p>
       <p><b>O texto livre vira ação.</b> "Converso a sós com o Camerlengo" abre a audiência; "reúno o Decano e o Substituto", a reunião; "escrevo uma encíclica sobre…" vai para Governo, Atos e decisões; "deixo passar uma semana" avança o tempo. Abaixo do campo aparece como a jogada será tratada, com a opção de mandá-la como texto comum.</p>
       <p><b>Pessoas e facções têm ficha.</b> Na aba Pessoas, toque num nome para ver relações, vínculos (facção, ordem, Igreja), postos e a última conversa. Dali você nomeia para o governo, cria cardeal ou envia como legado. Em Facções, um só mapa mostra quem está perto do Papa, quem se liga a quem e o que cada facção pensa das outras.</p>
       <p><b>O elenco muda com o tempo.</b> Gente nova entra (com o selo "novo"), outros saem por morte, renúncia ou transferência; facções surgem, se fundem ou se dissolvem. As idades andam com o relógio do jogo: aos 75, bispos e chefes da Cúria apresentam a renúncia, e aos 80 o cardeal deixa de votar no conclave.</p>
@@ -830,7 +930,7 @@ details.viag>*:not(summary){margin-top:6px}
 </section>
 
 <section id="quickScreen" class="hidden">
-  <div class="topbar"><button class="ghost small back" type="button">‹ Menu</button><span>Modo rápido</span></div>
+  <div class="topbar"><button class="ghost small back" type="button">‹ Menu</button><span>Papa pronto</span></div>
   <div class="pedido-guiado">
     <h2 class="homeh">Peça três Papas ao narrador</h2>
     <label for="quickPedido">Descreva o estilo, a época ou o desafio que você quer (opcional)</label>
@@ -860,41 +960,62 @@ details.viag>*:not(summary){margin-top:6px}
 </section>
 
 
+<section id="conexao" class="hidden">
+  <div class="topbar"><button class="ghost small back" type="button">‹ Voltar</button><span>Conectar a IA</span></div>
+  <p class="cx-est" id="connStatus"></p>
+  <div id="cxClaude" class="cx-bloco hidden">
+    <h2>Neste endereço, o jogo usa a sua conta do Claude</h2>
+    <p id="cxDiag"></p>
+    <ol class="cx-passos"><li>Entre na sua conta em claude.ai. O plano gratuito serve.</li><li>Abra o link do jogo de novo.</li><li>Quando o Claude pedir permissão, aceite. Não há chave nem configuração.</li></ol>
+    <div class="bar"><button type="button" id="cxDeNovo">Tentar de novo</button></div>
+    <details class="mais"><summary>Quero usar o Gemini, o ChatGPT ou outra IA</summary>
+      <p>Aqui a página só pode falar com o Claude. Para usar outra IA, baixe o jogo e abra o arquivo no navegador do computador: nele aparece a tela para colar a chave. No celular, muitos leitores de arquivo não rodam o jogo.</p>
+      <div class="bar"><button type="button" class="ghost" id="btnBaixarJogo">Baixar o jogo</button></div>
+    </details>
+  </div>
+  <div id="connForm">
+    <p class="cx-intro">Uma IA escreve a narração. Para o jogo falar com ela, você precisa de uma <b>chave</b>: um código que o serviço gera para você, como uma senha só deste uso.</p>
+    <h2><span class="cx-n">1</span>Escolha a IA</h2>
+    <div class="provs" role="radiogroup" aria-label="Serviço de IA">
+      <button type="button" class="prov" data-prov="gemini" role="radio" aria-checked="false"><b>Gemini</b><small>Google</small><em>Grátis, com limite</em></button>
+      <button type="button" class="prov" data-prov="openrouter" role="radio" aria-checked="false"><b>OpenRouter</b><small>Várias IAs</small><em>Grátis, com limite</em></button>
+      <button type="button" class="prov" data-prov="openai" role="radio" aria-checked="false"><b>ChatGPT</b><small>OpenAI</small><em>Pago por uso</em></button>
+      <button type="button" class="prov" data-prov="anthropic" role="radio" aria-checked="false"><b>Claude</b><small>Anthropic</small><em>Pago por uso</em></button>
+    </div>
+    <h2><span class="cx-n">2</span>Pegue a chave</h2>
+    <a class="cx-abrir" id="cxAbrir" target="_blank" rel="noopener" href="#"></a>
+    <ol class="cx-passos" id="connPassos"></ol>
+    <p class="note" id="cxNota"></p>
+    <h2><span class="cx-n">3</span>Cole aqui</h2>
+    <label for="connChave" class="note">Ao colar, o jogo reconhece o serviço, escolhe o modelo e testa sozinho.</label>
+    <div class="cx-campo"><input id="connChave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole a chave"><button id="connSave" type="button">Conectar</button></div>
+    <p class="note" id="connDetect"></p>
+    <p class="cx-msg" id="connMsg" role="status"></p>
+    <fieldset class="cx-qual"><legend>Qualidade da narração</legend><div id="cxQual" role="radiogroup" aria-label="Qualidade da narração"></div></fieldset>
+    <p class="note">A chave fica só neste navegador. Não use em computador compartilhado e, se o serviço permitir, ponha um limite de gastos.</p>
+    <details class="mais"><summary>Avançado: outro serviço, servidor local, modelo exato</summary>
+      <label for="connTipo">Tipo de serviço</label>
+      <select id="connTipo"><option value="gemini">API do Gemini</option><option value="anthropic">API da Anthropic</option><option value="openai">Compatível com OpenAI (ChatGPT, OpenRouter, servidor local)</option></select>
+      <div id="connUrlWrap" class="hidden"><label for="connUrl">Endereço base</label><input id="connUrl" placeholder="Ex.: http://localhost:11434/v1"></div>
+      <label for="connModelo">Modelo do narrador</label><input id="connModelo" list="connModelos" placeholder="Escolhido sozinho ao conectar">
+      <datalist id="connModelos"></datalist>
+      <label for="connAux">Modelo auxiliar (resumos e Papas prontos; mais barato)</label><input id="connAux" list="connModelos" placeholder="Escolhido sozinho ao conectar">
+      <label for="connPerfil">Tamanho das regras enviadas</label>
+      <select id="connPerfil"><option value="auto">Automático</option><option value="completo">Regras completas em toda jogada (melhor com cache)</option><option value="enxuto">Enxuto: só as regras que a jogada aciona (modelos locais)</option></select>
+      <div class="bar"><button class="ghost" id="connTest" type="button">Testar e guardar estes ajustes</button><button class="ghost" id="connDel" type="button">Desconectar</button></div>
+    </details>
+  </div>
+  <div class="cx-bloco"><h2>Sem conectar nada</h2><p>Copie o roteiro e cole numa conversa nova de qualquer IA. Ela conduz o jogo por texto, sem os painéis. Depois dá para trazer a partida para cá.</p><div class="bar"><button class="ghost" type="button" id="btnRoteiro">Copiar o roteiro</button></div></div>
+</section>
+
 <section id="settings" class="hidden">
   <div class="topbar"><button class="ghost small back" type="button">‹ Menu</button><span>Opções</span></div>
   <section>
     <h2>Conexão com a IA</h2>
-    <p class="note" id="connStatus"></p>
-    <div class="compartilhar">
-      <p class="note" id="compTexto"><b>Para outras pessoas jogarem:</b> compartilhe o link do jogo; quem tiver conta no claude.ai (há plano gratuito) joga com a própria conta, sem configurar nada. Quem não tiver pode baixar o jogo e conectar o ChatGPT ou o Gemini, ou jogar numa conversa com o roteiro.</p>
-      <div class="bar"><button class="ghost small" type="button" id="btnBaixarJogo2">Baixar o jogo</button><button class="ghost small" type="button" id="btnRoteiro2">Copiar o roteiro para qualquer IA</button></div>
-    </div>
-    <div id="connForm">
-      <p class="note">No claude.ai, o jogo usa a sua conta sozinho. Fora dele (com o arquivo do jogo aberto no navegador), conecte o ChatGPT, o Gemini ou o Claude em três passos:</p>
-      <div class="provs" role="radiogroup" aria-label="Serviço de IA">
-        <button type="button" class="prov" data-prov="openai" role="radio" aria-checked="false"><b>ChatGPT</b><small>OpenAI</small></button>
-        <button type="button" class="prov" data-prov="gemini" role="radio" aria-checked="false"><b>Gemini</b><small>Google, com nível gratuito</small></button>
-        <button type="button" class="prov" data-prov="anthropic" role="radio" aria-checked="false"><b>Claude</b><small>Anthropic</small></button>
-      </div>
-      <ol class="passos" id="connPassos"></ol>
-      <label for="connChave">Cole aqui a sua chave</label>
-      <input id="connChave" type="password" autocomplete="off" placeholder="sk-…, AIza… ou sk-ant-…">
-      <p class="note" id="connDetect"></p>
-      <div class="bar"><button id="connSave" type="button">Conectar</button><button class="ghost" id="connDel" type="button">Desconectar</button></div>
-      <p class="note mt" id="connMsg"></p>
-      <details class="mais"><summary>Avançado: modelos, outro serviço, economia</summary>
-        <label for="connTipo">Tipo de serviço</label>
-        <select id="connTipo"><option value="anthropic">API da Anthropic</option><option value="openai">Compatível com OpenAI (ChatGPT, Gemini, OpenRouter, servidor local)</option></select>
-        <div id="connUrlWrap" class="hidden"><label for="connUrl">Endereço base</label><input id="connUrl" placeholder="Ex.: https://api.openai.com/v1"></div>
-        <label for="connModelo">Modelo do narrador</label><input id="connModelo" list="connModelos" placeholder="Escolhido sozinho ao conectar">
-        <datalist id="connModelos"></datalist>
-        <label for="connAux">Modelo auxiliar (resumos e modo rápido; mais barato)</label><input id="connAux" list="connModelos" placeholder="Escolhido sozinho ao conectar">
-        <label for="connPerfil">Economia</label>
-        <select id="connPerfil"><option value="auto">Automática</option><option value="completo">Regras completas em toda jogada (melhor com cache)</option><option value="enxuto">Enxuta: só as regras que a jogada aciona (modelos locais)</option></select>
-        <div class="bar"><button class="ghost" id="connTest" type="button">Testar de novo</button></div>
-      </details>
-      <p class="note">A chave fica guardada só neste navegador. Prefira uma chave com limite de gastos e não use o arquivo em computador compartilhado. A conexão própria não funciona na página publicada no claude.ai, só no arquivo baixado.</p>
-    </div>
+    <p class="note" id="connStatus2"></p>
+    <div class="bar"><button type="button" id="goConn">Conexão com a IA</button></div>
+    <p class="note" id="compTexto"></p>
+    <div class="bar"><button class="ghost small" type="button" id="btnBaixarJogo2">Baixar o jogo</button><button class="ghost small" type="button" id="btnRoteiro2">Copiar o roteiro para qualquer IA</button></div>
   </section>
   <section>
     <h2>Seus dados</h2>
@@ -937,12 +1058,12 @@ details.viag>*:not(summary){margin-top:6px}
 
 <section id="zero">
   <h2>Sessão zero</h2>
-  <p class="note">Para retomar uma partida salva, use Carregar no menu (ou "Importar de outra IA", para um bloco ou Livro de Estado). Responda o que quiser; o que ficar em branco o Claude preenche de modo verossímil e informa antes de começar. Toda lista tem "Outro", com texto livre.</p>
+  <p class="note">Para retomar uma partida salva, use Partidas no menu. Responda o que quiser; o que ficar em branco o narrador preenche de modo verossímil e informa antes de começar. Toda lista tem "Outro", com texto livre.</p>
 
   <fieldset><legend>1. Eleição</legend>
     <div class="row">
       <div><label for="z-data">Data da eleição</label><input id="z-data" type="date"></div>
-      <div><label for="z-escr">Número de escrutínios</label><input id="z-escr" type="number" min="1" max="100" placeholder="em branco: o Claude decide"></div>
+      <div><label for="z-escr">Número de escrutínios</label><input id="z-escr" type="number" min="1" max="100" placeholder="em branco: o narrador decide"></div>
     </div>
   </fieldset>
 
@@ -954,7 +1075,7 @@ details.viag>*:not(summary){margin-top:6px}
     <div class="row">
       <div><label for="z-idade">Idade</label><input id="z-idade" type="number" min="35" max="95"></div>
       <div><label for="z-saude">Saúde geral</label>
-        <select id="z-saude" data-other><option value="">(o Claude decide)</option><option>Excelente</option><option>Boa para a idade</option><option>Frágil</option><option>Doença crônica controlada</option><option value="__outro">Outro</option></select></div>
+        <select id="z-saude" data-other><option value="">(o narrador decide)</option><option>Excelente</option><option>Boa para a idade</option><option>Frágil</option><option>Doença crônica controlada</option><option value="__outro">Outro</option></select></div>
     </div>
   </fieldset>
 
@@ -962,10 +1083,10 @@ details.viag>*:not(summary){margin-top:6px}
     <div class="row">
       <div><label for="z-ord">Ordenação (ano, ordem ou diocese)</label><input id="z-ord"></div>
       <div><label for="z-form">Formação</label>
-        <select id="z-form" data-other><option value="">(o Claude decide)</option><option>Teologia dogmática</option><option>Direito canônico</option><option>Sagrada Escritura</option><option>Liturgia</option><option>Filosofia</option><option>História da Igreja</option><option>Teologia moral</option><option value="__outro">Outro</option></select></div>
+        <select id="z-form" data-other><option value="">(o narrador decide)</option><option>Teologia dogmática</option><option>Direito canônico</option><option>Sagrada Escritura</option><option>Liturgia</option><option>Filosofia</option><option>História da Igreja</option><option>Teologia moral</option><option value="__outro">Outro</option></select></div>
     </div>
     <label for="z-cargos">Cargos antes do conclave</label>
-    <select id="z-cargos" data-other><option value="">(o Claude decide)</option><option>Bispo diocesano</option><option>Curial</option><option>Diplomata da Santa Sé</option><option>Superior de ordem religiosa</option><option>Patriarca ou arcebispo maior oriental</option><option value="__outro">Outro (descrever a carreira)</option></select>
+    <select id="z-cargos" data-other><option value="">(o narrador decide)</option><option>Bispo diocesano</option><option>Curial</option><option>Diplomata da Santa Sé</option><option>Superior de ordem religiosa</option><option>Patriarca ou arcebispo maior oriental</option><option value="__outro">Outro (descrever a carreira)</option></select>
     <label for="z-linguas">Línguas que fala</label><input id="z-linguas" placeholder="Ex.: português, italiano, latim, inglês">
   </fieldset>
 
@@ -981,9 +1102,9 @@ details.viag>*:not(summary){margin-top:6px}
   <fieldset><legend>5. Estilo pessoal</legend>
     <div class="row">
       <div><label for="z-mora">Residência</label>
-        <select id="z-mora" data-other><option value="">(o Claude decide)</option><option>Apartamento papal do Palácio Apostólico</option><option>Casa Santa Marta</option><option>Castel Gandolfo</option><option value="__outro">Outro</option></select></div>
+        <select id="z-mora" data-other><option value="">(o narrador decide)</option><option>Apartamento papal do Palácio Apostólico</option><option>Casa Santa Marta</option><option>Castel Gandolfo</option><option value="__outro">Outro</option></select></div>
       <div><label for="z-rito">Forma e rito em que celebra</label>
-        <select id="z-rito" data-other><option value="">(o Claude decide)</option><option>Forma ordinária do rito romano</option><option>Usus antiquior (Missal de 1962)</option><option>Ambas as formas</option><option>Rito oriental de origem</option><option value="__outro">Outro</option></select></div>
+        <select id="z-rito" data-other><option value="">(o narrador decide)</option><option>Forma ordinária do rito romano</option><option>Usus antiquior (Missal de 1962)</option><option>Ambas as formas</option><option>Rito oriental de origem</option><option value="__outro">Outro</option></select></div>
     </div>
     <label for="z-vestes">Vestes e insígnias</label><input id="z-vestes" placeholder="Ex.: mozeta vermelha, estola, sapatos vermelhos, cruz peitoral de ouro">
   </fieldset>
@@ -1220,6 +1341,19 @@ details.viag>*:not(summary){margin-top:6px}
 </div>
 </div>
 
+<div id="espera" class="espera hidden" role="dialog" aria-modal="true" aria-labelledby="espT">
+  <div class="esp-arte" id="espArte" aria-hidden="true"></div>
+  <div class="esp-cx">
+    <div class="esp-rosa"><div class="rosa-esp" aria-hidden="true"><svg viewBox="0 0 200 200"><g class="rosa-giro"><path d="M100 100 L188.0 100.0 A88 88 0 0 1 176.2 144.0 Z" fill="#2B4C8C" opacity=".28"/><path d="M100 100 L176.2 144.0 A88 88 0 0 1 144.0 176.2 Z" fill="#A3262A" opacity=".28"/><path d="M100 100 L144.0 176.2 A88 88 0 0 1 100.0 188.0 Z" fill="#C9A227" opacity=".28"/><path d="M100 100 L100.0 188.0 A88 88 0 0 1 56.0 176.2 Z" fill="#2E6B3F" opacity=".28"/><path d="M100 100 L56.0 176.2 A88 88 0 0 1 23.8 144.0 Z" fill="#5E3A7A" opacity=".28"/><path d="M100 100 L23.8 144.0 A88 88 0 0 1 12.0 100.0 Z" fill="#2B6C8C" opacity=".28"/><path d="M100 100 L12.0 100.0 A88 88 0 0 1 23.8 56.0 Z" fill="#2B4C8C" opacity=".28"/><path d="M100 100 L23.8 56.0 A88 88 0 0 1 56.0 23.8 Z" fill="#A3262A" opacity=".28"/><path d="M100 100 L56.0 23.8 A88 88 0 0 1 100.0 12.0 Z" fill="#C9A227" opacity=".28"/><path d="M100 100 L100.0 12.0 A88 88 0 0 1 144.0 23.8 Z" fill="#2E6B3F" opacity=".28"/><path d="M100 100 L144.0 23.8 A88 88 0 0 1 176.2 56.0 Z" fill="#5E3A7A" opacity=".28"/><path d="M100 100 L176.2 56.0 A88 88 0 0 1 188.0 100.0 Z" fill="#2B6C8C" opacity=".28"/><line x1="100" y1="100" x2="188.0" y2="100.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="176.2" y2="144.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="144.0" y2="176.2" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="100.0" y2="188.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="56.0" y2="176.2" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="23.8" y2="144.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="12.0" y2="100.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="23.8" y2="56.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="56.0" y2="23.8" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="100.0" y2="12.0" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="144.0" y2="23.8" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="100" x2="176.2" y2="56.0" stroke="currentColor" stroke-width="1.5"/><circle cx="156.0" cy="115.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="141.0" cy="141.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="115.0" cy="156.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="85.0" cy="156.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="59.0" cy="141.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="44.0" cy="115.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="44.0" cy="85.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="59.0" cy="59.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="85.0" cy="44.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="115.0" cy="44.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="141.0" cy="59.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="156.0" cy="85.0" r="22" fill="none" stroke="currentColor" stroke-width="2"/></g><circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="100" cy="100" r="30" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="100" cy="100" r="12" fill="currentColor" opacity=".5"/></svg></div><i class="esp-chama"></i></div>
+    <h2 id="espT" tabindex="-1"></h2>
+    <blockquote id="espAto" class="hidden"></blockquote>
+    <ol class="esp-et hidden" id="espEt"><li>Enviado</li><li>Lendo a situação</li><li>Escrevendo</li></ol>
+    <p class="esp-tempo"><span id="espS">0 s</span><span id="espNota"></span></p>
+    <p class="esp-dica" id="espDica"></p>
+    <div class="esp-bt"><button type="button" id="espVer">Ver o jogo enquanto espero</button><button type="button" class="ghost" id="espPara">Interromper</button></div>
+  </div>
+</div>
+<button type="button" id="espPil" class="esp-pil hidden"><i class="esp-chama"></i><span id="espPilT"></span></button>
 <dialog id="cfDlg" class="cf" aria-labelledby="cfMsg"><p id="cfMsg"></p><div class="bar"><button type="button" id="cfSim">Confirmar</button><button type="button" class="ghost" id="cfNao">Cancelar</button></div></dialog>
 <dialog id="cvDlg" class="conversa" aria-labelledby="cvNome">
   <div class="cv-head"><span id="cvAv"></span><div><h2 id="cvNome" style="margin:0">Audiência</h2><div class="note" id="cvSub"></div></div><button class="ghost small" type="button" id="cvClose" aria-label="Encerrar audiência">Encerrar</button></div>
@@ -2522,7 +2656,9 @@ function nuvemAssinar(){ try{ if(NUVEM.unsub) NUVEM.unsub(); }catch(e){} NUVEM.u
 function renderStatusNuvem(){ const mi=$("nuvemMini"); if(mi){ const pend=Object.keys(NUVEM.fila||{}).length>0||NUVEM.ocupado; mi.classList.toggle("hidden",NUVEM.estado!=="ativa"); mi.textContent=pend?(NUVEM.espera?"Salvando na sua conta… (a conexão falhou; tentando de novo)":"Salvando na sua conta…"):"Salvo na sua conta."; mi.classList.toggle("pendente",pend); }
   const w=$("nuvemStatus"); if(!w) return;
   const t=NUVEM.estado==="ativa"&&NUVEM.semLeitura&&Object.keys(NUVEM.semLeitura).length?"Não consegui buscar todas as suas partidas na conta; tentando de novo…":NUVEM.estado==="ativa"?(NUVEM.erro?"Partidas na sua conta: a última sincronização falhou; tentando de novo na próxima jogada.":"Partidas guardadas na sua conta do claude.ai: voltam ao abrir de novo, em qualquer aparelho."):NUVEM.estado==="verificando"?"Buscando suas partidas na conta…":(window.claude?"Nesta versão do jogo, as partidas ficam só neste navegador, que pode não guardá-las entre aberturas: baixe a cópia de segurança antes de sair.":"As partidas ficam neste navegador.");
-  w.textContent=t; w.classList.toggle("alerta-nuvem",NUVEM.estado!=="ativa"&&!!window.claude&&NUVEM.estado!=="verificando");
+  if($("nuvemDet")) $("nuvemDet").textContent=t;
+  w.textContent=NUVEM.estado==="ativa"?(NUVEM.erro||(NUVEM.semLeitura&&Object.keys(NUVEM.semLeitura).length)?"Sincronizando a conta…":"Salvo na sua conta"):NUVEM.estado==="verificando"?"Buscando partidas…":(window.claude?"Salvo só aqui: baixe cópias":"Salvo neste navegador"); w.title=t;
+  w.classList.toggle("alerta-nuvem",NUVEM.estado!=="ativa"&&!!window.claude&&NUVEM.estado!=="verificando");
   ["goPapado","goQuick"].forEach(id=>{ const b=$(id); if(b) b.disabled=NUVEM.estado==="verificando"; });
   if(typeof dadosUI==="function") try{ dadosUI(); }catch(e){} }
 async function iniciarNuvem(){
@@ -2656,13 +2792,18 @@ function revisarQuadroIgrejas(s){ const y=anoDe(s.data_iso)??anoDe(s.eleicao)??2
 function errCopy(e){
   const c=e&&e.code;
   if(c==="not_granted") return "O uso do Claude por este jogo foi recusado ou não está liberado nesta visualização. Recarregue a página e aceite o pedido de permissão; se você já recusou antes, libere no menu Permissões do artefato.";
-  if(c==="auth") return "A chave foi recusada pelo serviço. Confira-a em Opções.";
-  if(c==="network") return "Não foi possível alcançar o serviço de IA. Verifique a internet e, se estiver no claude.ai publicado, use a conta do claude.ai.";
-  if(c==="rate_limited"||c==="queue_overflow") return "Muitas consultas seguidas. Aguarde um minuto e tente de novo.";
+  if(c==="auth") return "O serviço recusou a chave. Confira se ela foi copiada inteira e se ainda está ativa.";
+  if(c==="sem_credito") return "A conta da API está sem crédito ou sem forma de pagamento. A assinatura do ChatGPT ou do Claude não cobre a API: ela é cobrada à parte.";
+  if(c==="modelo") return "O modelo escolhido não existe mais ou não está liberado para a sua conta. Conecte de novo para o jogo escolher outro.";
+  if(c==="sobrecarga") return "O serviço de IA está sobrecarregado. Tente de novo em alguns minutos.";
+  if(c==="vazio") return "A IA devolveu uma resposta vazia. Tente de novo; se repetir, escolha outra qualidade em Conectar a IA.";
+  if(c==="bloqueado") return "O serviço de IA bloqueou esta resposta pelos filtros dele. Reescreva a jogada com outras palavras.";
+  if(c==="network") return "Não foi possível alcançar o serviço de IA. Verifique a internet. Dentro do claude.ai, a chave própria não funciona: use a sua conta ou o arquivo baixado.";
+  if(c==="rate_limited"||c==="queue_overflow") return aiSource==="externa"?"O limite de uso do serviço foi atingido. Nos planos gratuitos há um teto por minuto e outro por dia: espere um minuto e, se repetir, tente amanhã ou escolha outra IA.":"Muitas consultas seguidas. Aguarde um minuto e tente de novo.";
   if(c==="cancelled") return "Resposta interrompida.";
   if(c==="invalid_json") return "A resposta veio malformada. Tente de novo.";
   if(c==="prompt_too_large") return "O histórico ficou grande demais para o modelo. Gere o bloco de estado e retome a partida a partir dele.";
-  if(c==="http") return "O serviço de IA recusou o pedido. Confira o modelo e a chave em Opções.";
+  if(c==="http") return "O serviço de IA recusou o pedido. Confira o modelo e a chave em Conectar a IA.";
   return "Não foi possível consultar a IA agora. Tente novamente.";
 }
 function cerimonia(tipo){
@@ -2682,8 +2823,24 @@ function cerimonia(tipo){
   setTimeout(()=>{ if(document.body.contains(ov)) fechar(); },6500);
 }
 function velaHtml(){ return '<span class="vela" aria-hidden="true"></span>'; }
-function startTimer(node,base){ stopTimer(); const t0=Date.now(); const put=t=>{ node.innerHTML=velaHtml(); node.appendChild(document.createTextNode(t)); }; put(base); timer=setInterval(()=>put(`${base} ${Math.round((Date.now()-t0)/1000)} s`),1000); }
-function stopTimer(){ clearInterval(timer); timer=null; }
+/* toda espera pela IA passa por aqui: a linha de estado e a tela de espera andam juntas */
+const DICAS=["Escreva como quiser: \"converso a sós com o Camerlengo\" abre uma audiência.","\"Deixo passar uma semana\" adianta o relógio.","O painel mostra o que os relatórios dizem. A verdade pode ser outra: peça uma segunda opinião.","Um ato com o instrumento certo pesa mais: encíclica, motu proprio, constituição apostólica.","Facção com pedido atendido vira apoio; pedido esquecido vira ressentimento.","Aos 80 anos, o cardeal deixa de votar no conclave.","Toque num nome em Pessoas para nomear, criar cardeal ou enviar como legado.","A Mesa do Papa, na aba Cena, junta o que espera a sua decisão.","Rezar também é governar: a vida espiritual do Papa tem efeito próprio.","O Óbolo de São Pedro sobe e desce com a confiança dos fiéis.","Dá para recolher esta tela e consultar as abas enquanto o narrador escreve.","Desfazer volta a partida ao ponto anterior à última jogada."];
+const ESPERA={on:false,recolhida:false,t0:0,base:"",abre:null,dica:0};
+function dicasEspera(){ const L=[]; try{ if(S&&!$("papado").classList.contains("hidden")){ const n=(S.caixa||[]).filter(m=>!m.resposta&&!m.respondida).length; if(n) L.push(`${n===1?"Há uma carta":`Há ${n} cartas`} na Correspondência.`); const m=(S.metas||[]).find(x=>x.estado==="em curso"); if(m&&m.texto) L.push(`Meta em curso: ${String(m.texto).slice(0,110)}`); } }catch(e){} const k=Math.floor(Math.random()*DICAS.length); return [...L,...DICAS.slice(k),...DICAS.slice(0,k)]; }
+function esperaNota(t){ $("espNota").textContent=t||""; }
+function esperaPinta(){ const s=Math.round((Date.now()-ESPERA.t0)/1000); $("espS").textContent=s<60?`${s} s`:`${Math.floor(s/60)} min ${s%60} s`; $("espPilT").textContent=`${ESPERA.base.replace(/…$/,"")} · ${s} s`; $("espPara").classList.toggle("hidden",!ctl);
+  if(s===45&&!$("espNota").textContent) esperaNota("Cenas grandes podem passar de um minuto.");
+  if(s&&s%7===0){ ESPERA.dica++; $("espDica").textContent=ESPERA.dicas[ESPERA.dica%ESPERA.dicas.length]; } }
+function esperaMostra(){ if(!ESPERA.on) return; const r=ESPERA.recolhida; $("espera").classList.toggle("hidden",r); $("espPil").classList.toggle("hidden",!r); document.body.classList.toggle("em-espera",!r); if(!r) $("espT").focus({preventScroll:true}); }
+function esperaRecolher(v){ ESPERA.recolhida=v; esperaMostra(); if(v) $("espPil").focus({preventScroll:true}); }
+function esperaFecha(){ ESPERA.on=false; clearTimeout(ESPERA.abre); $("espera").classList.add("hidden"); $("espPil").classList.add("hidden"); document.body.classList.remove("em-espera"); esperaNota(""); }
+function startTimer(node,base){ stopTimer(); const t0=Date.now(); const put=t=>{ node.innerHTML=velaHtml(); node.appendChild(document.createTextNode(t)); }; put(base);
+  const jogada=node.id==="sendStatus"; ESPERA.on=true; ESPERA.t0=t0; ESPERA.base=base; ESPERA.dicas=dicasEspera(); ESPERA.dica=0;
+  if(!$("espArte").firstChild) $("espArte").innerHTML=$("palco").innerHTML.replace(/id="(halo|cup|fac|praca)"/g,'id="e-$1"').replace(/url\(#(halo|cup|fac|praca)\)/g,"url(#e-$1)");
+  $("espT").textContent=base; $("espDica").textContent=ESPERA.dicas[0]; const ult=jogada&&S&&etapaN?[...S.log].reverse().find(x=>x.r==="p"):null, q=$("espAto"); q.textContent=ult?String(ult.t).slice(0,180)+(String(ult.t).length>180?"…":""):""; q.classList.toggle("hidden",!ult); $("espEt").classList.toggle("hidden",!ult);
+  esperaPinta(); ESPERA.abre=setTimeout(()=>{ esperaPinta(); esperaMostra(); },250);
+  timer=setInterval(()=>{ put(`${base} ${Math.round((Date.now()-t0)/1000)} s`); esperaPinta(); },1000); }
+function stopTimer(){ clearInterval(timer); timer=null; esperaFecha(); }
 
 /* ---------- texto do narrador ---------- */
 function esc(s){ return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -3092,7 +3249,7 @@ function stateCompact(ctx,L){
   const T=(ctx.texto||"").toLowerCase(), det=L.det, P=S.papa, out=[];
   const d=dias();
   out.push(`DATA: ${S.data} (${S.data_iso}); eleição ${S.eleicao}; dia ${d??"?"} do pontificado${S.fim?`; FIM: ${S.fim.motivo}`:""}`);
-  out.push(`PAPA: ${P.nome_papal} (${P.nome}), ${idadePapa()} anos, ${P.nacionalidade}; saúde: ${P.saude}; formação: ${P.formacao}; carreira: ${P.cargos}; línguas: ${P.linguas}; lema: ${P.lema}; mora: ${P.residencia}; celebra: ${P.rito}; realismo: ${P.realismo}; derrota definida: ${P.derrota||"não"}`);
+  out.push(`PAPA: ${P.nome_papal}${P.nome?` (${P.nome})`:""}, ${idadePapa()} anos${P.nacionalidade?`, ${P.nacionalidade}`:""}; ${[["saúde",P.saude],["formação",P.formacao],["carreira",P.cargos],["línguas",P.linguas],["lema",P.lema],["mora",P.residencia],["celebra",P.rito],["realismo",P.realismo]].filter(x=>x[1]).map(x=>`${x[0]}: ${x[1]}`).join("; ")}; derrota definida: ${P.derrota||"não"}`);
   out.push(`ATRIBUTOS: ${ATTR.map(([k,l])=>`${l} ${S.atributos[k]}`).join(", ")} | VIDA ESPIRITUAL ${S.vida}/10 | DIFICULDADE: ${S.dificuldade} | ELENCO: ${P.tipo_elenco||"fictício"}`);
   { gm(); const pj=S.projetos.map(r=>{ const p=projDe(r.id); return p?`${p.t} (etapa ${r.etapa}/${r.total}${r.emperrou?", emperrado":""})`:""; }).filter(Boolean);
     out.push(`GOVERNO (motor do app): capital ${S.capital}/10${pj.length?`; projetos em curso: ${pj.join("; ")}`:""}${S.projFeitos.length?`; concluídos: ${S.projFeitos.map(i=>(projDe(i)||{}).t).filter(Boolean).join(", ")}`:""}${S.pedidos.length?`; pedidos: ${S.pedidos.map(q=>`${q.fac} espera ${q.texto} até ${q.ate}`).join("; ")}`:""}`);
@@ -3124,11 +3281,11 @@ function stateCompact(ctx,L){
   const emCena=ativos.filter(p=>citado(keysOf(p),T)), resto=ativos.filter(p=>!emCena.includes(p));
   const recente=p=>((S.nresp||0)-(p.visto??0))<=12;
   const outros=resto.filter(recente), arquivados=resto.filter(p=>!recente(p));
-  const full=p=>`${p.nome} | ${p.cargo}${p.instituto?` | ${p.instituto}`:""}${p.igreja?` | ${p.igreja}`:""}${idadeDe(p)!=null?` | ${idadeDe(p)} anos`:""} | facção ${p.faccao||"-"} | infl ${p.influencia} | percebida ${p.disposicao} / REAL ${p.disposicao_real} | hábito: ${p.habito||"?"}; recusa: ${p.recusa||"?"}; desejo: ${p.desejo||"?"}; frase: "${p.frase||"?"}" | conclusão sobre o Papa: ${p.conclusao||"nenhuma"} | plano: ${p.plano||"?"} | memórias: ${p.memorias||"-"}${p.segredo?` | SEGREDO: ${p.segredo}`:""}${p.afinidades&&!ESS()?` | afinidades: ${Object.entries(p.afinidades).map(([k,v])=>`${k} ${v}`).join(", ")}`:""} | ${p.nota}`;
-  const mid=p=>`${p.nome} (${p.cargo}${p.instituto?`, ${(instCat({nome:p.instituto})||{}).s||p.instituto}`:""}; ${p.disposicao}/REAL ${p.disposicao_real}${p.plano?`; plano: ${p.plano}`:""}${p.afinidades?`; afinidades: ${Object.entries(p.afinidades).map(([k,v])=>`${k} ${v}`).join(", ")}`:""})`;
+  const full=p=>`${p.nome} | ${p.cargo}${p.instituto?` | ${p.instituto}`:""}${p.igreja?` | ${p.igreja}`:""}${idadeDe(p)!=null?` | ${idadeDe(p)} anos`:""} | facção ${p.faccao||"-"}${p.influencia!=null?` | infl ${p.influencia}`:""} | percebida ${p.disposicao} / REAL ${p.disposicao_real||p.disposicao}${[["hábito",p.habito],["recusa",p.recusa],["desejo",p.desejo],["frase",p.frase]].filter(x=>x[1]).map((x,i)=>`${i?";":" |"} ${x[0]}: ${x[1]}`).join("")||" | (sem caracterização: defina hábito, recusa, desejo e frase ao usá-lo)"} | conclusão sobre o Papa: ${p.conclusao||"nenhuma"}${p.plano?` | plano: ${p.plano}`:""}${p.memorias?` | memórias: ${p.memorias}`:""}${p.segredo?` | SEGREDO: ${p.segredo}`:""}${p.afinidades&&!ESS()?` | afinidades: ${Object.entries(p.afinidades).map(([k,v])=>`${k} ${v}`).join(", ")}`:""}${p.nota?` | ${p.nota}`:""}`;
+  const mid=p=>`${p.nome} (${p.cargo}${p.instituto?`, ${(instCat({nome:p.instituto})||{}).s||p.instituto}`:""}; ${p.disposicao}/REAL ${p.disposicao_real||p.disposicao}${p.plano?`; plano: ${p.plano}`:""}${p.afinidades?`; afinidades: ${Object.entries(p.afinidades).map(([k,v])=>`${k} ${v}`).join(", ")}`:""})`;
   if(emCena.length) out.push(`PERSONAGENS EM CENA:\n${emCena.map(full).join("\n")}`);
   { const sem=emCena.filter(p=>!p.afinidades); if(sem.length&&det!=="min") out.push(`SEM PREFERÊNCIAS REGISTRADAS (envie em personagens: afinidades {"nome exato de Igreja, Estado, líder ou facção": 1-5}, de 2 a 4): ${sem.map(p=>p.nome).join("; ")}`); }
-  if(outros.length) out.push(`DEMAIS PERSONAGENS: ${outros.map(det==="full"?mid:det==="mid"?(p=>`${p.nome} (${p.cargo}; ${p.disposicao}/REAL ${p.disposicao_real})`):(p=>`${p.nome} (${p.cargo})`)).join("; ")}`);
+  if(outros.length) out.push(`DEMAIS PERSONAGENS: ${outros.map(det==="full"?mid:det==="mid"?(p=>`${p.nome} (${p.cargo}; ${p.disposicao}/REAL ${p.disposicao_real||p.disposicao})`):(p=>`${p.nome} (${p.cargo})`)).join("; ")}`);
   if(arquivados.length){ const arqV=det==="full"?arquivados:[...arquivados].sort((a,b)=>(a.visto??0)-(b.visto??0)).slice(-(det==="min"?(L&&L.enxugar?12:25):40));
     out.push(`ARQUIVO (ativos, mas fora das cenas recentes; voltam com todos os traços quando citados): ${arqV.map(p=>det==="full"?`${p.nome} (${p.cargo})`:p.nome).join("; ")}${arqV.length<arquivados.length?` (+${arquivados.length-arqV.length} há mais tempo sem aparecer)`:""}${ativos.length>60?`. ELENCO GRANDE (${ativos.length} ativos): nos avanços de tempo, tire de cena quem perdeu relevância (ativo:false e saida)`:""}`); }
   const idosos=ativos.map(p=>[p,idadeDe(p)]).filter(([,i])=>i!=null&&i>=70).sort((a,b)=>b[1]-a[1]).slice(0,det==="min"?8:14);
@@ -3155,7 +3312,7 @@ function stateCompact(ctx,L){
     const igV=vis(outras).slice(0,det==="full"?999:det==="min"?10:18), crist=outras.filter(g=>!/judaísmo|islã|outras religiões/.test(g.tipo));
     out.push(`IGREJAS E RELIGIÕES (relação com Roma 1-5; ${outras.length} no quadro; média das cristãs ${media(crist)}, a ser coerente com o painel de ecumenismo${det!=="full"?"; as não listadas: relação estável":""}): ${igV.map(fala).join("; ")||"todas estáveis"}`);
     { const E=S.estatisticas||{}, essenciais=["catolicos","circunscricoes","bispos","padres","cardeais","eleitores"], nums=NUM_CAMPOS.filter(([k])=>E[k]!=null&&E[k]!==""&&(det!=="min"||essenciais.includes(k))).map(([k,l])=>`${l.toLowerCase()} ${fmtNum(E[k])}`);
-      if(nums.length&&!(L&&L.enxugar)) out.push(`A IGREJA EM NÚMEROS (${E.fonte||"estimativa"}): ${nums.join("; ")}`);
+      if(nums.length&&!(L&&L.enxugar)) out.push(`A IGREJA EM NÚMEROS (${E.fonte||"estimativa"}): ${nums.filter(x=>!(S.colegio&&/eleitor/i.test(x))).join("; ")}`);
       else if(nums.length) out.push(`A IGREJA EM NÚMEROS: ${nums.slice(0,3).join("; ")}`);
       else if(det!=="min") out.push(`A IGREJA EM NÚMEROS: ainda sem dados para a época; envie em "estatisticas" estimativas plausíveis (ordem de grandeza) quando couber.`);
       if((S.momento||[]).length) out.push(`MOMENTO DA IGREJA: ${(det==="min"?S.momento.slice(0,3):S.momento).map(m=>`${det==="min"?m.texto.slice(0,90):m.texto} (${m.tendencia})`).join("; ")}`);
@@ -3213,7 +3370,7 @@ function limparSessaoZero(){
 
 $("btnStop0").onclick=()=>ctl?.abort();
 $("btnStart").onclick=async()=>{
-  if(!sample){ $("zeroStatus").textContent="O Claude não está disponível nesta visualização."; return; }
+  if(!sample){ irConexao(); return; }
   const z={
     data:val("z-data"), escrutinios:val("z-escr"), nome:val("z-nome"), nacionalidade:val("z-nac"), idade:val("z-idade"), saude:val("z-saude"),
     ordenacao:val("z-ord"), formacao:val("z-form"), cargos:val("z-cargos"), linguas:val("z-linguas"),
@@ -3283,7 +3440,7 @@ Envie também "motor" ajustado à data do jogo: "linhas" com os nomes das corren
 };
 
 $("btnImport").onclick=async()=>{
-  if(!sample){ $("zeroStatus").textContent="O Claude não está disponível nesta visualização."; return; }
+  if(!sample){ irConexao(); return; }
   let bloco=$("z-bloco").value.trim();
   if(bloco.length<80){ $("zeroStatus").textContent="Cole o bloco de estado completo antes de retomar."; return; }
   const tarefa=`TAREFA
@@ -3644,7 +3801,7 @@ const CASOS=[
  ["bispo","Bispo em rebeldia","Um bispo de peso recusa em público uma decisão de Roma.","unidade",0,9999,["Chamar o bispo a Roma e ouvi-lo","pastoral","pas","cur"],["Removê-lo da sé","gestao","cur","pas"]],
  ["teologo","Livro sob suspeita","Um teólogo célebre publica teses que dividem as faculdades.","unidade",1100,9999,["Abrir exame doutrinal formal","doutrina","trad","ref"],["Pedir esclarecimentos em reserva","pastoral","ref","trad"]],
  ["principe","O poder civil nomeia bispos","Um governo quer escolher os bispos do seu território.","autoridade",0,9999,["Negociar um acordo","politica","dip","trad"],["Recusar e nomear assim mesmo","doutrina","trad","dip"]],
- ["fome","Fome e peste","Uma região inteira pede socorro à Sé Apostólica.","autoridade",0,9999,["Abrir o tesouro para o socorro","pastoral","pas","fin"],["Convocar as dioceses ricas a pagar","politica","fin","cur"]],
+ ["fome","Fome numa região inteira","Uma população pede socorro à Sé Apostólica.","autoridade",0,9999,["Abrir o tesouro para o socorro","pastoral","pas","fin"],["Convocar as dioceses ricas a pagar","politica","fin","cur"]],
  ["aparicao","Aparição e multidões","Milhares acorrem a um lugar de supostas aparições.","unidade",0,9999,["Mandar investigar com rigor","doutrina","cur","pas"],["Acolher a devoção com prudência","pastoral","pas","trad"]],
  ["greve","Cúria em surdina","Os funcionários da Cúria atrasam papéis em protesto contra mudanças.","curia",0,9999,["Reunir os chefes e ceder em parte","politica","cur","ref"],["Punir os cabeças","gestao","ref","cur"]],
  ["banco","Credores à porta","Banqueiros cobram dívidas antigas da Câmara Apostólica.","financas",0,9999,["Renegociar prazos","gestao","fin","pas"],["Vender bens para pagar","gestao","ref","cur"]],
@@ -4150,6 +4307,7 @@ $("btnOlder").onclick=()=>{ showAll=true; renderLog(); };
 function scrollLog(){ const l=$("log").lastElementChild; if(l) l.scrollIntoView({block:"start"}); }
 
 $("btnStop").onclick=()=>ctl?.abort();
+$("espPara").onclick=()=>ctl?.abort(); $("espVer").onclick=()=>esperaRecolher(true); $("espPil").onclick=()=>esperaRecolher(false);
 $("btnSend").onclick=()=>send();
 $("input").addEventListener("keydown",e=>{ if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)) send(); });
 
@@ -4317,11 +4475,11 @@ async function falarConversa(){
   const cv=CV;
   cv.sigilo=$("cvSigilo").checked;
   $("cvInput").value=""; cvSugestoes([]); cvBolha("p",msg); cv.linhas.push({r:"p",t:msg});
-  const bolha=cvBolha("i","…"); $("cvSend").disabled=true; $("cvStatus").textContent="Ouvindo…";
+  const bolha=cvBolha("i","…"); bolha.classList.add("pensando"); $("cvSend").disabled=true; $("cvStatus").textContent="Ouvindo…";
   const ctlCv=new AbortController(); cv.ctl=ctlCv;
   try{
     const prompt=cvPrompt(msg);
-    const r=await llm(prompt.slice(0,PROMPT_LIMIT),{modelTier:"default",cache:false,signal:ctlCv.signal,onText:({text})=>{ bolha.textContent=text.split(SEP)[0].trim()||"…"; }});
+    const r=await llm(prompt.slice(0,PROMPT_LIMIT),{modelTier:"default",cache:false,signal:ctlCv.signal,onText:({text})=>{ const f=text.split(SEP)[0].trim(); if(f) bolha.classList.remove("pensando"); bolha.textContent=f||"…"; }}); bolha.classList.remove("pensando");
     if(CV!==cv) return;
     contarUso(r,bytes(prompt));
     const {narr,json}=splitOut(r.text||"");
@@ -4683,7 +4841,7 @@ Responda só com o texto da memória.`;
   finally{ consolidando=false; }
 }
 let etapaT=null, etapaN=0;
-function etapa(n){ etapaN=n; const w=$("etapas"); if(!w) return; w.classList.toggle("hidden",!n); [...w.children].forEach((c,i)=>{ c.classList.toggle("feita",i<n-1); c.classList.toggle("atual",i===n-1); }); }
+function etapa(n){ etapaN=n; const w=$("etapas"); if(!w) return; w.classList.toggle("hidden",!n); [w,$("espEt")].forEach(o=>[...o.children].forEach((c,i)=>{ c.classList.toggle("feita",i<n-1); c.classList.toggle("atual",i===n-1); })); }
 function setBusy(b){ $("btnSend").disabled=b; $("btnUndo").disabled=b||!PREV; $("btnStop").classList.toggle("hidden",!b); clearTimeout(etapaT); if(b){ etapa(1); etapaT=setTimeout(()=>{ if(etapaN===1) etapa(2); },1100); } else etapa(0); }
 
 /* /retificar (seção 8): refaz a última resposta só quando o narrador falou ou agiu pelo Papa */
@@ -5946,14 +6104,18 @@ $("quickGen").onclick=async()=>{
    ===================================================================== */
 const CONN_KEY="se-apostolica-conexao";
 let aiSource=null;
-function connLoad(){ try{ return JSON.parse(localStorage.getItem(CONN_KEY)||"null"); }catch(e){ return null; } }
+function connLoad(){ try{ const c=JSON.parse(localStorage.getItem(CONN_KEY)||"null"); if(!c) return c;
+  if(c.tipo==="openai"&&/generativelanguage\.googleapis/.test(c.url||"")){ c.tipo="gemini"; c.url=""; c.prov="gemini"; c.provNome="Gemini"; }
+  const troca={"gpt-4.1":"gpt-6.1-terra","gpt-4.1-mini":"gpt-6-luna","gpt-5":"gpt-6.1-terra","gpt-5-mini":"gpt-6-luna","gpt-5-nano":"gpt-6-luna","claude-sonnet-5":"claude-sonnet-5-6","claude-haiku-4-5-20251001":"claude-haiku-5-5","openai/gpt-4.1":"openrouter/free","openai/gpt-4.1-mini":"openrouter/free"};
+  ["modelo","modeloAux"].forEach(k=>{ if(/^gemini-[12](\.|-)/.test(c[k]||"")) c[k]=k==="modelo"?"gemini-3.8-flash":"gemini-3.5-flash-lite"; else if(troca[c[k]]&&c.prov) c[k]=troca[c[k]]; });
+  return c; }catch(e){ return null; } }
 function joinP(p){ return typeof p==="string"?p:((p.fixo?p.fixo+"\n\n":"")+p.variavel); }
 /* ponto único de chamada: no claude.ai junta tudo num texto; com chave própria separa prefixo fixo (cacheável) e parte variável */
 async function llm(p,opts={}){ const o={...opts}; delete o.aux; delete o.maxTokens; if(aiSource==="claude"){ const r=await sample(joinP(p),o); return {...r,usage:null}; } return sample(p,opts); }
 /* pedido só de JSON, lido com tolerância a corte (sample.json falha se a resposta vier truncada) */
 async function llmObj(p,opts={}){ const tail="\n\nResponda SOMENTE com o objeto JSON, sem texto antes ou depois e sem crases."; const q=typeof p==="string"?p+tail:{fixo:p.fixo,variavel:p.variavel+tail}; const r=await llm(q,opts); contarUso(r,bytes(joinP(q))); const j=parseLoose(r.text); if(!j) throw mkErr("invalid_json"); return j; }
 async function llmJson(p,opts={}){ const o={...opts}; delete o.aux; delete o.maxTokens; if(aiSource==="claude") return sample.json(joinP(p),o); return sample.json(p,opts); }
-const PRECOS={"claude-sonnet-5-5":[2,10,0.2,4],"claude-sonnet-5":[2,10,0.2,4],"claude-haiku-4-5":[1,5,0.1,2],"claude-opus-5-5":[4,20,0.2,8],"claude-opus-5":[5,25,0.5,10],"claude-fable-5-1":[10,50,0.25,20],"claude-sonnet-4-6":[3,15,0.3,6]};
+const PRECOS={"claude-sonnet-5-6":[2,10,0.1,4],"claude-haiku-5-5":[0.1,0.5,0.01,0.2],"claude-opus-5-6":[4,20,0.2,8],"claude-fable-5-2":[8,40,0.2,16],"claude-sonnet-5-5":[2,10,0.2,4],"claude-sonnet-5":[2,10,0.2,4],"claude-haiku-4-5":[1,5,0.1,2],"claude-opus-5-5":[4,20,0.2,8],"claude-opus-5":[5,25,0.5,10],"claude-fable-5-1":[10,50,0.25,20],"claude-sonnet-4-6":[3,15,0.3,6],"gpt-6.3-astra":[8,40,0.4,8],"gpt-6.2-astra":[8,40,0.4,8],"gpt-6-astra":[10,50,1,10],"gpt-6.2-sol":[2,10,0.1,2],"gpt-6.1-sol":[2,10,0.1,2],"gpt-6.1-terra":[1,5,0.05,1],"gpt-6-luna":[0.1,0.5,0.01,0.1],"gpt-5.4-mini":[0.75,4.5,0.075,0.75]};
 function precoDe(modelo){ const m=String(modelo||""); const k=Object.keys(PRECOS).filter(x=>m.startsWith(x)).sort((a,b)=>b.length-a.length)[0]; return k?PRECOS[k]:null; }
 function contarUso(res,b){
   if(!S) return; const U=S.uso; U.chamadas++; U.bytesTotal+=b||0;
@@ -5962,48 +6124,76 @@ function contarUso(res,b){
   const pr=precoDe(u.modelo); if(pr) U.custo=(U.custo||0)+((u.entrada||0)*pr[0]+(u.saida||0)*pr[1]+(u.cacheLido||0)*pr[2]+(u.cacheEscrito||0)*pr[3])/1e6;
 }
 function mkErr(code,detail){ const e=new Error(code); e.code=code; e.detail=detail; return e; }
+function guardarAjuste(k,v){ try{ const c=connLoad(); if(c){ c[k]=v; localStorage.setItem(CONN_KEY,JSON.stringify(c)); } }catch(e){} }
+function erroHttp(st,t){ if(st===402||/insufficient_quota|insufficient.{0,12}(credit|balance)|credit balance|billing/i.test(t)) return "sem_credito";
+  if(st===401||st===403||/api[ _]key not valid|invalid.{0,10}api.?key/i.test(t)) return "auth"; if(st===429) return "rate_limited";
+  if(st===413||/too long|context length|maximum context|context_length/i.test(t)) return "prompt_too_large"; if(st===404||/model.{0,40}(not found|not exist|decommission|deprecat|retired|no longer)/i.test(t)) return "modelo"; if(st>=500) return "sobrecarga"; return "http"; }
+function pausa(ms,signal){ return new Promise((ok,no)=>{ const t=setTimeout(ok,ms); if(signal){ if(signal.aborted){ clearTimeout(t); no(mkErr("cancelled")); } signal.addEventListener("abort",()=>{ clearTimeout(t); no(mkErr("cancelled")); },{once:true}); } }); }
 function makeExternal(cfg){
   async function call(p,opts={}){
     const fixo=typeof p==="string"?"":(p.fixo||""), variavel=typeof p==="string"?p:p.variavel;
-    const modelo=opts.aux?(cfg.modeloAux||cfg.modelo):cfg.modelo;
-    const maxT=opts.maxTokens||16000;
-    let res, usage={modelo,entrada:0,cacheLido:0,cacheEscrito:0,saida:0};
-    const doFetch=async(ttl1h)=>{
+    const modelo=(opts.aux?(cfg.modeloAux||cfg.modelo):cfg.modelo)||(cfg.tipo==="anthropic"?"claude-sonnet-5-6":cfg.tipo==="gemini"?"gemini-3.8-flash":"");
+    /* folga para os modelos que pensam antes de escrever: o pensamento conta no mesmo limite */
+    let maxT=Math.max(2000,opts.maxTokens||24000); if(cfg.tetoSaida) maxT=Math.min(maxT,cfg.tetoSaida);
+    const usage={modelo,entrada:0,cacheLido:0,cacheEscrito:0,saida:0}; let res;
+    const doFetch=()=>{
+      const envio=(url,cab,corpo)=>fetch(url,{method:"POST",signal:opts.signal,headers:Object.assign({"content-type":"application/json"},cab),body:JSON.stringify(corpo)});
       if(cfg.tipo==="anthropic"){
-        const body={model:modelo||"claude-sonnet-5",max_tokens:maxT,stream:true,messages:[{role:"user",content:variavel}]};
-        if(fixo) body.system=[{type:"text",text:fixo,cache_control:ttl1h?{type:"ephemeral",ttl:"1h"}:{type:"ephemeral"}}];
-        return fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:opts.signal,headers:{"content-type":"application/json","x-api-key":cfg.chave,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify(body)});
-      }
-      const msgs=fixo?[{role:"system",content:fixo},{role:"user",content:variavel}]:[{role:"user",content:variavel}];
-      const corpo={model:modelo,stream:true,messages:msgs}; if(cfg.maxCompletion) corpo.max_completion_tokens=maxT; else corpo.max_tokens=maxT;
-      return fetch(String(cfg.url||"").replace(/\/$/,"")+"/chat/completions",{method:"POST",signal:opts.signal,headers:Object.assign({"content-type":"application/json"},cfg.chave?{authorization:"Bearer "+cfg.chave}:{}),body:JSON.stringify(corpo)});
+        const body={model:modelo,max_tokens:maxT,stream:true,messages:[{role:"user",content:variavel}]};
+        if(fixo) body.system=[{type:"text",text:fixo,cache_control:cfg.ttl1h!==false?{type:"ephemeral",ttl:"1h"}:{type:"ephemeral"}}];
+        return envio("https://api.anthropic.com/v1/messages",{"x-api-key":cfg.chave,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body); }
+      if(cfg.tipo==="gemini"){
+        const body={contents:[{role:"user",parts:[{text:variavel}]}],generationConfig:{maxOutputTokens:maxT}}; if(fixo) body.systemInstruction={parts:[{text:fixo}]};
+        return envio("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(modelo)+":streamGenerateContent?alt=sse",{"x-goog-api-key":cfg.chave},body); }
+      const corpo={model:modelo,stream:true,messages:fixo?[{role:"system",content:fixo},{role:"user",content:variavel}]:[{role:"user",content:variavel}]};
+      if(cfg.maxCompletion) corpo.max_completion_tokens=maxT; else corpo.max_tokens=maxT;
+      if(cfg.prov==="openai"||cfg.prov==="openrouter") corpo.stream_options={include_usage:true};
+      return envio(String(cfg.url||"").replace(/\/$/,"")+"/chat/completions",cfg.chave?{authorization:"Bearer "+cfg.chave}:{},corpo);
     };
+    /* o serviço pode pedir um ajuste (formato do limite, cache) ou estar cheio: o jogo corrige e tenta de novo sozinho */
+    let esperas=0;
+    for(let i=0;i<5;i++){
+      try{ res=await doFetch(); }catch(e){ throw mkErr(e&&e.name==="AbortError"?"cancelled":"network"); }
+      if(res.ok) break;
+      const t=await res.text().catch(()=>""), cod=erroHttp(res.status,t);
+      if(res.status===400&&cfg.tipo==="openai"&&!cfg.maxCompletion&&/max_completion_tokens/.test(t)){ cfg.maxCompletion=true; guardarAjuste("maxCompletion",true); continue; }
+      if(res.status===400&&cfg.tipo==="anthropic"&&cfg.ttl1h!==false&&/ttl/i.test(t)){ cfg.ttl1h=false; guardarAjuste("ttl1h",false); continue; }
+      if(res.status===400&&maxT>8000&&/max_?(completion_|output_?)?tokens/i.test(t)){ maxT=8000; cfg.tetoSaida=8000; guardarAjuste("tetoSaida",8000); continue; }
+      if((cod==="rate_limited"||cod==="sobrecarga")&&esperas<2&&!opts.semEspera){ const ra=parseFloat(res.headers.get("retry-after")||(t.match(/retry(?:Delay"?:\s*"| in )(\d+(?:\.\d+)?)/i)||[])[1]||""); const s=Number.isFinite(ra)?ra:(esperas?12:4);
+        if(s<=40){ esperas++; esperaNota(cod==="rate_limited"?`O serviço pediu ${Math.ceil(s)} s de pausa; o jogo tenta de novo sozinho.`:"O serviço está cheio; o jogo tenta de novo sozinho."); await pausa(s*1000,opts.signal); esperaNota(""); continue; } }
+      throw mkErr(cod,t.slice(0,300)); }
+    if(!res.ok) throw mkErr("http");
+    const reader=res.body.getReader(), dec=new TextDecoder(); let buf="", text="", bloqueio="", cortou=false;
+    const linha=l=>{ l=l.trim(); if(!l.startsWith("data:")) return; const data=l.slice(5).trim(); if(!data||data==="[DONE]") return; let j; try{ j=JSON.parse(data); }catch(e){ return; }
+      if(j.type==="error"||(j.error&&!j.choices)) throw mkErr(erroHttp(+(j.error&&j.error.code)||0,String(j.error&&j.error.message||"")),String(j.error&&j.error.message||"").slice(0,300));
+      let d="";
+      if(cfg.tipo==="anthropic"){
+        if(j.type==="message_start"&&j.message&&j.message.usage){ const u=j.message.usage; usage.entrada=u.input_tokens||0; usage.cacheLido=u.cache_read_input_tokens||0; usage.cacheEscrito=u.cache_creation_input_tokens||0; }
+        if(j.type==="message_delta"){ if(j.usage) usage.saida=j.usage.output_tokens||usage.saida; const sr=j.delta&&j.delta.stop_reason; if(sr==="refusal") bloqueio=sr; if(sr==="max_tokens") cortou=true; }
+        d=j.type==="content_block_delta"&&j.delta&&j.delta.text||"";
+      } else if(cfg.tipo==="gemini"){
+        const c=j.candidates&&j.candidates[0]; if(j.promptFeedback&&j.promptFeedback.blockReason) bloqueio=j.promptFeedback.blockReason;
+        if(c){ d=((c.content&&c.content.parts)||[]).filter(x=>x&&x.text&&!x.thought).map(x=>x.text).join(""); if(c.finishReason==="MAX_TOKENS") cortou=true; else if(c.finishReason&&c.finishReason!=="STOP") bloqueio=c.finishReason; }
+        const u=j.usageMetadata; if(u){ usage.cacheLido=u.cachedContentTokenCount||0; usage.entrada=Math.max(0,(u.promptTokenCount||0)-usage.cacheLido); usage.saida=(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0); }
+      } else {
+        if(j.usage&&j.usage.prompt_tokens!=null){ const ct=(j.usage.prompt_tokens_details&&j.usage.prompt_tokens_details.cached_tokens)||0; usage.entrada=j.usage.prompt_tokens-ct; usage.cacheLido=ct; usage.saida=j.usage.completion_tokens||0; }
+        const c=j.choices&&j.choices[0]; if(c){ d=c.delta&&c.delta.content||""; if(c.finish_reason==="content_filter") bloqueio=c.finish_reason; if(c.finish_reason==="length") cortou=true; } }
+      if(d){ text+=d; if(opts.onText) opts.onText({text,delta:d}); } };
     try{
-      res=await doFetch(cfg.ttl1h!==false);
-      if(res.status===400&&cfg.tipo==="openai"&&!cfg.maxCompletion){ const t=await res.clone().text().catch(()=>""); if(/max_completion_tokens/.test(t)){ cfg.maxCompletion=true; try{ const c=connLoad(); if(c){ c.maxCompletion=true; localStorage.setItem(CONN_KEY,JSON.stringify(c)); } }catch(e){} res=await doFetch(false); } }
-      if(res.status===400&&cfg.tipo==="anthropic"&&cfg.ttl1h!==false){ const t=await res.clone().text().catch(()=>""); if(/ttl/i.test(t)){ cfg.ttl1h=false; try{ const c=connLoad()||{}; c.ttl1h=false; localStorage.setItem(CONN_KEY,JSON.stringify(c)); }catch(e){} res=await doFetch(false); } }
-    }catch(e){ throw mkErr(e&&e.name==="AbortError"?"cancelled":"network"); }
-    if(!res.ok){ const t=await res.text().catch(()=>""); throw mkErr(res.status===401||res.status===403?"auth":res.status===429?"rate_limited":(res.status===413||/too long|context length|maximum context/i.test(t))?"prompt_too_large":"http",t.slice(0,300)); }
-    const reader=res.body.getReader(), dec=new TextDecoder(); let buf="", text="";
-    try{
-      for(;;){ const {done,value}=await reader.read(); if(done) break; buf+=dec.decode(value,{stream:true});
-        let i; while((i=buf.indexOf("\n"))>=0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1);
-          if(!line.startsWith("data:")) continue; const data=line.slice(5).trim(); if(!data||data==="[DONE]") continue;
-          let j; try{ j=JSON.parse(data); }catch(e){ continue; }
-          if(j.type==="error") throw mkErr("http",j.error&&j.error.message);
-          if(j.type==="message_start"&&j.message&&j.message.usage){ const u=j.message.usage; usage.entrada=u.input_tokens||0; usage.cacheLido=u.cache_read_input_tokens||0; usage.cacheEscrito=u.cache_creation_input_tokens||0; }
-          if(j.type==="message_delta"&&j.usage) usage.saida=j.usage.output_tokens||usage.saida;
-          if(j.usage&&j.usage.prompt_tokens!=null){ const ct=(j.usage.prompt_tokens_details&&j.usage.prompt_tokens_details.cached_tokens)||0; usage.entrada=j.usage.prompt_tokens-ct; usage.cacheLido=ct; usage.saida=j.usage.completion_tokens||0; }
-          const d=cfg.tipo==="anthropic" ? (j.type==="content_block_delta"&&j.delta&&j.delta.text) : (j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content);
-          if(d){ text+=d; if(opts.onText) opts.onText({text,delta:d}); } } }
-    }catch(e){ if(e&&e.name==="AbortError"){ const er=mkErr("cancelled"); er.text=text; throw er; } throw e; }
-    return {text,truncated:false,usage};
+      for(;;){ const {done,value}=await reader.read(); if(value) buf+=dec.decode(value,{stream:true});
+        let i; while((i=buf.indexOf("\n"))>=0){ const l=buf.slice(0,i); buf=buf.slice(i+1); linha(l); }
+        if(done){ if(buf.trim()) linha(buf); break; } }
+    }catch(e){ const er=e&&e.code&&typeof e.code==="string"?e:mkErr(e&&e.name==="AbortError"?"cancelled":"network"); er.text=text; throw er; }
+    if(!text.trim()) throw mkErr(bloqueio?"bloqueado":"vazio",bloqueio);
+    return {text,truncated:cortou,usage};
   }
   call.json=async(p,opts={})=>{ const tail="\n\nResponda SOMENTE com o objeto JSON, sem texto antes ou depois e sem crases."; const q=typeof p==="string"?p+tail:{fixo:p.fixo,variavel:p.variavel+tail}; const {text}=await call(q,opts); const c=text.replace(/```json|```/g,""); const a=c.indexOf("{"), b=c.lastIndexOf("}"); try{ return JSON.parse(c.slice(a,b+1)); }catch(e){ throw mkErr("invalid_json"); } };
   return call;
 }
 const AI_BTNS=["btnStart","btnSend","btnImport","impPapado","quickGen"];
 function setAIEnabled(on){ AI_BTNS.forEach(id=>{ if($(id)) $(id).disabled=!on; }); $("noSample").classList.toggle("hidden",on); }
+function renderChip(){ const c=$("iaChip"), on=!!sample&&!aiDiag; c.classList.toggle("on",on); c.classList.toggle("off",!on); const g=connLoad()||{}; $("iaChipTxt").textContent=!on?"Sem IA":aiSource==="claude"?"Claude, sua conta":(g.provNome||"IA própria"); }
+{ const mk=ref=>{ const b=el("button",{type:"button",class:"aviso-ia hidden"},"Nenhuma IA conectada. Toque para conectar."); b.onclick=()=>irConexao(); ref.after(b); }; mk($("zero").querySelector("h2")); mk($("quickScreen").querySelector(".topbar")); mk($("importScreen").querySelector(".topbar")); mk($("lembreteCopia")); }
 /* baixar o jogo: a cópia original da página, sem o que o visualizador tenha injetado */
 function htmlLimpo(){ let h=String(window.__HTML_ORIGINAL||("<!DOCTYPE html>\n"+document.documentElement.outerHTML));
   h=h.replace(/<meta[^>]+http-equiv=["']?Content-Security-Policy["']?[^>]*>/gi,"");
@@ -6035,19 +6225,19 @@ function renderLembrete(){ const w=$("lembreteCopia"); if(!w||!S) return; const 
   w.appendChild(el("span",{},dias==null?"Esta partida ainda não tem cópia fora do navegador.":`Última cópia de segurança há ${dias} ${dias===1?"dia":"dias"} e ${jog} jogadas.`));
   const b=el("button",{type:"button",class:"ghost small"},"Baixar cópia"); b.onclick=e=>baixarCopiaSeguranca(e.currentTarget); w.appendChild(b); }
 function abrirRoteiro(){ const d=$("saveDlg"); d.querySelector("h2").textContent="Roteiro para jogar em qualquer IA"; d.querySelector("p").textContent="Copie tudo e cole numa conversa nova do ChatGPT, do Gemini, do Claude ou de outra IA. A própria IA conduz a sessão zero e o jogo; para levar a partida para o app depois, use /salvar e Importar de outra IA."; $("saveTxt").value=SEED_CHAT; if(!d.open) d.showModal(); }
-$("btnBaixarJogo").onclick=e=>baixarJogo(e.currentTarget); $("btnBaixarJogo2").onclick=e=>baixarJogo(e.currentTarget);
+$("btnBaixarJogo").onclick=e=>baixarJogo(e.currentTarget); $("cxDeNovo").onclick=async()=>{ await initAI(); if(sample&&!aiDiag) show(voltaDe==="papado"?"papado":"home"); }; $("btnBaixarJogo2").onclick=e=>baixarJogo(e.currentTarget);
 $("btnRoteiro").onclick=abrirRoteiro; $("btnRoteiro2").onclick=abrirRoteiro;
 const AI_DIAG={
-  arquivo:"Este arquivo está aberto fora do claude.ai. Conecte uma IA com uma chave (ChatGPT, Gemini ou Claude) em Configurar conexão própria: são três passos.",
-  avulsa:"O jogo abriu como página avulsa do navegador, e nela a IA do Claude não funciona. Abra o link pelo app do Claude ou em claude.ai, já logado: o jogo aparece dentro do Claude e usa a sua conta. Outra saída é configurar uma conexão própria.",
-  visualizador:"A IA do Claude não está liberada nesta visualização: em geral, falta entrar na conta do claude.ai. Entre (há plano gratuito) e abra o link de novo.",
-  negado:"Você recusou o uso do Claude por este jogo. Para liberar, recarregue a página e aceite o pedido, ou use o menu Permissões do artefato."
+  arquivo:"Há opção gratuita. Leva um minuto.",
+  avulsa:"A página abriu fora do aplicativo do Claude, e assim ela não alcança a sua conta.",
+  visualizador:"Falta entrar na sua conta do claude.ai. O plano gratuito serve.",
+  negado:"Você recusou o uso do Claude por este jogo. Recarregue a página e aceite o pedido, ou libere no menu Permissões do artefato."
 };
 let aiDiag="";
 async function initAI(){
   let s=null; const temClaude=!!(window.claude&&typeof window.claude.use==="function");
   let topo=true; try{ topo=window.top===window.self; }catch(e){ topo=false; }
-  if(temClaude){ $("aiWait").classList.remove("hidden"); try{ s=await window.claude.use("sample"); }catch(e){ s=null; } $("aiWait").classList.add("hidden"); }
+  if(temClaude){ try{ s=await window.claude.use("sample"); }catch(e){ s=null; } }
   aiDiag="";
   if(s){
     sample=s; aiSource="claude";
@@ -6055,47 +6245,63 @@ async function initAI(){
     try{ const perm=await window.claude.use("permissions"); if(perm){ const st=await perm.state("sample"); if(st==="denied") aiDiag="negado"; } }catch(e){}
   } else {
     const cfg=connLoad();
-    if(cfg&&(cfg.tipo==="anthropic"?cfg.chave:cfg.url)){ sample=makeExternal(cfg); aiSource="externa"; }
+    if(cfg&&(cfg.tipo==="openai"?cfg.url:cfg.chave)){ sample=makeExternal(cfg); aiSource="externa"; }
     else { sample=null; aiSource=null; aiDiag=!temClaude?"arquivo":(topo?"avulsa":"visualizador"); }
   }
   setAIEnabled(!!sample);
-  if(aiDiag){ $("noSampleTxt").textContent=AI_DIAG[aiDiag]; $("noSample").classList.remove("hidden"); }
+  $("noSampleTxt").textContent=AI_DIAG[aiDiag]||""; if(aiDiag) $("noSample").classList.remove("hidden");
+  renderChip(); document.querySelectorAll(".aviso-ia").forEach(x=>x.classList.toggle("hidden",!!sample&&!aiDiag));
   if($("connStatus")) connUI();
 }
-/* provedores: endereço, como obter a chave e como escolher o modelo sozinho */
+/* provedores: onde pegar a chave, como ela começa e que família de modelo serve a cada qualidade */
 const PROVS={
-  openai:{nome:"ChatGPT (OpenAI)",tipo:"openai",url:"https://api.openai.com/v1",
-    passos:['Entre em <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a> com a sua conta. A assinatura do ChatGPT não inclui a API: ela é cobrada à parte, por uso, e pede crédito na conta.','Toque em <b>Create new secret key</b> e copie a chave (começa com <code>sk-</code>).','Cole abaixo e toque em <b>Conectar</b>. O jogo escolhe o modelo e faz um teste sozinho.'],
-    padrao:["gpt-4.1","gpt-4.1-mini"]},
-  gemini:{nome:"Gemini (Google)",tipo:"openai",url:"https://generativelanguage.googleapis.com/v1beta/openai",
-    passos:['Entre em <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">aistudio.google.com/app/apikey</a> com a sua conta Google.','Toque em <b>Create API key</b> e copie a chave (começa com <code>AIza</code>). Há um nível gratuito, com limites de uso por minuto e por dia.','Cole abaixo e toque em <b>Conectar</b>. O jogo escolhe o modelo e faz um teste sozinho.'],
-    padrao:["gemini-2.5-flash","gemini-2.5-flash"]},
-  anthropic:{nome:"Claude (Anthropic)",tipo:"anthropic",url:"",
-    passos:['Entre no console da Anthropic (<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>), em <b>API Keys</b>. A API é cobrada à parte da assinatura do Claude.','Crie uma chave e copie-a (começa com <code>sk-ant-</code>).','Cole abaixo e toque em <b>Conectar</b>.'],
-    padrao:["claude-sonnet-5","claude-haiku-4-5-20251001"]}
+  gemini:{nome:"Gemini",tipo:"gemini",url:"",pagina:"https://aistudio.google.com/app/apikey",botao:"Abrir o Google AI Studio",
+    passos:["Entre com a sua conta Google e aceite os termos.","Toque em <b>Create API key</b> (Criar chave de API).","Copie o código. Ele começa com <code>AQ.</code> ou <code>AIza</code>."],
+    nota:"No nível gratuito há um teto de jogadas por minuto e por dia, e o Google pode usar os textos para melhorar os produtos dele. A qualidade Melhor pede faturamento ativado.",
+    padrao:{eco:"gemini-3.5-flash-lite",equi:"gemini-3.8-flash",max:"gemini-3.1-pro-preview",aux:"gemini-3.5-flash-lite"}, familia:{eco:/flash-lite/,equi:/flash(?!-lite)/,max:/-pro/}, gratis:["eco","equi"]},
+  openrouter:{nome:"OpenRouter",tipo:"openai",url:"https://openrouter.ai/api/v1",pagina:"https://openrouter.ai/settings/keys",botao:"Abrir o OpenRouter",
+    passos:["Crie a conta (dá para entrar com o Google).","Toque em <b>Create API Key</b>, dê um nome qualquer e confirme.","Copie o código. Ele começa com <code>sk-or-</code>."],
+    nota:"Na qualidade Econômica, o OpenRouter sorteia um modelo gratuito a cada jogada: não custa nada, mas a escrita varia e há um teto diário. As outras duas usam o crédito que você puser na conta.",
+    padrao:{eco:"openrouter/free",equi:"openrouter/free",max:"openrouter/free",aux:"openrouter/free"}, familia:{eco:/^openrouter\/free$/,equi:/^anthropic\/claude-sonnet/,max:/^anthropic\/claude-opus/}, gratis:["eco"]},
+  openai:{nome:"ChatGPT",tipo:"openai",url:"https://api.openai.com/v1",pagina:"https://platform.openai.com/api-keys",botao:"Abrir a página de chaves da OpenAI",
+    passos:["Entre com a sua conta e ponha crédito em <b>Billing</b>. A assinatura do ChatGPT não vale para a API.","Toque em <b>Create new secret key</b> e confirme.","Copie o código na hora: ele só aparece uma vez. Começa com <code>sk-</code>."],
+    nota:"", padrao:{eco:"gpt-6-luna",equi:"gpt-6.1-terra",max:"gpt-6.2-sol",aux:"gpt-6-luna"}, familia:{eco:/-(luna|nano|mini)$/,equi:/-(terra|mini)$/,max:/-sol$/}, gratis:[]},
+  anthropic:{nome:"Claude",tipo:"anthropic",url:"",pagina:"https://platform.claude.com/settings/keys",botao:"Abrir a página de chaves da Anthropic",
+    passos:["Entre ou crie a conta e ponha crédito em <b>Billing</b>. A assinatura do Claude não vale para a API.","Toque em <b>Create Key</b> e dê um nome qualquer.","Copie o código na hora: ele só aparece uma vez. Começa com <code>sk-ant-</code>."],
+    nota:"", padrao:{eco:"claude-haiku-5-5",equi:"claude-sonnet-5-6",max:"claude-opus-5-6",aux:"claude-haiku-5-5"}, familia:{eco:/haiku/,equi:/sonnet/,max:/opus/}, gratis:[]}
 };
-let provSel=null;
-function provDaChave(k){ k=String(k||"").trim(); if(/^sk-ant-/.test(k)) return "anthropic"; if(/^AIza/.test(k)) return "gemini"; if(/^sk-or-/.test(k)) return "openrouter"; if(/^sk-/.test(k)) return "openai"; return null; }
-function escolherProv(id){ provSel=id; document.querySelectorAll(".prov").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.prov===id)));
-  const P=PROVS[id]; const ol=$("connPassos"); ol.innerHTML=""; if(P) P.passos.forEach(t=>{ const li=document.createElement("li"); li.innerHTML=t; ol.appendChild(li); }); }
-document.querySelectorAll(".prov").forEach(b=>b.onclick=()=>escolherProv(b.dataset.prov));
-$("connChave").addEventListener("input",()=>{ const pv=provDaChave($("connChave").value); $("connDetect").textContent=pv?`Chave reconhecida: ${pv==="openrouter"?"OpenRouter":PROVS[pv].nome}.`:""; if(pv&&PROVS[pv]&&pv!==provSel) escolherProv(pv); });
-/* lista os modelos da conta e escolhe um bom narrador e um auxiliar barato */
-async function descobrirModelos(prov,chave){
-  try{
-    if(prov==="openai"){ const r=await fetch("https://api.openai.com/v1/models",{headers:{authorization:"Bearer "+chave}}); if(!r.ok) return null; const j=await r.json();
-      const ids=(j.data||[]).map(m=>m.id).filter(id=>/^(gpt-|o\d)/.test(id)&&!/(audio|realtime|transcribe|tts|image|search|instruct|embedding|moderation|codex|preview|\d{4}-\d{2}-\d{2})/.test(id));
-      const ver=id=>{ const m=id.match(/gpt-(\d+(?:\.\d+)?)/); return m?+m[1]:0; };
-      const grandes=ids.filter(i=>/^gpt-/.test(i)&&!/mini|nano/.test(i)).sort((a,b)=>ver(b)-ver(a)), minis=ids.filter(i=>/^gpt-.*mini/.test(i)).sort((a,b)=>ver(b)-ver(a));
-      return ids.length?{todos:ids,narrador:grandes[0]||ids[0],aux:minis[0]||grandes[0]||ids[0]}:null; }
-    if(prov==="gemini"){ const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?key="+encodeURIComponent(chave)); if(!r.ok) return null; const j=await r.json();
-      const ids=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>String(m.name||"").replace(/^models\//,"")).filter(id=>/^gemini-/.test(id)&&!/(embedding|aqa|imagen|tts|image|live|vision|exp|preview|lite)/.test(id));
-      const ver=id=>{ const m=id.match(/gemini-(\d+(?:\.\d+)?)/); return m?+m[1]:0; };
-      const pros=ids.filter(i=>/pro/.test(i)).sort((a,b)=>ver(b)-ver(a)), flashes=ids.filter(i=>/flash/.test(i)).sort((a,b)=>ver(b)-ver(a));
-      return ids.length?{todos:ids,narrador:flashes[0]||pros[0]||ids[0],aux:flashes[0]||ids[0],pro:pros[0]||null}:null; }
-  }catch(e){ return null; }
-  return null;
-}
+const QUALS=[["eco","Econômica","Rápida e barata"],["equi","Equilibrada","Recomendada"],["max","Melhor","Escrita mais rica"]];
+let provSel=null, qualSel="equi", connOcupado=false;
+function provDaChave(k){ k=String(k||"").trim(); if(/^sk-ant-/.test(k)) return "anthropic"; if(/^(AIza|AQ\.)/.test(k)) return "gemini"; if(/^sk-or-/.test(k)) return "openrouter"; if(/^sk-/.test(k)) return "openai"; return null; }
+/* jogada típica: cerca de 9 mil tokens lidos e 2,5 mil escritos */
+function custoTxt(prov,q){ const P=PROVS[prov]; if(!P) return ""; if(P.gratis.includes(q)) return prov==="gemini"?"Cabe no nível gratuito":"Grátis"; const pr=precoDe(P.padrao[q]); if(!pr) return "Pago por uso"; const c=(9000*pr[0]+2500*pr[1])/1e6*100; return `Cerca de US$ ${c<1?c.toFixed(2).replace(".",","):c.toFixed(1).replace(".",",")} por 100 jogadas`; }
+function renderQual(){ const w=$("cxQual"); w.innerHTML=""; QUALS.forEach(([id,n,d])=>{ const b=el("button",{type:"button",class:"qual",role:"radio","aria-checked":String(id===qualSel)}); b.appendChild(el("b",{},n)); b.appendChild(el("small",{},d)); b.appendChild(el("em",{},custoTxt(provSel,id)));
+    b.onclick=()=>{ if(connOcupado) return; qualSel=id; renderQual(); $("connModelo").value=""; $("connAux").value=""; const c=connLoad(); if(aiSource==="externa"&&c&&c.prov===provSel) conectar(); }; w.appendChild(b); }); }
+function escolherProv(id){ if(!PROVS[id]) id="gemini"; if(provSel!==id){ provSel=id; const c=connLoad(); qualSel=(c&&c.prov===id&&c.qual)||(id==="openrouter"?"eco":"equi"); }
+  document.querySelectorAll(".prov").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.prov===id)));
+  const P=PROVS[id], ol=$("connPassos"); ol.innerHTML=""; P.passos.forEach(t=>{ const li=document.createElement("li"); li.innerHTML=t; ol.appendChild(li); });
+  const a=$("cxAbrir"); a.href=P.pagina; a.textContent=P.botao+" ↗"; $("cxNota").textContent=P.nota; $("cxNota").classList.toggle("hidden",!P.nota); renderQual(); }
+document.querySelectorAll(".prov").forEach(b=>b.onclick=()=>{ if(b.dataset.prov!==provSel){ $("connModelo").value=""; $("connAux").value=""; $("connMsg").textContent=""; } escolherProv(b.dataset.prov); });
+$("connChave").addEventListener("input",()=>{ const k=$("connChave").value.trim(), pv=provDaChave(k); $("connDetect").textContent=pv?`Chave do ${PROVS[pv].nome} reconhecida.`:k.length>8?"Não reconheci o serviço por esta chave: vale o que está marcado no passo 1.":""; if(pv&&pv!==provSel){ escolherProv(pv); $("connModelo").value=""; $("connAux").value=""; } });
+$("connChave").addEventListener("paste",()=>setTimeout(()=>{ const k=$("connChave").value.trim(); if(k.length>=20&&provDaChave(k)) conectar(); },60));
+$("connChave").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); conectar(); } });
+function versaoDe(id){ const s=String(id).replace(/-\d{8}$/,""), m=s.match(/(\d+)(?:[.-](\d{1,2}))?(?!\d)/); return m?+m[1]+(m[2]?+m[2]/100:0):0; }
+/* pergunta ao serviço que modelos a conta tem; devolve null se a lista não vier, e lança erro se a chave for recusada */
+async function listarModelos(prov,chave){
+  const R={openai:["https://api.openai.com/v1/models",{authorization:"Bearer "+chave}],openrouter:["https://openrouter.ai/api/v1/models",{}],
+    gemini:["https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{"x-goog-api-key":chave}],anthropic:["https://api.anthropic.com/v1/models?limit=100",{"x-api-key":chave,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}]}[prov];
+  let r; try{ r=await fetch(R[0],{headers:R[1]}); }catch(e){ return null; }
+  if(!r.ok){ const t=await r.text().catch(()=>""), c=erroHttp(r.status,t); if(c==="auth") throw mkErr("auth",t.slice(0,300)); return null; }
+  try{ const j=await r.json();
+    if(prov==="gemini") return (j.models||[]).filter(m=>(m.supportedGenerationMethods||["generateContent"]).includes("generateContent")).map(m=>String(m.name||"").replace(/^models\//,"")).filter(id=>/^gemini-/.test(id)&&!/(embedding|tts|image|live|audio|vision|robotics|computer|customtools)/.test(id));
+    const ids=(j.data||[]).map(m=>String(m.id||""));
+    if(prov==="openai") return ids.filter(id=>/^gpt-/.test(id)&&!/(audio|realtime|transcribe|tts|image|search|instruct|codex|cyber|law|\d{4}-\d{2}-\d{2})/.test(id));
+    return prov==="openrouter"?[...new Set(["openrouter/free",...ids])]:ids; }catch(e){ return null; } }
+/* ordem de tentativa: o modelo indicado, os mais novos da mesma família, e por fim o indicado das outras qualidades */
+function candidatos(prov,q,lista){ const P=PROVS[prov], pref=P.padrao[q]; if(!lista||!lista.length) return [...new Set([pref,P.padrao.equi,P.padrao.eco])];
+  const fam=lista.filter(id=>P.familia[q].test(id)&&!/:/.test(id)).sort((a,b)=>versaoDe(b)-versaoDe(a)||(/preview|exp/.test(a)?1:0)-(/preview|exp/.test(b)?1:0)||a.length-b.length);
+  return [...new Set([...(lista.includes(pref)&&!(prov==="openrouter"&&q!=="eco")?[pref]:[]),...fam.slice(0,2),...["equi","eco"].map(k=>P.padrao[k]).filter(x=>lista.includes(x))])].concat(fam.length||lista.includes(pref)?[]:[lista[0]]).slice(0,4); }
+
 function dadosUI(){ const d=$("dadosInfo"); if(!d) return;
   { const c=$("compTexto"); if(c){ const pub=/^https:/.test(LINK_PUBLICO)?LINK_PUBLICO:""; c.innerHTML=""; c.appendChild(el("b",{},"Para outras pessoas jogarem: "));
       if(NUVEM.estado==="ativa") c.appendChild(document.createTextNode(`este link é o seu aplicativo, com as partidas na sua conta, e fica restrito a você${pub?". Para compartilhar, use a versão aberta: ":"."}`));
@@ -6103,7 +6309,7 @@ function dadosUI(){ const d=$("dadosInfo"); if(!d) return;
       if(NUVEM.estado==="ativa"&&pub){ const a=el("a",{href:pub,target:"_blank",rel:"noopener"},pub); c.appendChild(a); c.appendChild(document.createTextNode(". ")); }
       c.appendChild(document.createTextNode(" Sem conta no claude.ai, dá para baixar o jogo e conectar o ChatGPT ou o Gemini, ou jogar numa conversa com o roteiro.")); } }
   if(NUVEM.estado==="ativa"){ d.textContent=`As partidas ficam guardadas na sua conta do claude.ai, ligadas a este jogo: voltam ao fechar e abrir de novo, em qualquer aparelho, e ninguém mais as vê. Este navegador guarda também uma cópia, e cada espaço tem a cópia do dia anterior. Para ter a partida fora do claude.ai, baixe a cópia de segurança.${S&&S.copiaEm?` Última cópia desta partida: ${S.copiaEm}.`:""}`; $("btnCopiaSeg").disabled=!S; return; }
-  d.textContent=`As partidas ficam neste navegador, com uma cópia interna de reserva e uma cópia do dia anterior de cada espaço. ${persistencia==="sim"?"O navegador aceitou guardá-las de forma persistente.":"O navegador pode apagar esses dados se faltar espaço, se você limpar os dados de navegação ou trocar de aparelho."} Para não depender dele, baixe de vez em quando a cópia de segurança: o arquivo restaura a partida exata em Carregar > Importar de outra IA, aqui ou em outro aparelho.${S&&S.copiaEm?` Última cópia desta partida: ${S.copiaEm}.`:""}`;
+  d.textContent=`As partidas ficam neste navegador, com uma cópia interna de reserva e uma cópia do dia anterior de cada espaço. ${persistencia==="sim"?"O navegador aceitou guardá-las de forma persistente.":"O navegador pode apagar esses dados se faltar espaço, se você limpar os dados de navegação ou trocar de aparelho."} Para não depender dele, baixe de vez em quando a cópia de segurança: o arquivo restaura a partida exata em Partidas, Importar uma partida, aqui ou em outro aparelho.${S&&S.copiaEm?` Última cópia desta partida: ${S.copiaEm}.`:""}`;
   $("btnCopiaSeg").disabled=!S; }
 $("btnCopiaSeg").onclick=e=>baixarCopiaSeguranca(e.currentTarget);
 function modoUI(){ const c=$("optEssencial"), n=$("optEssNota"); if(!c) return; c.disabled=!S; c.checked=ESS(); $("optRitmo").disabled=!S; if(S) $("optRitmo").value=S.ritmo||"agil"; $("optEco").disabled=!S; if(S){ gm(); $("optEco").value=S.economia; } $("optLim").disabled=!S; if(S) $("optLim").value=String(S.limCenas==null?6:S.limCenas); $("optGrad").disabled=!S; if(S) $("optGrad").value=S.gradual?"1":"0"; n.textContent=S?`Partida aberta: ${S.papa.nome_papal||"pontificado"}, modo ${S.modo}.`:"Abra uma partida para escolher o modo dela. Para uma partida nova, escolha na sessão zero."; }
@@ -6115,60 +6321,71 @@ $("optEssencial").onchange=()=>{ if(!S) return; S.modo=$("optEssencial").checked
 function connUI(){
   const cfg=connLoad()||{};
   modoUI(); dadosUI();
-  $("connStatus").textContent = aiSource==="claude" ? "Conectado pela sua conta do claude.ai. Nada a configurar aqui." : aiSource==="externa" ? `Conectado: ${cfg.provNome||(cfg.tipo==="anthropic"?"Claude (Anthropic)":"serviço compatível com OpenAI")}, modelo ${cfg.modelo||"padrão"}.` : "Sem conexão. Escolha um serviço e cole a chave.";
+  $("connStatus").textContent = aiSource==="claude" ? (aiDiag?"A IA do Claude ainda não foi liberada.":"Conectado pela sua conta do Claude. Não há nada a configurar.") : aiSource==="externa" ? `Conectado: ${cfg.provNome||(cfg.tipo==="anthropic"?"Claude":"serviço próprio")}, modelo ${cfg.modelo||"padrão"}.` : "Nenhuma IA conectada.";
   $("connForm").classList.toggle("hidden",aiSource==="claude");
-  $("connTipo").value=cfg.tipo||"anthropic"; $("connUrl").value=cfg.url||""; $("connModelo").value=cfg.modelo||""; $("connChave").value=cfg.chave||""; $("connAux").value=cfg.modeloAux||""; $("connPerfil").value=cfg.perfil||"auto";
+  $("connTipo").value=cfg.tipo||"gemini"; $("connUrl").value=cfg.url||""; $("connModelo").value=cfg.modelo||""; $("connChave").value=cfg.chave||""; $("connAux").value=cfg.modeloAux||""; $("connPerfil").value=cfg.perfil||"auto"; $("connStatus2").textContent=$("connStatus").textContent;
+  $("connStatus").className="cx-est "+(sample&&!aiDiag?"on":"off");
+  { const dentro=!!(window.claude&&typeof window.claude.use==="function"); $("cxClaude").classList.toggle("hidden",!dentro||(aiSource==="claude"&&!aiDiag)); $("cxDiag").textContent=AI_DIAG[aiDiag]||""; if(dentro) $("connForm").classList.add("hidden"); }
   $("connUrlWrap").classList.toggle("hidden",$("connTipo").value!=="openai");
-  if(!provSel) escolherProv(cfg.prov||provDaChave(cfg.chave)||"gemini");
+  escolherProv(cfg.prov&&PROVS[cfg.prov]?cfg.prov:(provSel||provDaChave(cfg.chave)||"gemini"));
 }
 $("connTipo").onchange=()=>{ $("connUrlWrap").classList.toggle("hidden",$("connTipo").value!=="openai"); };
-function connRead(){ const an=$("connTipo").value==="anthropic"; return {tipo:$("connTipo").value,url:$("connUrl").value.trim(),chave:$("connChave").value.trim(),modelo:$("connModelo").value.trim()||(an?"claude-sonnet-5":""),modeloAux:$("connAux").value.trim()||(an?"claude-haiku-4-5-20251001":""),perfil:$("connPerfil").value}; }
-/* conectar: reconhece a chave, ajusta endereço e modelos, testa, e só então guarda */
-$("connSave").onclick=async()=>{
-  const chave=$("connChave").value.trim(); if(!chave){ $("connMsg").textContent="Cole a chave primeiro."; return; }
-  const det=provDaChave(chave), prov=(det&&det!=="openrouter")?det:(provSel||det||"openai");
-  let c;
-  if(det==="openrouter") c={tipo:"openai",url:"https://openrouter.ai/api/v1",chave,modelo:$("connModelo").value.trim()||"openai/gpt-4.1",modeloAux:$("connAux").value.trim()||"openai/gpt-4.1-mini",perfil:$("connPerfil").value,prov:"openrouter",provNome:"OpenRouter"};
-  else { const P=PROVS[prov]; c={tipo:P.tipo,url:P.url,chave,modelo:$("connModelo").value.trim(),modeloAux:$("connAux").value.trim(),perfil:$("connPerfil").value,prov,provNome:P.nome};
-    if(!c.modelo||!c.modeloAux){ $("connMsg").innerHTML=velaHtml()+"Procurando os modelos da sua conta…"; const m=await descobrirModelos(prov,chave);
-      if(m){ c.modelo=c.modelo||m.narrador; c.modeloAux=c.modeloAux||m.aux; const dl=$("connModelos"); dl.innerHTML=""; m.todos.forEach(id=>dl.appendChild(el("option",{value:id}))); }
-      c.modelo=c.modelo||P.padrao[0]; c.modeloAux=c.modeloAux||P.padrao[1]; } }
-  $("connMsg").innerHTML=velaHtml(); $("connMsg").appendChild(document.createTextNode(`Testando ${c.provNome}, modelo ${c.modelo}…`));
-  try{ const {text}=await makeExternal(c)("Responda apenas com a palavra: pronto",{maxTokens:20});
-    try{ localStorage.setItem(CONN_KEY,JSON.stringify(c)); }catch(e){ $("connMsg").textContent="Funcionou, mas este navegador não deixou guardar a chave."; return; }
-    await initAI(); $("connModelo").value=c.modelo; $("connAux").value=c.modeloAux; $("connTipo").value=c.tipo; $("connUrl").value=c.url;
-    $("connMsg").textContent=`Conectado a ${c.provNome}, com o modelo ${c.modelo}. Resposta do teste: "${String(text).trim().slice(0,30)}". Pode jogar.`;
-  }catch(e){ $("connMsg").textContent=`Não conectou: ${errCopy(e)}${e.detail?` (${String(e.detail).slice(0,140)})`:""} ${prov==="openai"?"Confira se a conta da API tem crédito.":prov==="gemini"?"Confira se a chave foi criada no AI Studio e se o limite gratuito não acabou.":""}`; }
-};
-$("connDel").onclick=async()=>{ try{ localStorage.removeItem(CONN_KEY); }catch(e){} await initAI(); $("connMsg").textContent="Conexão apagada deste navegador."; };
-$("connTest").onclick=async()=>{ const c=connRead(); const f=makeExternal(c); $("connMsg").innerHTML=velaHtml()+"Testando…"; try{ const {text}=await f("Responda apenas com a palavra: pronto",{maxTokens:20}); $("connMsg").textContent=`Funcionou. Resposta: ${text.trim().slice(0,40)}`; }catch(e){ $("connMsg").textContent=errCopy(e)+(e.detail?` (${String(e.detail).slice(0,120)})`:""); } };
-$("goConn").onclick=()=>show("settings");
+function connRead(){ const t=$("connTipo").value, k=$("connChave").value.trim(), ant=connLoad()||{}, pv=t==="gemini"?"gemini":t==="anthropic"?"anthropic":(/api\.openai\.com/.test($("connUrl").value)?"openai":/openrouter\.ai/.test($("connUrl").value)?"openrouter":""), D=pv&&PROVS[pv].padrao;
+  const c={tipo:t,url:t==="openai"?$("connUrl").value.trim():"",chave:k,modelo:$("connModelo").value.trim()||(D?D.equi:""),modeloAux:$("connAux").value.trim()||(D?D.aux:""),perfil:$("connPerfil").value,prov:pv,provNome:pv?PROVS[pv].nome:"Serviço próprio",qual:ant.qual||"equi"}; if(pv==="openai") c.maxCompletion=true; return c; }
+/* conectar: reconhece a chave, escolhe o modelo, testa, e só então guarda */
+const PEDIDO_TESTE="Responda apenas com a palavra: pronto";
+function connDiz(t,cl){ const m=$("connMsg"); m.className="cx-msg"+(cl?" "+cl:""); m.innerHTML=cl==="indo"?velaHtml():""; m.appendChild(document.createTextNode(t)); }
+async function guardarConexao(c){ try{ localStorage.setItem(CONN_KEY,JSON.stringify(c)); }catch(e){ connDiz("Funcionou, mas este navegador não deixou guardar a chave.","erro"); return false; } await initAI(); return true; }
+async function conectar(){
+  if(connOcupado) return; const chave=$("connChave").value.trim().replace(/^["']|["']$/g,""); if(!chave){ connDiz("Cole a chave primeiro.","erro"); $("connChave").focus(); return; }
+  const prov=provDaChave(chave)||provSel||"gemini"; escolherProv(prov); const P=PROVS[prov], q=qualSel; connOcupado=true; $("connSave").disabled=true;
+  try{
+    connDiz("Conferindo a chave…","indo"); const lista=await listarModelos(prov,chave);
+    if(lista){ const dl=$("connModelos"); dl.innerHTML=""; lista.forEach(id=>dl.appendChild(el("option",{value:id}))); }
+    const manual=$("connModelo").value.trim(), cand=manual?[manual]:candidatos(prov,q,lista), auxP=!lista||lista.includes(P.padrao.aux)?P.padrao.aux:(candidatos(prov,"eco",lista)[0]);
+    let ult=null;
+    for(const modelo of cand){
+      const c={tipo:P.tipo,url:P.url,chave,modelo,modeloAux:$("connAux").value.trim()||auxP,perfil:$("connPerfil").value,prov,provNome:P.nome,qual:q}; if(prov==="openai") c.maxCompletion=true;
+      connDiz(`Testando ${P.nome}, modelo ${modelo}…`,"indo");
+      try{ await makeExternal(c)(PEDIDO_TESTE,{maxTokens:2000}); if(!await guardarConexao(c)) return; $("connDetect").textContent=""; connDiz(`Pronto. ${P.nome} conectado, modelo ${modelo}.`,"ok"); cxJogar(); return; }
+      catch(e){ ult=e; if(!["modelo","http","vazio","sem_credito","rate_limited"].includes(e.code)||(e.code==="sem_credito"&&!P.gratis.length)) break; } }
+    throw ult||mkErr("modelo");
+  }catch(e){ connDiz(`Não conectou. ${errCopy(e)}`,"erro"); if(e.detail){ const d=el("details",{class:"mais"}); d.appendChild(el("summary",{},"Resposta do serviço")); d.appendChild(el("p",{class:"note"},String(e.detail).slice(0,240))); $("connMsg").appendChild(d); } }
+  finally{ connOcupado=false; $("connSave").disabled=false; }
+}
+function cxJogar(){ const b=el("button",{type:"button",class:"cx-jogar"},voltaDe==="papado"&&S?"Voltar à partida":"Jogar"); b.onclick=()=>show(voltaDe==="papado"?"papado":"home"); $("connMsg").appendChild(b); }
+$("connSave").onclick=()=>conectar();
+$("connDel").onclick=async()=>{ try{ localStorage.removeItem(CONN_KEY); }catch(e){} await initAI(); connDiz("Conexão apagada deste navegador."); };
+$("connTest").onclick=async()=>{ const c=connRead(); connDiz("Testando…","indo"); $("connMsg").scrollIntoView({block:"center"}); try{ await makeExternal(c)(PEDIDO_TESTE,{maxTokens:2000}); if(await guardarConexao(c)){ connDiz(`Pronto. Ajustes guardados, modelo ${c.modelo}.`,"ok"); cxJogar(); } }catch(e){ connDiz(errCopy(e)+(e.detail?` (${String(e.detail).slice(0,120)})`:""),"erro"); } };
+$("goConn").onclick=()=>irConexao();
 $("btnGuiaReset").onclick=()=>{ try{ localStorage.removeItem(GUIA_KEY); }catch(e){} if(S){ S.guia=0; save(); } $("btnGuiaReset").textContent="O guia vai aparecer de novo"; };
 
 /* =====================================================================
    MENU E NAVEGAÇÃO
    ===================================================================== */
-const VIEWS=["home","quickScreen","importScreen","settings","papado"];
+const VIEWS=["home","quickScreen","importScreen","settings","conexao","papado"];
+let voltaDe="home";
+function irConexao(){ voltaDe=VIEWS.find(v=>!$(v).classList.contains("hidden"))||"home"; if(voltaDe==="conexao") voltaDe="home"; show("conexao"); }
 function show(v){
   VIEWS.forEach(id=>$(id).classList.toggle("hidden",id!==v)); document.body.classList.toggle("em-jogo",v==="papado"); document.body.classList.toggle("na-capa",v==="home");
   if(v==="home"){ menu(null); renderHome(); renderMenuTopo(); }
   if(v==="papado"){ render(); if(S) prepararBastidores(); }
-  if(v==="settings"){ seedInfo(); connUI(); }
+  if(v==="settings"){ seedInfo(); connUI(); } if(v==="conexao"){ connDiz(""); connUI(); }
   if(v==="quickScreen" && !$("quickList").children.length) renderQuick(PRESETS);
   window.scrollTo(0,0);
 }
 function renderMenuTopo(){
   if(!S) document.documentElement.style.setProperty("--lit","var(--gold)");
   const c=$("mContinuar"), P=S; c.classList.toggle("hidden",!P); c.innerHTML=""; if(!P) return;
-  const br=el("span",{class:"dossie-brasao"}); br.innerHTML=brasaoSvg(P.papa,84,anoDe(P.data_iso)); c.appendChild(br);
-  const tx=el("span",{class:"dossie-txt"}); tx.appendChild(el("small",{},P.fim?"Pontificado encerrado":"Pontificado em curso")); tx.appendChild(el("b",{},P.papa.nome_papal||"Pontificado")); if(P.papa.lema) tx.appendChild(el("i",{},P.papa.lema));
+  const br=el("span",{class:"mj-br"}); br.innerHTML=brasaoSvg(P.papa,50,anoDe(P.data_iso)); c.appendChild(br);
   const d0=P.eleicao&&P.data_iso?Math.round((Date.parse(P.data_iso+"T00:00:00Z")-Date.parse(P.eleicao+"T00:00:00Z"))/864e5):null;
-  tx.appendChild(el("span",{id:"mContSub",class:"dossie-sub"},[dataLonga(P.data_iso)||P.data_iso,d0!=null?`dia ${d0} do pontificado`:"",P.fim?"encerrado":""].filter(Boolean).join(" · "))); c.appendChild(tx);
-  const ch=el("span",{class:"dossie-ind"}); IND.slice(0,4).forEach(([k,l])=>{ const v=P.painel&&P.painel[k]; if(v==null) return; const x=el("span",{class:"di"}); const dot=el("i"); dot.style.background=lvColor(v); x.appendChild(dot); x.appendChild(document.createTextNode(`${l}: ${LV[v]}`)); ch.appendChild(x); }); c.appendChild(ch);
-  const cta=el("span",{class:"dossie-cta"},P.fim?"Abrir o balanço":"Continuar"); cta.appendChild(el("kbd",{},"Enter")); c.appendChild(cta);
+  const tx=el("span",{class:"mj-tx"}); tx.appendChild(el("em",{},P.fim?"Ver o balanço":"Continuar")); tx.appendChild(el("b",{},P.papa.nome_papal||"Pontificado"));
+  tx.appendChild(el("small",{id:"mContSub"},[P.data_iso?new Date(P.data_iso+"T12:00:00Z").toLocaleDateString("pt-BR",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).replace(/ de /g," "):"",d0!=null?`dia ${d0}`:"",P.fim?"encerrado":""].filter(Boolean).join(" · "))); c.appendChild(tx);
+  c.appendChild(el("span",{class:"mj-s","aria-hidden":"true"},"›"));
 }
 function renderHome(){
   const list=$("continueList"); list.innerHTML="";
+  { const nG=[1,2,3].filter(n=>n===SLOT?S:lerEspaco(n)).length; $("mGuardados").textContent=nG?`${nG} de 3 espaços em uso`:"Guardadas e importar"; }
   for(let n=1;n<=3;n++){
     const P=n===SLOT?S:lerEspaco(n);
     const card=el("div",{class:"modecard small espaco"+(n===SLOT?" atual":"")});
@@ -6176,7 +6393,7 @@ function renderHome(){
     top.appendChild(el("span",{class:"mc-t"},P?`${P.papa.nome_papal||"Pontificado"}`:`Espaço ${n} vazio`)); card.appendChild(top);
     if(P){ const d0=P.eleicao&&P.data_iso?Math.round((Date.parse(P.data_iso+"T00:00:00Z")-Date.parse(P.eleicao+"T00:00:00Z"))/864e5):null;
       card.appendChild(el("span",{class:"mc-d"},[`Espaço ${n}`,P.data_iso?String(P.data_iso):"",d0!=null?`dia ${d0} do pontificado`:"",P.fim?"encerrado":"",(P.dinastia||[]).length?`${P.dinastia.length+1}º Papa da linhagem`:""].filter(Boolean).join(". "))); }
-    else card.appendChild(el("span",{class:"mc-d"},"Comece aqui um pontificado novo ou pelo modo rápido."));
+    else card.appendChild(el("span",{class:"mc-d"},"Livre para um pontificado novo."));
     const bar=el("div",{class:"bar"});
     const abrir=el("button",{type:"button",class:"small"},P?"Abrir":"Começar aqui"); abrir.onclick=()=>{ usarEspaco(n); show("papado"); };
     bar.appendChild(abrir);
@@ -6194,10 +6411,14 @@ function renderHome(){
       r.title=`Cópia guardada no primeiro salvamento de ${dt||"hoje"}`; r.onclick=()=>{ if(!confirmar("Voltar esta partida ao estado em que estava antes do primeiro salvamento de hoje? O que foi jogado depois se perde.",()=>r.onclick())) return; try{ const atual=localStorage.getItem(k); localStorage.setItem(k,copia); espelhar(k,copia); if(atual) localStorage.setItem(k+"-desfeita",atual); }catch(e){} if(n===SLOT){ S=migrate(load()); PREV=null; } usarEspaco(n); show("papado"); }; bar.appendChild(r); } });
   if(typeof feitosDe==="function") list.querySelectorAll(".espaco").forEach((c,i)=>{ const P=(i+1)===SLOT?S:lerEspaco(i+1); if(P){ const n=feitosDe(P).filter(f=>f.ok).length; if(n) c.querySelector(".mc-d").appendChild(document.createTextNode(` · ${n} feitos`)); } });
 }
-document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("home"));
-function capa(v){ ["jogar","colecao","diario","ajuda"].forEach(k=>$("capa-"+k).classList.toggle("hidden",k!==v)); document.querySelectorAll("#capaAbas [data-capa]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.capa===v))); if(v==="colecao"){ renderConquistas(); renderLivroPapas(); } }
-function menu(sub){ capa(sub==="subConq"?"colecao":sub==="subComo"?"ajuda":"jogar"); if(sub==="subCarregar") renderHome(); window.scrollTo(0,0); }
-document.querySelectorAll("#capaAbas [data-capa]").forEach(b=>b.onclick=()=>capa(b.dataset.capa));
+document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show(b.closest("#conexao")?voltaDe:"home"));
+$("noSample").onclick=()=>irConexao(); $("iaChip").onclick=()=>irConexao();
+/* a tela de título dá lugar a um painel por vez; "‹ Menu" ou Esc volta */
+const CAPAS=["jogar","guardados","colecao","diario","ajuda"];
+function capa(v){ if(!CAPAS.includes(v)) v="jogar"; CAPAS.forEach(k=>$("capa-"+k).classList.toggle("hidden",k!==v)); document.body.classList.toggle("capa-aberta",v!=="jogar"); if(v==="colecao"){ renderConquistas(); renderLivroPapas(); } if(v==="guardados") renderHome(); window.scrollTo(0,0); }
+function menu(sub){ capa(sub==="subConq"?"colecao":sub==="subComo"?"ajuda":sub==="subCarregar"?"guardados":"jogar"); }
+document.querySelectorAll("#home [data-capa]").forEach(b=>b.onclick=()=>capa(b.dataset.capa));
+document.querySelectorAll(".pc-volta").forEach(b=>b.onclick=()=>capa("jogar"));
 $("mContinuar").onclick=()=>show("papado");
 /* confirmação e aviso na própria página: o claude.ai não mostra as caixas do navegador */
 function confirmar(msg,refazer){ if(confirmar.ok){ confirmar.ok=false; return true; } const d=$("cfDlg"); $("cfMsg").textContent=msg; $("cfNao").classList.remove("hidden"); $("cfSim").textContent="Confirmar";
@@ -6219,11 +6440,12 @@ $("impPapado").onclick=()=>{
 montarSubabas();
 { const ICAB={cena:"pena",papa:"chave",atos:"selo",painel:"cupula",elenco:"pessoa",mundo:"mundo"}; document.querySelectorAll("#game .tabs button").forEach(b=>{ const n=ICAB[b.dataset.tab]; if(n) b.prepend(ic(n,20)); }); }
 document.addEventListener("keydown",e=>{ if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector("dialog[open]")) return;
+  if(!$("espera").classList.contains("hidden")){ if(e.key==="Escape") esperaRecolher(true); return; }
   const a=document.activeElement, campo=!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   const naCapa=!$("home").classList.contains("hidden"), noJogo=!$("papado").classList.contains("hidden")&&!$("game").classList.contains("hidden");
-  if(e.key==="Escape"){ if(campo){ a.blur(); return; } if(!naCapa&&!noJogo) show("home"); return; }
+  if(e.key==="Escape"){ if(campo){ a.blur(); return; } if(naCapa) capa("jogar"); else if(!$("conexao").classList.contains("hidden")) show(voltaDe); else if(!noJogo) show("home"); return; }
   if(campo) return;
-  if(naCapa){ const ordem=["jogar","colecao","diario","ajuda"]; if(/^[1-4]$/.test(e.key)){ capa(ordem[+e.key-1]); e.preventDefault(); }
+  if(naCapa){ const ordem=["guardados","ajuda","colecao","diario"]; if(/^[1-4]$/.test(e.key)){ capa(ordem[+e.key-1]); e.preventDefault(); }
     else if(e.key==="Enter"&&(!a||a===document.body)&&S&&!$("capa-jogar").classList.contains("hidden")){ show("papado"); e.preventDefault(); } return; }
   if(!noJogo) return;
   const abas=["cena","atos","painel","elenco","mundo","papa"];
