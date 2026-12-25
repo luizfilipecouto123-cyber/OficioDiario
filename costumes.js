@@ -17,5 +17,5 @@ window.DWCostumes = X => {
     return `<a class="riq cost" href="#/sobre/${k}/r"><span class="ic">${X.icon(SINAL[k], 28)}</span><span><small>${x.ref ? LX('Kept on this date until 1960', 'Festa desta data até 1960') : LX('Customs of this day', 'Costumes deste dia')}</small><b>${esc(FX(x.n))}</b></span>${SV.arrow}</a>`;
   }
   const tem = k => !!(C && C[k]);
-  return { carrega, chave, linha, tem, html: k => tem(k) ? X.riqHTML(k, C[k]) : '' };
+  return { carrega, chave, linha, tem, nome: k => FX(C[k].n), html: k => tem(k) ? X.riqHTML(k, C[k]) : '' };
 };
