@@ -302,16 +302,17 @@ function rankLine(c) {
   const r = c.rank === 'Privileged day' || c.rank === 'Triduum' ? '' : c.rank;
   return t(r === 'Feria' && c.t.sunday ? 'Sunday' : r);
 }
-// The colour of the day as drawn. White in three steps, as the owner of the site ordered (25 December 2026): plain white; on the solemn days ('gold': solemnities, feasts of the
-// Lord, white Sundays) white adorned with gold and silver; on the days of Our Lady ('whitem') white adorned with gold, silver and blue. Blue trimmings on white are free everywhere;
-// wholly blue vestments were a privilege of Spain and its former lands, not of Brazil: they are told, with grey and the others, only in the sheet of the colours. 'silver' is no longer given.
+// The colour of the day as drawn. White in three steps, as the owner of the site ordered (25 December 2026): plain; on the solemn days ('gold': solemnities, feasts of the Lord, white
+// Sundays) and on the white days of their octaves, which are the solemnity prolonged, adorned with arabesques of gold; on the days of Our Lady ('whitem') with arabesques of blue. Blue trimmings on
+// white are free everywhere; wholly blue vestments were a privilege of Spain and its former lands, not of Brazil: they are told, with grey and the others, only in the sheet of the colours
 const MARIAN = /BLESSED VIRGIN MARY|OUR LADY|ST\. MARY ON SATURDAY|MARY, THE HOLY MOTHER OF GOD|ST\. MARY AT THE CROSS|SAINT MARY MAJOR|ANNUNCIATION OF THE LORD|APARECIDA/i;
 const NOTMARIAN = /JOSEPH, SPOUSE|JOACHIM|HOLY FAMILY/i;
 function colourOf(c) {
   const k = c.color || 'green'; if (k !== 'white') return k;
   const title = (c.sanct && c.sanct.title) || c.name || '';
   if (MARIAN.test(title) && !NOTMARIAN.test(title)) return 'whitem';
-  return c.prec <= 5 ? 'gold' : 'white';
+  const oct = c.t && (c.t.octave || c.t.season === 'Christmas' && c.date && /^(12-2[5-9]|12-3|01-01)/.test(E.md(c.date)));
+  return c.prec <= 5 || oct ? 'gold' : 'white';
 }
 
 
@@ -1428,7 +1429,7 @@ function sobColour(pg) {
   if (/nossa senhora|virgem maria|maria, mãe|imaculada|assunção|anunciação|natividade de nossa|apresentação de nossa|visitação/.test(t) && !/do senhor/.test(t)) return 'whitem';
   return 'white';
 }
-const COLNM = { gold: ['white, with gold and silver', 'branco, com ouro e prata'], silver: ['white', 'branco'], rose: ['rose', 'rosa'], red: ['red', 'vermelho'], white: ['white', 'branco'], whitem: ['white, with gold, silver and blue', 'branco, com ouro, prata e azul'], black: ['black', 'preto'], violet: ['violet', 'roxo'], green: ['green', 'verde'] };
+const COLNM = { gold: ['white, adorned with gold', 'branco, ornado de ouro'], silver: ['white', 'branco'], rose: ['rose', 'rosa'], red: ['red', 'vermelho'], white: ['white', 'branco'], whitem: ['white, adorned with blue', 'branco, ornado de azul'], black: ['black', 'preto'], violet: ['violet', 'roxo'], green: ['green', 'verde'] };
 // the conclusion of a collect of the 1962 Missal
 const CONCL = {
   'Per Dominum': ['Through our Lord Jesus Christ, thy Son, who liveth and reigneth with thee in the unity of the Holy Ghost, ever one God, world without end.', 'Por nosso Senhor Jesus Cristo, vosso Filho, que convosco vive e reina na unidade do Espírito Santo, Deus, por todos os séculos dos séculos.'],
@@ -1929,8 +1930,8 @@ function coloursSheet() {
   const R = P ? [
     ['As cores deste calendário, no rito romano', [
       [sw('white'), 'Branco: festas do Senhor, de Nossa Senhora, dos anjos e dos santos que não foram mártires; os tempos do Natal e da Páscoa.'],
-      [sw('gold'), 'Branco, com ouro e prata: os dias solenes, isto é, as solenidades, as festas do Senhor e os domingos da Páscoa. A Igreja pede para eles paramentos mais preciosos (Instrução Geral do Missal Romano, 346). O pano inteiro de ouro também pode tomar o lugar do branco, do vermelho e do verde, e o de prata, só o do branco.'],
-      [sw('whitem'), 'Branco, com ouro, prata e azul: os dias de Nossa Senhora. O azul está só no ornato, e isso é livre em toda parte.'],
+      [sw('gold'), 'Branco, ornado de ouro: os dias solenes, isto é, as solenidades com as suas oitavas, as festas do Senhor e os domingos da Páscoa. A Igreja pede para eles paramentos mais preciosos (Instrução Geral do Missal Romano, 346). O pano inteiro de ouro também pode tomar o lugar do branco, do vermelho e do verde, e o de prata, só o do branco.'],
+      [sw('whitem'), 'Branco, ornado de azul: os dias de Nossa Senhora. O azul está só no ornato, e isso é livre em toda parte.'],
       [sw('red'), 'Vermelho: Pentecostes, a Paixão, os apóstolos e os mártires.'],
       [sw('green'), 'Verde: os domingos e dias comuns depois da Epifania e da Trindade.'],
       [sw('violet'), 'Roxo: Advento, Pré-Quaresma, Quaresma, Têmporas e vigílias de penitência.'],
@@ -1948,8 +1949,8 @@ function coloursSheet() {
   ] : [
     ['In the Roman Rite: the colours of this calendar', [
       [sw('white'), 'White: feasts of the Lord, of Our Lady, of the angels and of saints who were not martyrs; Christmastide and Eastertide.'],
-      [sw('gold'), 'White, with gold and silver: the solemn days, that is, the solemnities, the feasts of the Lord and the Sundays of Easter. The Church asks more precious vestments for them (General Instruction of the Roman Missal, 346). Cloth wholly of gold may also stand for white, red and green, and cloth of silver only for white.'],
-      [sw('whitem'), 'White, with gold, silver and blue: the days of Our Lady. The blue is only in the ornament, which is free everywhere.'],
+      [sw('gold'), 'White, adorned with gold: the solemn days, that is, the solemnities with their octaves, the feasts of the Lord and the Sundays of Easter. The Church asks more precious vestments for them (General Instruction of the Roman Missal, 346). Cloth wholly of gold may also stand for white, red and green, and cloth of silver only for white.'],
+      [sw('whitem'), 'White, adorned with blue: the days of Our Lady. The blue is only in the ornament, which is free everywhere.'],
       [sw('red'), 'Red: Pentecost, the Passion, apostles and martyrs.'],
       [sw('green'), 'Green: the Sundays and weekdays after the Epiphany and after Trinity.'],
       [sw('violet'), 'Violet: Advent, Pre-Lent, Lent, Ember Days and penitential vigils.'],
@@ -2002,7 +2003,7 @@ function calendar() {
     const c = withOpt(false, () => E.celebration(x)), om = optMem(x), out = x.getUTCMonth() !== M - 1, k = E.iso(x), pr = dayPrayed(PL[k]); if (pr) dotted = true;
     o += `<button class="d ${out ? 'out' : ''} ${k === E.iso(sel) ? 'sel' : ''} ${k === td ? 'today' : ''} ${c.prec <= 7 ? 'fe' : ''}${c.prec <= 5 && !c.t.sunday ? ' sol' : ''}${x.getUTCDay() ? '' : ' dom'}${!c.sanct && !om && c.rank === 'Feria' && !c.t.sunday && !c.t.ember && !c.t.rogation ? ' fr' : ''}" data-day="${k}" data-c="${colourOf(c)}" title="${esc(NM(c) + (om ? ' · ' + t(om.rank) + ': ' + NM(om) : ''))}"><span class="cb k-${colourOf(c)}"></span><span class="n">${x.getUTCDate()}</span><span class="t">${om && !c.sanct ? `<i class="omem">${esc(stripLabel(om))}</i>` : esc(stripLabel(c))}</span><span class="ic">${obsIcons(x, 11)}</span>${pr ? `<span class="pr"><span class="sr">${LX('Day with prayer', 'Dia com oração')}</span></span>` : ''}</button>`;
   }
-  o += `</div><div class="legends"><div class="legend">${ICONKEYS.map(k => `<span>${ICON[k](13)} ${ICONNAME[k]}</span>`).join('')}${dotted ? `<span><i class="pr"></i>${LX('Day with prayer', 'Dia com oração')}</span>` : ''}<span id="otleg" hidden>${OTSVG(13)} ${LX('Other traditions', 'Outras tradições')}</span></div><div class="legend" data-colours>${[['violet', LX('Violet', 'Roxo')], ['rose', LX('Rose', 'Rosa')], ['green', LX('Green', 'Verde')], ['red', LX('Red', 'Vermelho')], ['gold', LX('Gold', 'Ouro')], ['silver', LX('Silver', 'Prata')], ['white', LX('White', 'Branco')], ['whitem', LX('Our Lady', 'Nossa Senhora')]].map(([k, l]) => `<span><i class="lsw k-${k}"></i>${l}</span>`).join('')}<button class="btn sm ghost" data-colours>${LX('The liturgical colours', 'As cores litúrgicas')}</button></div></div></div><aside class="calday" id="calday">${calPanel(sel)}</aside></div>`;
+  o += `</div><div class="legends"><div class="legend">${ICONKEYS.map(k => `<span>${ICON[k](13)} ${ICONNAME[k]}</span>`).join('')}${dotted ? `<span><i class="pr"></i>${LX('Day with prayer', 'Dia com oração')}</span>` : ''}<span id="otleg" hidden>${OTSVG(13)} ${LX('Other traditions', 'Outras tradições')}</span></div><div class="legend" data-colours>${[['violet', LX('Violet', 'Roxo')], ['rose', LX('Rose', 'Rosa')], ['green', LX('Green', 'Verde')], ['red', LX('Red', 'Vermelho')], ['gold', LX('Gold', 'Ouro')], ['white', LX('White', 'Branco')], ['whitem', LX('Our Lady', 'Nossa Senhora')]].map(([k, l]) => `<span><i class="lsw k-${k}"></i>${l}</span>`).join('')}<button class="btn sm ghost" data-colours>${LX('The liturgical colours', 'As cores litúrgicas')}</button></div></div></div><aside class="calday" id="calday">${calPanel(sel)}</aside></div>`;
   o += `<details class="acc"><summary>${t('What the Church asks')}</summary><div class="accb">${asks()}</div></details>`;
   $('#app').innerHTML = o;
   const A = $('#app');
