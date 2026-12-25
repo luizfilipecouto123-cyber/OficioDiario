@@ -88,7 +88,7 @@ function corpo(P) {
 // ---------- the cover ----------
 // the cloth of the day, or of the subject: [cloth, drawing, gold of the drawing, colour of the lines on the paper]
 const PANO = { green: ['#1f4a2c', '#efe6c6', '#e0bd6c'], violet: ['#3a1c57', '#f3e6c4', '#e0bd6c'], red: ['#7a1012', '#f6e6c8', '#e0bd6c'], rose: ['#8f3f5c', '#fdeedd', '#f3d38a'], black: ['#1f1c1b', '#d9d2c4', '#c9b27a'], blue: ['#173f70', '#efe6c6', '#e0bd6c'],
-  gold: ['#f3e4bd', '#6b4413', '#a06a14', '#a06a14'], white: ['#f7f0df', '#6b4413', '#a06a14', '#a06a14'], silver: ['#e9e9e6', '#4a4f57', '#6f7682', '#6f7682'], whitem: ['#dde8f7', '#1d4a8c', '#2f66ad', '#1d4a8c'] };
+  gold: ['#fffdf7', '#6b4413', '#a06a14', '#a06a14'], white: ['#f9f5ea', '#6b4413', '#a06a14', '#a06a14'], silver: ['#e9e9e6', '#4a4f57', '#6f7682', '#6f7682'], whitem: ['#dde8f7', '#1d4a8c', '#2f66ad', '#1d4a8c'] };
 const COR = { carmim: '#a54546', vinho: '#7d1f2d', azul: '#2f5d9e', noite: '#2e3a63', ouro: '#94691a', verde: '#3c6b48', roxo: '#5f3488', petroleo: '#2c6870', rosa: '#a34a6d', cinza: '#5b5652', terra: '#7a4f26' };
 const pano = o => { const p = PANO[o.lit] || [COR[o.dc] || COR.vinho, '#f6ecd6', '#f0d28e']; return { pano: p[0], fio: p[1], ouro: p[2], linha: p[3] || p[0] }; };
 // the drawings of arte.js take their colours from the page: here from the cloth

@@ -12,7 +12,16 @@ if (UI.theme === 'light' && !store.get('themeChosen', false)) UI.theme = 'auto';
 // the Calendar is fixed to the use of the United States (CSP): no choice is offered
 UI.v = UI.v || {};
 const GS = window.DWGrupo.abrir(location.hash, OPT, UI);   // a link of a group (#/g/…): its settings for this page only (grupo.js)
-UI.lang = UI.lang || 'pt'; OPT.lang = UI.lang; // Portuguese is the first language of the site
+// The first visit opens in the first language of the browser that the site has; a browser with neither Portuguese nor English gets English. The choice made by hand (PT, EN) is kept and always wins.
+// Search engines read with an English browser: they get Portuguese, the first language of the site.
+function browserLang() {
+  try {
+    if (/bot\b|crawl|spider|slurp|preview|facebookexternalhit|whatsapp/i.test(navigator.userAgent)) return 'pt';
+    const L = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'pt']).map(x => String(x).slice(0, 2).toLowerCase());
+    return L.find(x => x === 'pt' || x === 'en') || 'en';
+  } catch (e) { return 'pt'; }
+}
+UI.lang = UI.lang || browserLang(); OPT.lang = UI.lang;
 // i18n: isPT() is the one test of the interface language; LX(en, pt) picks a literal; t(en) looks up the shared table
 const isPT = () => UI.lang === 'pt';
 const LX = (en, pt) => isPT() ? pt : en; // same name and meaning as in office.js
@@ -290,17 +299,16 @@ function rankLine(c) {
   const r = c.rank === 'Privileged day' || c.rank === 'Triduum' ? '' : c.rank;
   return t(r === 'Feria' && c.t.sunday ? 'Sunday' : r);
 }
-// The colour of the day as drawn, following the historical uses of the Roman Rite:
-// white; cloth of gold on the most solemn white days (solemnities, feasts of the Lord, white Sundays), cloth of silver, which may stand
-// only for white, on the other white feasts; a day of Our Lady stays white with a blue filet (blue trimmings are free everywhere;
-// cerulean vestments were a privilege of Spain and its former lands, not of Brazil). Red, green, violet, rose and black as they are.
+// The colour of the day as drawn. White in three steps, as the owner of the site ordered (25 December 2026): plain white; on the solemn days ('gold': solemnities, feasts of the
+// Lord, white Sundays) white adorned with gold and silver; on the days of Our Lady ('whitem') white adorned with gold, silver and blue. Blue trimmings on white are free everywhere;
+// wholly blue vestments were a privilege of Spain and its former lands, not of Brazil: they are told, with grey and the others, only in the sheet of the colours. 'silver' is no longer given.
 const MARIAN = /BLESSED VIRGIN MARY|OUR LADY|ST\. MARY ON SATURDAY|MARY, THE HOLY MOTHER OF GOD|ST\. MARY AT THE CROSS|SAINT MARY MAJOR|ANNUNCIATION OF THE LORD|APARECIDA/i;
 const NOTMARIAN = /JOSEPH, SPOUSE|JOACHIM|HOLY FAMILY/i;
 function colourOf(c) {
   const k = c.color || 'green'; if (k !== 'white') return k;
   const title = (c.sanct && c.sanct.title) || c.name || '';
   if (MARIAN.test(title) && !NOTMARIAN.test(title)) return 'whitem';
-  return c.prec <= 5 ? 'gold' : c.prec <= 7 ? 'silver' : 'white';
+  return c.prec <= 5 ? 'gold' : 'white';
 }
 
 
@@ -1381,13 +1389,13 @@ const SOBPANO = { ...STEMPO, 'natal-do-senhor': ['gold', 'natal'], 'circuncisao-
 function sobPano(k, pg, col) {
   if (SOBPANO[k]) return SOBPANO[k];
   if (!col) return ['', 'comum', pg.k === 'rank' ? 'ouro' : 'carmim'];
-  const t = pg.n[0].toLowerCase(), all = t + ' ' + pg.e[0].toLowerCase(), great = (pg.cv || []).some(z => /Solemnity|Feast|^Fest/.test(String(z[2])) || (z[1] === 'v62' && z[2] === 1));
+  const t = pg.n[0].toLowerCase(), all = t + ' ' + pg.e[0].toLowerCase(), great = (pg.cv || []).some(z => /Solemnity/.test(String(z[2])) || (z[1] === 'v62' && z[2] === 1));   // as in the calendar: only the solemn days are adorned
   if (col === 'black') return ['black', 'defuntos'];
   if (col === 'whitem') return ['whitem', 'maria'];
   const own = DWArt.festa(pg.n[1]); if (own) return [col === 'white' && great ? 'gold' : col, own];
-  if (/apóstol|evangelista/.test(all)) return [col === 'white' ? 'gold' : col, 'apostolos'];
+  if (/apóstol|evangelista/.test(all)) return [col === 'white' && great ? 'gold' : col, 'apostolos'];
   if (col === 'red') return ['red', 'martires'];
-  return [great || /doutor/.test(all) ? 'gold' : 'white', 'santos'];
+  return [great ? 'gold' : 'white', 'santos'];
 }
 function sobColour(pg) {
   const t = (pg.n[0] + ' ' + pg.e[0]).toLowerCase();
@@ -1398,7 +1406,7 @@ function sobColour(pg) {
   if (/nossa senhora|virgem maria|maria, mãe|imaculada|assunção|anunciação|natividade de nossa|apresentação de nossa|visitação/.test(t) && !/do senhor/.test(t)) return 'whitem';
   return 'white';
 }
-const COLNM = { gold: ['gold', 'ouro'], silver: ['silver', 'prata'], rose: ['rose', 'rosa'], red: ['red', 'vermelho'], white: ['white', 'branco'], whitem: ['white', 'branco'], black: ['black', 'preto'], violet: ['violet', 'roxo'], green: ['green', 'verde'] };
+const COLNM = { gold: ['white, with gold and silver', 'branco, com ouro e prata'], silver: ['white', 'branco'], rose: ['rose', 'rosa'], red: ['red', 'vermelho'], white: ['white', 'branco'], whitem: ['white, with gold, silver and blue', 'branco, com ouro, prata e azul'], black: ['black', 'preto'], violet: ['violet', 'roxo'], green: ['green', 'verde'] };
 // the conclusion of a collect of the 1962 Missal
 const CONCL = {
   'Per Dominum': ['Through our Lord Jesus Christ, thy Son, who liveth and reigneth with thee in the unity of the Holy Ghost, ever one God, world without end.', 'Por nosso Senhor Jesus Cristo, vosso Filho, que convosco vive e reina na unidade do Espírito Santo, Deus, por todos os séculos dos séculos.'],
@@ -1422,11 +1430,11 @@ function sobrePage() {
     return sobFile(pg.f).then(F => {
       if (state.view !== 'sobre' || state.sob !== k) return;
       const x = (F && F[k]) || {}, L = P ? 0 : 1, lg = P ? 'pt' : 'en', saint = pg.k === 'saint' || pg.k === 'feast';
-      const temp = /^(septuagesima|quarta-feira-de-cinzas|temporas|rogacoes|vigilia)$/.test(k) ? 'violet' : k === 'domingo' || k === 'oitava' ? null : sobColour(pg), col = saint ? temp : null, [lit, art, cor] = sobPano(k, pg, col);
+      const temp = /^(septuagesima|quarta-feira-de-cinzas|temporas|rogacoes|vigilia)$/.test(k) ? 'violet' : k === 'domingo' || k === 'oitava' ? null : sobColour(pg), col = saint ? temp : null, [lit, art, cor] = sobPano(k, pg, col), cnm = col === 'white' && lit === 'gold' ? 'gold' : col;
       const CO = { ord: 0, no: 1, v62: 2, mart: 3 }, cv = (pg.cv || []).slice().sort((a, b) => ((b[0] === E.md(state.date)) - (a[0] === E.md(state.date))) || (CO[a[1]] - CO[b[1]]) || (rankW(a[1], a[2]) - rankW(b[1], b[2]))); // the day the reader is on first, then the rank of the Ordinariate's calendar, then the present Roman, then 1962
       const top = cv[0], mov = sobMov(k), mv = movNext(k, mov), o1 = OPR.datas(k)[0], when = mv ? mv.days[0] : top ? nextMD(top[0]) : o1 ? nextMD(o1[0]) : null;   // a saint in no calendar of the site: the day of his Order
       const KIND = { season: ['Liturgical season', 'Tempo litúrgico'], feast: ['Feast', 'Festa'], rank: ['Rank of the day', 'Grau do dia'], office: ['The Office', 'O Ofício'], term: ['Term', 'Termo'], saint: ['Saint', 'Santo'] };
-      let o = back + `<header class="sobh ohead pano${firstTime('s' + k)}"${lit ? ` data-lit="${lit}"` : ` data-cor="${cor}"`}><div class="oart${ACLS(art)}" aria-hidden="true">${OART(art)}</div><div class="sobtop"><span class="sobrk">${esc(top ? (top[1] === 'v62' ? calRank([top[1], top[2]]) : rankName(top[1], top[2])).replace(/^./, c => c.toUpperCase()) + (col ? ' · ' + LX(...COLNM[col]) : '') : LX(...(KIND[pg.k] || KIND.term)))}</span></div>` +
+      let o = back + `<header class="sobh ohead pano${firstTime('s' + k)}"${lit ? ` data-lit="${lit}"` : ` data-cor="${cor}"`}><div class="oart${ACLS(art)}" aria-hidden="true">${OART(art)}</div><div class="sobtop"><span class="sobrk">${esc(top ? (top[1] === 'v62' ? calRank([top[1], top[2]]) : rankName(top[1], top[2])).replace(/^./, c => c.toUpperCase()) + (col ? ' · ' + LX(...COLNM[cnm]) : '') : LX(...(KIND[pg.k] || KIND.term)))}</span></div>` +
         `<h1 class="nm">${esc(pg.k === 'saint' && pg.e[L] ? pg.n[L].split(', ')[0] : pg.n[L])}</h1>${pg.e[L] ? `<div class="sobep">${esc(pg.e[L])}</div>` : ''}${x.span || x.places ? `<div class="sobsp">${esc([x.span && x.span[lg], x.places && x.places[lg]].filter(Boolean).join(' · '))}</div>` : ''}${saint && top && top[1] !== 'v62' ? `<div class="sobsp">${esc(in62(k, state.date))}</div>` : ''}${when ? `<button class="chip datec" data-go="${E.iso(when)}">${SV.cal.replace(/22/g, '14')}${esc(PDAY(E.md(when)))} ${SV.arrow}</button>` : ''}</header>`;
       if (lit && saint) o += `<div class="ohctl">${IMG.botao(k, art)}</div>`;
       const tabs = saint ? [['h', LX('Life', 'História')], ['r', COS.tem(k) ? LX('Traditions', 'Tradições') : LX('Other traditions', 'Tradições')], ['f', LX('Facts', 'Ficha')], ['l', LX('Liturgy', 'Liturgia')]].filter(([v]) => v === 'h' || v === 'r' && (COS.tem(k) || FEST && FEST.f[k]) || (v === 'l' ? x.collect || when : v === 'f' && (when || col || x.span || x.places || x.patron || x.attributes))) : null; // a tab with nothing to show is not offered
@@ -1442,7 +1450,7 @@ function sobrePage() {
         const row = (h, v) => v ? `<div class="fr"><dt>${h}</dt><dd>${v}</dd></div>` : '';
         b += `<dl class="ficha">` + row(LX('Kept on', 'Celebração'), (mv ? [`<button class="lk" data-go="${E.iso(when)}">${esc(PDAY(E.md(when)))}</button> · ${LX('moveable date: this is that of', 'data móvel: esta é a de')} ${when.getUTCFullYear()}`] : []).concat(cv.map(([md, cal, r]) => `<button class="lk" data-go="${E.iso(nextMD(md))}">${esc(PDAY(md))}</button> · ${esc(calRank([cal, r]))}`), OPR.datas(k).map(([md, n]) => `<button class="lk" data-go="${E.iso(nextMD(md))}">${esc(PDAY(md))}</button> · ${LX('Order of Preachers, old calendar', 'Ordem dos Pregadores, calendário antigo')}${n ? ', ' + LX(...n) : ''}`)).join('<br>')) +
           row(LX('Lived', 'Viveu'), x.span && esc(x.span[lg])) + row(LX('Places', 'Lugares'), x.places && esc(x.places[lg])) + row(LX('Patron', 'Padroeiro'), x.patron && esc(x.patron[lg])) +
-          row(LX('In art', 'Na arte'), x.attributes && esc(x.attributes[lg])) + row(LX('Colour', 'Cor'), col && esc(LX(...COLNM[col]) + (col === 'whitem' ? LX(' (with blue, in the Brazilian use)', ' (com faixa azul)') : ''))) + `</dl>`;
+          row(LX('In art', 'Na arte'), x.attributes && esc(x.attributes[lg])) + row(LX('Colour', 'Cor'), col && esc(LX(...COLNM[cnm]))) + `</dl>`;
       } else {
         b += REZ.santo(k, when || state.date);
         if (x.collect) b += `<h2 class="sec">${LX('Collect · 1962 Missal', 'Coleta · Missal de 1962')}</h2>` + collectHTML(x.collect);
@@ -1894,43 +1902,43 @@ function calPanel(sel) {
 }
 // The liturgical colours of the Western traditions (and a word on the East), from the calendar's key
 function coloursSheet() {
-  const P = isPT(), sw = k => `<i class="lsw k-${k}"></i>`;
+  const P = isPT(), sw = k => `<i class="lsw k-${k}"></i>`;   // first the colours the calendar uses, then those of other uses, told for reference and never given to a day
   const R = P ? [
-    ['No rito romano: as cores deste calendário', [
+    ['As cores deste calendário, no rito romano', [
       [sw('white'), 'Branco: festas do Senhor, de Nossa Senhora, dos anjos e dos santos que não foram mártires; os tempos do Natal e da Páscoa.'],
-      [sw('gold'), 'Ouro: os decretos da Sagrada Congregação dos Ritos permitem o pano de ouro em lugar do branco, do vermelho e do verde; não o estendem ao roxo nem ao preto. Aqui marca as solenidades, as festas do Senhor e os domingos da Páscoa.'],
-      [sw('silver'), 'Prata: o pano de prata só pode tomar o lugar do branco. Aqui marca as outras festas brancas.'],
+      [sw('gold'), 'Branco, com ouro e prata: os dias solenes, isto é, as solenidades, as festas do Senhor e os domingos da Páscoa. A Igreja pede para eles paramentos mais preciosos (Instrução Geral do Missal Romano, 346). O pano inteiro de ouro também pode tomar o lugar do branco, do vermelho e do verde, e o de prata, só o do branco.'],
+      [sw('whitem'), 'Branco, com ouro, prata e azul: os dias de Nossa Senhora. O azul está só no ornato, e isso é livre em toda parte.'],
       [sw('red'), 'Vermelho: Pentecostes, a Paixão, os apóstolos e os mártires.'],
       [sw('green'), 'Verde: os domingos e dias comuns depois da Epifania e da Trindade.'],
       [sw('violet'), 'Roxo: Advento, Pré-Quaresma, Quaresma, Têmporas e vigílias de penitência.'],
       [sw('rose'), 'Rosa: Gaudete (3º domingo do Advento) e Laetare (4º da Quaresma).'],
-      [sw('black'), 'Preto: Finados e os ofícios dos defuntos.'],
-      [sw('whitem'), 'Branco com azul: os dias de Nossa Senhora. Ornatos azuis em paramentos brancos são livres em toda parte; paramentos inteiramente azul-celeste foram privilégio da Espanha e das suas antigas terras, para a Imaculada (Sagrada Congregação dos Ritos, 12 de fevereiro de 1864). O Brasil, terra portuguesa, não estava entre elas.']]],
+      [sw('black'), 'Preto: Finados e os ofícios dos defuntos.']]],
+    ['Azul puro', [[sw('blue'), 'Paramentos inteiramente azul-celeste são um privilégio da Espanha e das suas antigas terras, para a Imaculada Conceição (Sagrada Congregação dos Ritos, 12 de fevereiro de 1864). O Brasil, terra portuguesa, não estava entre elas. No uso russo do rito bizantino, o azul-claro é a cor das festas da Mãe de Deus.']]],
     ['Na tradição inglesa, patrimônio do Ordinariato', [
-      ['', 'Linho cru (Lenten array): da Quarta-feira de Cinzas até a véspera do Domingo da Paixão, em vez do roxo, panos de linho não alvejado; a Igreja da Inglaterra ainda o admite como alternativa ao roxo na Quaresma.'],
+      [sw('linho'), 'Linho cru (Lenten array): da Quarta-feira de Cinzas até a véspera do Domingo da Paixão, em vez do roxo, panos de linho não alvejado; a Igreja da Inglaterra ainda o admite como alternativa ao roxo na Quaresma.'],
       ['', 'No uso de Sarum (Salisbury): vermelho em todos os domingos fora da Quaresma e do Tempo Pascal e em todo o Tempo da Paixão, inclusive a Quinta e a Sexta-feira Santa; amarelo nas festas dos confessores; branco para Nossa Senhora, nunca azul. O “azul de Sarum” no Advento é disputado: nas fontes inglesas, o azul aparece só como substituto do roxo.']]],
     ['No rito ambrosiano (Milão)', [
-      ['', 'Morello, um roxo escuro entre o ameixa e o castanho, onde o rito romano usa o roxo: o Advento de seis semanas, os domingos antes da Quaresma e os domingos da Quaresma. Preto nos dias de semana da Quaresma, como cor da penitência e do jejum. Vermelho do sábado antes de Ramos (in traditione Symboli) até o fim da Semana Autêntica, a Semana Santa, inclusive a Quinta e a Sexta-feira Santa; vermelho também nos domingos e férias depois de Pentecostes. O rosa nunca se usa.']]],
-    ['No rito de Lyon', [['', 'Cinza (couleur cendrée) nos dias de semana da Quaresma, além das cinco cores romanas.']]],
-    ['Na Ordem dominicana', [['', 'Amarelo ou verde, à escolha, nas festas simples dos confessores, onde o rito romano usava o branco.']]],
+      [sw('morello'), 'Morello, um roxo escuro entre o ameixa e o castanho, onde o rito romano usa o roxo: o Advento de seis semanas, os domingos antes da Quaresma e os domingos da Quaresma. Preto nos dias de semana da Quaresma, como cor da penitência e do jejum. Vermelho do sábado antes de Ramos (in traditione Symboli) até o fim da Semana Autêntica, a Semana Santa, inclusive a Quinta e a Sexta-feira Santa; vermelho também nos domingos e férias depois de Pentecostes. O rosa nunca se usa.']]],
+    ['Cinza: no rito de Lyon', [[sw('cinza'), 'Cinza (couleur cendrée) nos dias de semana da Quaresma, além das cinco cores romanas.']]],
+    ['Amarelo: na Ordem dominicana', [[sw('amarelo'), 'Amarelo ou verde, à escolha, nas festas simples dos confessores, onde o rito romano usava o branco.']]],
     ['No Oriente', [['', 'O rito bizantino não tem um sistema universal de cores; o uso russo chega a nove (ouro, azul-claro para Nossa Senhora, roxo, vermelho, verde, preto, branco e outras). Os coptas usam só o branco, com o ouro e a prata como variações dele, e o preto na Semana Santa.']]]
   ] : [
     ['In the Roman Rite: the colours of this calendar', [
       [sw('white'), 'White: feasts of the Lord, of Our Lady, of the angels and of saints who were not martyrs; Christmastide and Eastertide.'],
-      [sw('gold'), 'Gold: the decrees of the Congregation of Rites allow cloth of gold for white, red and green; they do not extend it to violet or black. Here it marks the solemnities, the feasts of the Lord and the Sundays of Easter.'],
-      [sw('silver'), 'Silver: cloth of silver may stand only for white. Here it marks the other white feasts.'],
+      [sw('gold'), 'White, with gold and silver: the solemn days, that is, the solemnities, the feasts of the Lord and the Sundays of Easter. The Church asks more precious vestments for them (General Instruction of the Roman Missal, 346). Cloth wholly of gold may also stand for white, red and green, and cloth of silver only for white.'],
+      [sw('whitem'), 'White, with gold, silver and blue: the days of Our Lady. The blue is only in the ornament, which is free everywhere.'],
       [sw('red'), 'Red: Pentecost, the Passion, apostles and martyrs.'],
       [sw('green'), 'Green: the Sundays and weekdays after the Epiphany and after Trinity.'],
       [sw('violet'), 'Violet: Advent, Pre-Lent, Lent, Ember Days and penitential vigils.'],
       [sw('rose'), 'Rose: Gaudete (the Third Sunday of Advent) and Laetare (the Fourth of Lent).'],
-      [sw('black'), 'Black: All Souls and the Offices of the dead.'],
-      [sw('whitem'), 'White with blue: the days of Our Lady. Blue trimmings on white vestments are free everywhere; vestments wholly of cerulean blue were a privilege of Spain and its former lands, for the Immaculate Conception (Congregation of Rites, 12 February 1864).']]],
+      [sw('black'), 'Black: All Souls and the Offices of the dead.']]],
+    ['Pure blue', [[sw('blue'), 'Vestments wholly of cerulean blue are a privilege of Spain and its former lands, for the Immaculate Conception (Congregation of Rites, 12 February 1864). In the Russian use of the Byzantine Rite light blue is the colour of the feasts of the Mother of God.']]],
     ['In the English tradition, the Ordinariate’s patrimony', [
-      ['', 'Lenten array: from Ash Wednesday to the eve of Passion Sunday, in place of violet, hangings and vestments of unbleached linen; the Church of England still allows it as an alternative to violet in Lent.'],
+      [sw('linho'), 'Lenten array: from Ash Wednesday to the eve of Passion Sunday, in place of violet, hangings and vestments of unbleached linen; the Church of England still allows it as an alternative to violet in Lent.'],
       ['', 'In the Use of Sarum (Salisbury): red on every Sunday outside Lent and Eastertide and through Passiontide, Maundy Thursday and Good Friday included; yellow for confessors; white for Our Lady, never blue. “Sarum blue” in Advent is disputed: in the English sources blue appears only as a substitute for violet.']]],
-    ['In the Ambrosian Rite (Milan)', [['', 'Morello, a dark violet between plum and brown, where the Roman Rite uses violet: the six weeks of Advent, the Sundays before Lent and the Sundays of Lent. Black on the weekdays of Lent, as the colour of penance and fasting. Red from the Saturday before Palm Sunday (in traditione Symboli) to the end of the Authentic Week, Holy Week, Maundy Thursday and Good Friday included; red also on the Sundays and weekdays after Pentecost. Rose is never used.']]],
-    ['In the Rite of Lyon', [['', 'Ash grey (couleur cendrée) on the weekdays of Lent, besides the five Roman colours.']]],
-    ['In the Dominican Order', [['', 'Yellow or green, at choice, on simple feasts of confessors, where the Roman use was white.']]],
+    ['In the Ambrosian Rite (Milan)', [[sw('morello'), 'Morello, a dark violet between plum and brown, where the Roman Rite uses violet: the six weeks of Advent, the Sundays before Lent and the Sundays of Lent. Black on the weekdays of Lent, as the colour of penance and fasting. Red from the Saturday before Palm Sunday (in traditione Symboli) to the end of the Authentic Week, Holy Week, Maundy Thursday and Good Friday included; red also on the Sundays and weekdays after Pentecost. Rose is never used.']]],
+    ['Grey: in the Rite of Lyon', [[sw('cinza'), 'Ash grey (couleur cendrée) on the weekdays of Lent, besides the five Roman colours.']]],
+    ['Yellow: in the Dominican Order', [[sw('amarelo'), 'Yellow or green, at choice, on simple feasts of confessors, where the Roman use was white.']]],
     ['In the East', [['', 'The Byzantine Rite has no universal scheme; Russian use has up to nine colours (gold, light blue for Our Lady, purple, red, green, black, white and others). The Copts use white only, with gold and silver as its variations, and black in Holy Week.']]]
   ];
   openSheet(LX('The liturgical colours', 'As cores litúrgicas'), R.map(([h, L]) => `<div class="bslbl">${esc(h)}</div>${L.map(([i, tx]) => `<p class="colp">${i}${esc(tx)}</p>`).join('')}`).join('') +

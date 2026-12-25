@@ -7,8 +7,8 @@ window.DWImagem = X => {
   const { E, $, esc, LX, isPT, SV, state, openSheet, closeSheet, toast, saveFile, plainName, FRAMED, segHTML, thumb } = X;
   // the cloth, the thread, the gold, the ink, the lesser ink and the flame: the light theme of index.html ([data-lit]), whatever the theme of the reader
   const PANOS = { green: ['#1f4a2c', '#efe6c6', '#e0bd6c', '#fbf4e2', '#dcdcbf', '#f0c765'], violet: ['#3a1c57', '#f3e6c4', '#e0bd6c', '#fbf4e2', '#d9c9e4', '#f0c765'], red: ['#7a1012', '#f6e6c8', '#e0bd6c', '#fbf4e2', '#f0cdbc', '#f0c765'],
-    rose: ['#8f3f5c', '#fdeedd', '#f3d38a', '#fbf4e2', '#fbdde2', '#f0c765'], black: ['#1f1c1b', '#d9d2c4', '#c9b27a', '#fbf4e2', '#c3bbae', '#f0c765'], gold: ['#f3e4bd', '#6b4413', '#a06a14', '#33210d', '#6a4d26', '#c4851c'],
-    white: ['#f7f0df', '#6b4413', '#a06a14', '#33210d', '#6a4d26', '#c4851c'], silver: ['#e9e9e6', '#4a4f57', '#6f7682', '#22252a', '#4e535b', '#c4851c'], whitem: ['#f5f1e6', '#1d4a8c', '#2f66ad', '#16294a', '#44597c', '#c4851c'] };
+    rose: ['#8f3f5c', '#fdeedd', '#f3d38a', '#fbf4e2', '#fbdde2', '#f0c765'], black: ['#1f1c1b', '#d9d2c4', '#c9b27a', '#fbf4e2', '#c3bbae', '#f0c765'], gold: ['#fffdf7', '#77511a', '#a8761a', '#33210d', '#6a4d26', '#c4851c'],
+    white: ['#f9f5ea', '#6b4413', '#a06a14', '#33210d', '#6a4d26', '#c4851c'], silver: ['#e9e9e6', '#4a4f57', '#6f7682', '#22252a', '#4e535b', '#c4851c'], whitem: ['#fdfcf8', '#1d4a8c', '#a8761a', '#16294a', '#44597c', '#c4851c'] };
   // the sizes: on a telephone 360 points wide, 42 of these are 14 points
   const FMT = { post: { w: 1080, h: 1350, meta: 126, top: 168, foot: 124 }, story: { w: 1080, h: 1920, meta: 300, top: 350, foot: 330 } }, MIN = 42, LARG = 856, SITIO = 'ofíciododia.com.br';
   const T = 'Alegreya, Palatino, Georgia, serif', SC = '"Alegreya SC", Alegreya, Georgia, serif';

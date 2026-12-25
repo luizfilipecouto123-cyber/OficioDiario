@@ -718,10 +718,11 @@ a.btn{text-decoration:none}
 .calday .memrow .sub b{color:var(--ink);font-weight:600}
 .calday .memrow .acts{grid-template-columns:1fr 1fr;margin-top:8px}
 .k-white{background:var(--c-white);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--soft) 45%,transparent)}.k-red{background:var(--c-red)}.k-violet{background:var(--c-violet)}.k-rose{background:var(--c-rose)}.k-green{background:var(--c-green)}.k-black{background:var(--c-black)}.k-blue{background:var(--c-blue)}
-.k-gold{background:linear-gradient(135deg,#e6c873,#b88d2c 60%,#d8b558)}.k-silver{background:linear-gradient(135deg,#eceef1,#a4a9b1 60%,#cfd3d8)}
-.k-whitem{background:linear-gradient(90deg,var(--c-white) 0 64%,var(--c-blue) 64%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--soft) 45%,transparent)}
-[style*="--c-gold)"]::before{background:linear-gradient(180deg,#e6c873,#b88d2c)}[style*="--c-silver)"]::before{background:linear-gradient(180deg,#eceef1,#a4a9b1)}
-[style*="--c-whitem)"]::before{background:linear-gradient(180deg,var(--c-white) 0 66%,var(--c-blue) 66%);box-shadow:inset -1px 0 0 var(--line),inset 0 0 0 1px var(--line)}
+.k-gold{background:linear-gradient(90deg,#c9a03c 0 27%,#fff 27% 73%,#a4abb6 73%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--soft) 45%,transparent)}.k-silver{background:linear-gradient(135deg,#eceef1,#a4a9b1 60%,#cfd3d8)}
+.k-linho{background:#d8c8a6}.k-morello{background:#5a2436}.k-cinza{background:#8c8984}.k-amarelo{background:#e2b62f}
+.k-whitem{background:linear-gradient(90deg,#c9a03c 0 20%,#fff 20% 36%,var(--c-blue) 36% 64%,#fff 64% 80%,#a4abb6 80%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--soft) 45%,transparent)}
+[style*="--c-gold)"]::before{background:linear-gradient(180deg,#c9a03c 0 27%,#fff 27% 73%,#a4abb6 73%);box-shadow:inset 0 0 0 1px var(--line)}[style*="--c-silver)"]::before{background:linear-gradient(180deg,#eceef1,#a4a9b1)}
+[style*="--c-whitem)"]::before{background:linear-gradient(180deg,#c9a03c 0 20%,#fff 20% 36%,var(--c-blue) 36% 64%,#fff 64% 80%,#a4abb6 80%);box-shadow:inset -1px 0 0 var(--line),inset 0 0 0 1px var(--line)}
 p.colp{margin:0 0 .7em;line-height:1.4}p.colp i.lsw{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:8px;vertical-align:middle}
 [style*="--c-white"]::before{box-shadow:inset -1px 0 0 var(--line),inset 0 0 0 1px var(--line)}
 .devparts{display:flex;gap:6px;overflow-x:auto;padding:2px 18px 10px;max-width:var(--w);margin:0 auto;scrollbar-width:none}.devparts::-webkit-scrollbar{display:none}
@@ -755,13 +756,16 @@ p.colp{margin:0 0 .7em;line-height:1.4}p.colp i.lsw{display:inline-block;width:1
 [data-lit=black]{--pano:#1f1c1b;--fio:#d9d2c4;--fio2:#c9b27a;--p-soft:#c3bbae}
 [data-lit=blue]{--pano:#173f70;--p-soft:#cddcef}
 [data-lit=gold],[data-lit=white],[data-lit=silver],[data-lit=whitem]{--pano:#f3e4bd;--fio:#6b4413;--fio2:#a06a14;--p-ink:#33210d;--p-soft:#6a4d26;--pl:var(--vinho);--pl-ink:#fff6e4;--pl-soft:#f2d3bd;--pl-fio:#e0b95e;--art-flame:#c4851c}
-[data-lit=white]{--pano:#f7f0df}
+[data-lit=white]{--pano:#f9f5ea}
+/* os dias solenes: branco ornado de ouro e prata; os de Nossa Senhora, também de azul. --galao: as faixas do ornato, no alto do pano */
+[data-lit=gold]{--pano:#fffdf7;--fio:#77511a;--fio2:#a8761a;--galao:linear-gradient(#c39a3a 0 4px,#fffdf7 4px 6px,#aeb4bd 6px 9px,#fffdf7 9px 11px,#c39a3a 11px 12px,transparent 12px)}
 [data-lit=silver]{--pano:#e9e9e6;--fio:#4a4f57;--fio2:#6f7682;--p-ink:#22252a;--p-soft:#4e535b}
-[data-lit=whitem]{--pano:#f5f1e6;--fio:#1d4a8c;--fio2:#2f66ad;--p-ink:#16294a;--p-soft:#44597c}
+[data-lit=whitem]{--galao:linear-gradient(#c39a3a 0 3px,#fdfcf8 3px 5px,#2f66ad 5px 9px,#fdfcf8 9px 11px,#aeb4bd 11px 14px,transparent 14px);--pano:#fdfcf8;--fio:#1d4a8c;--fio2:#a8761a;--p-ink:#16294a;--p-soft:#44597c}
 /* no escuro os panos claros viram ouro sobre noite: a cor passa do fundo para o fio */
 [data-theme=dark] :is([data-lit=gold],[data-lit=white]){--pano:#2b2213;--fio:#ecd9ae;--fio2:#dcb45c;--p-ink:#fbf1da;--p-soft:#d3c29a;--pl:var(--marfim);--pl-ink:var(--vinho);--pl-soft:#6b4a3a;--pl-fio:#a8741a;--art-flame:#f0c765}
+[data-theme=dark] [data-lit=gold]{--pano:#26241f;--galao:linear-gradient(#d9b35b 0 4px,#26241f 4px 6px,#c3c7ce 6px 9px,#26241f 9px 11px,#d9b35b 11px 12px,transparent 12px)}
 [data-theme=dark] [data-lit=silver]{--pano:#23262b;--fio:#d5d9e0;--fio2:#aeb6c2;--p-ink:#f2f3f5;--p-soft:#bfc4cc;--pl:var(--marfim);--pl-ink:var(--vinho);--pl-soft:#6b4a3a;--pl-fio:#a8741a}
-[data-theme=dark] [data-lit=whitem]{--pano:#14233d;--fio:#cfe0f8;--fio2:#8fb0dc;--p-ink:#f1f5fc;--p-soft:#b9cbe6;--pl:var(--marfim);--pl-ink:var(--vinho);--pl-soft:#6b4a3a;--pl-fio:#a8741a}
+[data-theme=dark] [data-lit=whitem]{--galao:linear-gradient(#d9b35b 0 3px,#14233d 3px 5px,#7fa6df 5px 9px,#14233d 9px 11px,#c3c7ce 11px 14px,transparent 14px);--pano:#14233d;--fio:#cfe0f8;--fio2:#e2bf6b;--p-ink:#f1f5fc;--p-soft:#b9cbe6;--pl:var(--marfim);--pl-ink:var(--vinho);--pl-soft:#6b4a3a;--pl-fio:#a8741a}
 [data-theme=dark] [data-lit=violet]{--pano:#2f1747}
 [data-theme=dark] [data-lit=red]{--pano:#640e10}
 
@@ -772,6 +776,10 @@ p.colp{margin:0 0 .7em;line-height:1.4}p.colp i.lsw{display:inline-block;width:1
 
 /* 2. frontal: o dia na sua cor; arte em fio ou pintura, no mesmo lugar */
 .frontal{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;margin:14px calc(var(--pad)*-1) 30px;padding:18px var(--pad) 20px;background:var(--pano);color:var(--p-ink)}
+:is(.frontal,.pano):is([data-lit=gold],[data-lit=whitem]){background:var(--galao),var(--pano)}
+.frontal:is([data-lit=gold],[data-lit=whitem]):is(*,:has(.fav)){padding-top:26px}.pano:is([data-lit=gold],[data-lit=whitem]){padding-top:34px}
+.frontal:not(.com-pintura):is([data-lit=gold],[data-lit=whitem]) :is(.fav,.imgb,.volta){translate:0 11px}
+@media (min-width:720px){.frontal:is([data-lit=gold],[data-lit=whitem]):is(*,:has(.fav)){padding-top:36px}}
 .frontal .data{align-self:end;padding-bottom:6px;line-height:1.2;color:var(--p-soft);font-size:var(--fs-base)}
 .frontal .data b{display:block;font-size:4.9rem;line-height:.86;font-weight:700;letter-spacing:-.03em;color:var(--p-ink);font-variant-numeric:lining-nums;margin:0 0 8px -3px}
 .frontal .data span{display:block}
@@ -1074,7 +1082,7 @@ h1:focus,.ohead .nm:focus{outline:none}
 .sobh button.chip.datec{min-height:44px;padding:4px 14px;background:color-mix(in srgb,var(--fio) 10%,transparent);border-color:color-mix(in srgb,var(--fio) 50%,transparent);color:var(--p-ink)}
 .sobh{padding-top:20px;padding-bottom:24px}
 .sobh button.chip.datec{align-self:flex-start;margin-top:14px}
-.pano[data-lit=whitem]{--pano:#dde8f7}[data-theme=dark] .pano[data-lit=whitem]{--pano:#16294a}.pano[data-lit=white]{--pano:#f5e9cc}[data-theme=dark] .pano[data-lit=white]{--pano:#2b2213}
+.pano[data-lit=white]{--pano:#f9f5ea}[data-theme=dark] .pano[data-lit=white]{--pano:#2b2213}
 .sobh~*{--lc:var(--red)}
 .sobh[data-lit=violet]~*{--lc:var(--il-roxo)}.sobh[data-lit=red]~*{--lc:var(--il-carmim)}.sobh[data-lit=whitem]~*{--lc:var(--il-azul)}.sobh:is([data-lit=gold],[data-lit=white])~*{--lc:var(--il-ouro)}.sobh[data-lit=green]~*{--lc:var(--il-verde)}.sobh[data-lit=black]~*{--lc:var(--il-cinza)}
 [data-theme=sepia] .sobh:is([data-lit=gold],[data-lit=white])~*{--lc:#80590f}
@@ -1100,7 +1108,7 @@ h1:focus,.ohead .nm:focus{outline:none}
 [data-theme=dark] .abre[data-ceu=evensong]{--c1:#2a1f4a;--c2:#562a48;--c3:#74402a;--luz:#b4602c}
 /* as estrelas das Completas */
 .abre[data-ceu=compline] .ceu::before{content:"";position:absolute;inset:0;opacity:.9;background:radial-gradient(circle at 22px 30px,#fff6d8 0 1.3px,transparent 1.9px) 0 0/164px 132px,radial-gradient(circle at 104px 18px,#fff 0 .9px,transparent 1.5px) 0 0/164px 132px,radial-gradient(circle at 74px 92px,#ffe9a8 0 1.6px,transparent 2.3px) 0 0/212px 176px,radial-gradient(circle at 140px 64px,#dfe6ff 0 1px,transparent 1.6px) 0 0/190px 118px;-webkit-mask:linear-gradient(#000 34%,transparent 50%);mask:linear-gradient(#000 34%,transparent 50%)}
-.abre .faixa{height:12px;border-bottom:2px solid var(--gold)}
+.abre .faixa{height:12px;border-bottom:2px solid var(--gold)}.abre:is([data-lit=gold],[data-lit=whitem]) .faixa{height:15px;border-bottom:0;background:var(--galao),var(--pano)}
 .abre h1{color:var(--a-ink)}.abre .grau{color:var(--a-soft)}
 .abre .sinal{width:84px;color:color-mix(in srgb,var(--a-ink) 84%,var(--il-carmim));--art-gold:#c07d12;--art-bg:transparent}
 .abre[data-ceu=compline] .sinal,[data-theme=dark] .abre .sinal{color:var(--ramo-ink);--art-gold:#f0c765;--art-flame:#f6cd70}
@@ -1122,11 +1130,12 @@ h1:focus,.ohead .nm:focus{outline:none}
 .calhd.pano .btn{min-width:44px;min-height:44px;background:color-mix(in srgb,var(--pano) 78%,transparent);border-color:color-mix(in srgb,var(--fio) 50%,transparent);color:var(--p-ink)}
 .calhd.pano .btn:hover{background:color-mix(in srgb,var(--fio) 20%,var(--pano))}
 .grid .d{--dk:var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--dk) var(--t1c,15%),var(--card)),color-mix(in srgb,var(--dk) var(--t2c,6%),var(--card)));border-color:color-mix(in srgb,var(--dk) 30%,var(--hair))}
-.grid .d[data-c=violet]{--dk:var(--c-violet)}.grid .d[data-c=red]{--dk:var(--c-red)}.grid .d[data-c=green]{--dk:var(--c-green)}.grid .d[data-c=rose]{--dk:var(--c-rose)}.grid .d[data-c=gold]{--dk:#d3a02c}.grid .d[data-c=silver]{--dk:#8f97a5}.grid .d[data-c=whitem]{--dk:var(--c-blue)}.grid .d[data-c=black]{--dk:var(--c-black)}.grid .d[data-c=white]{--dk:#cbb68a}
+.grid .d[data-c=violet]{--dk:var(--c-violet)}.grid .d[data-c=red]{--dk:var(--c-red)}.grid .d[data-c=green]{--dk:var(--c-green)}.grid .d[data-c=rose]{--dk:var(--c-rose)}.grid .d[data-c=gold]{--dk:#c9a86a}.grid .d[data-c=silver]{--dk:#8f97a5}.grid .d[data-c=whitem]{--dk:var(--c-blue)}.grid .d[data-c=black]{--dk:var(--c-black)}.grid .d[data-c=white]{--dk:#cbb68a}
 [data-theme=dark] .grid .d[data-c=violet]{--dk:#9a6cc8}[data-theme=dark] .grid .d[data-c=whitem]{--dk:#7f9ccc}[data-theme=dark] .grid .d[data-c=green]{--dk:#5da862}[data-theme=dark] .grid .d[data-c=red]{--dk:#e0564c}
 .grid .d .cb{left:0;right:0;top:0;height:5px;border-radius:8px 8px 0 0}
 .grid .d.dom{--t1c:26%;--t2c:13%;border-color:color-mix(in srgb,var(--dk) 48%,var(--hair))}
 .grid .d.fe{--t1c:32%;--t2c:15%;border-color:color-mix(in srgb,var(--dk) 58%,var(--hair))}
+.grid .d:is([data-c=gold],[data-c=whitem],[data-c=white]){--t1c:9%;--t2c:3%}
 .grid .d.sol{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 80%,transparent);border-color:var(--gold)}
 .grid .d .t{color:color-mix(in srgb,var(--ink) 82%,var(--card))}.grid .d.fe .t{color:var(--ink);font-weight:500}
 .grid .d.dom .n,.grid .wd.dom{color:var(--red)}
