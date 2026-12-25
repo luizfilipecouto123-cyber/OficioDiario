@@ -194,6 +194,8 @@ function nomeAqui() {
     : { santos: LX('Saints', 'Santos'), lib: t('Library'), search: t('Search'), cal: t('Calendar'), missa: LX('Mass readings', 'Leituras da Missa'), mart: LX('Martyrology', 'Martirológio'), med: LX('Meditation', 'Meditação'), int: LX('My intentions', 'Minhas intenções'), journal: LX('Journal', 'Diário'), me: LX('Profile', 'Perfil'), log: LX('Prayer log', 'Registro'), bprog: LX('The Bible in the Office', 'A Bíblia no Ofício'), contas: LX('The beads', 'As contas'), regra: LX('Rule of life', 'Regra de vida'), patrono: LX('Patron of the year', 'Patrono do ano'), padroeiro: LX('My patron saint', 'Meu santo padroeiro'), canto: LX('Chant', 'Canto'), catec: LX('Catechism', 'Catecismo'), start: LX('New here?', 'Novo aqui?') }[v]
     || H && H.textContent.trim() || LX('Back', 'Voltar');
 }
+// an address is text that anyone may write: only a day that exists is taken from it (1900 to 2199)
+const diaOK = x => { if (!/^(19|20|21)\d\d-\d\d-\d\d$/.test(x || '')) return false; const d = E.parse(x); return !isNaN(d) && E.iso(d) === x; };
 function route() {
   if (!E.D || !E.D.sanct) return;   // the address changed while the books were still coming: boot() calls again
   if (window.DWGrupo.rota(location.hash)) return;
@@ -202,29 +204,30 @@ function route() {
   const saio = AQUI; if (booted && TRILHA[AQUI]) { TRILHA[AQUI].nm = nomeAqui(); TRILHA[AQUI].y = window.scrollY; }
   const h = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean), fo = h[0] === 'dev' ? formOf(h) : null;
   if (fo) { location.replace('#/' + E.iso(today()) + '/' + fo); return; }
-  if (h[0] === 'cal') { state.view = 'cal'; state.cal = h[1] || E.iso(state.date).slice(0, 7); if (h[2]) state.date = E.parse(state.cal + '-' + h[2]); }
+  if (h[0] === 'cal') { state.view = 'cal'; state.cal = diaOK(h[1] + '-01') ? h[1] : E.iso(state.date || today()).slice(0, 7); if (diaOK(state.cal + '-' + h[2])) state.date = E.parse(state.cal + '-' + h[2]); }
   else if (h[0] === 'g') { const x = GS.x; state.view = !GS.on ? 'grupo' : x.ct ? 'contas' : 'office'; if (GS.on && !x.ct) { state.date = E.parse(x.d); state.office = x.off; state.hour = memI(x.form) >= 0 ? x.form : x.hr; state.form = memI(x.form) >= 0 ? null : x.form; } }
   else if (h[0] === 'text') { state.view = 'text'; state.text = h[1]; state.dirN = h[1] === 'directory' && /^\d+$/.test(h[2] || '') ? +h[2] : null; }
   else if (h[0] === 'hymns') { state.view = 'hymns'; state.hymn = h[1] ? decodeURIComponent(h[1]) : null; }
   else if (h[0] === 'start') { state.view = 'start'; }
   else if (h[0] === 'lib') { state.view = 'lib'; state.libSheet = h[1] || null; }
   else if (h[0] === 'me') { state.view = 'me'; }
-  else if (h[0] === 'med') { state.view = 'med'; state.medD = /^\d{4}-\d\d-\d\d$/.test(h[1] || '') ? h[1] : null; state.medK = state.medD ? null : h[1] || null; state.medI = h[2] != null ? +h[2] : 0; }
+  else if (h[0] === 'med') { state.view = 'med'; state.medD = diaOK(h[1]) ? h[1] : null; state.medK = state.medD ? null : h[1] || null; state.medI = h[2] != null ? +h[2] : 0; }
   else if (h[0] === 'bprog') { state.view = 'bprog'; }
   else if (h[0] === 'int') { state.view = 'int'; }
   else if (h[0] === 'contas' || h[0] === 'regra' || h[0] === 'patrono' || h[0] === 'padroeiro' || h[0] === 'canto' || h[0] === 'catec' || h[0] === 'santos') { state.view = h[0]; }
-  else if (h[0] === 'journal') { state.view = 'journal'; state.jd = /^\d{4}-\d\d-\d\d$/.test(h[1] || '') ? h[1] : null; }
+  else if (h[0] === 'journal') { state.view = 'journal'; state.jd = diaOK(h[1]) ? h[1] : null; }
   else if (h[0] === 'search') { state.view = 'search'; }
-  else if (h[0] === 'mart' || h[0] === 'missa') { state.view = h[0]; if (h[1] && /^\d{4}-\d\d-\d\d$/.test(h[1])) state.date = E.parse(h[1]); if (h[0] === 'missa' && /^(62|no)$/.test(h[2] || '')) UI.mass = h[2]; }
+  else if (h[0] === 'mart' || h[0] === 'missa') { state.view = h[0]; if (diaOK(h[1])) state.date = E.parse(h[1]); if (h[0] === 'missa' && /^(62|no)$/.test(h[2] || '')) UI.mass = h[2]; }
   else if (h[0] === 'log') { state.view = 'log'; state.lm = /^\d{4}-\d\d$/.test(h[1] || '') ? h[1] : null; }
   else if (h[0] === 'bib') { state.view = 'bib'; state.ref = decodeURIComponent(h.slice(1).join('/')); }
   else if (h[0] === 'sobre') { state.view = 'sobre'; state.sob = h[1] || null; if (h[2]) SOBTAB = h[2]; }
   else if (h[0] === 'dev') { state.view = 'dev'; state.dev = h[1] || null; state.devPart = h[2] != null ? +h[2] : null; state.devHour = /^(terce|sext|none)$/.test(h[3]) ? h[3] : null; }
   else {
     state.form = /^(familia|diurno)$/.test(h[h.length - 1]) ? h.pop() : null;
-    if (h[0] && /^\d{4}-\d\d-\d\d$/.test(h[0])) state.date = E.parse(h[0]); else if (!h[0]) state.date = state.date || today();
+    if (diaOK(h[0])) state.date = E.parse(h[0]); else if (!h[0]) state.date = state.date || today();
     state.view = h[1] ? 'office' : 'home'; state.office = h[1] || null; state.hour = h[2] || null;
   }
+  if (!state.date || isNaN(state.date)) state.date = today();
   let dir = 'none';
   if (booted && before.view === state.view) {
     if (state.view === 'cal' && before.cal !== state.cal) dir = state.cal > before.cal ? 'fwd' : 'back';
@@ -830,15 +833,15 @@ function readingRefresh() {
   RD.heads = visibleHeads(RD.root);
   const has = RD.heads.length >= 3;
   document.body.classList.toggle('has-toc', has);
-  $('#side').innerHTML = has ? `<nav class="toc2"><h4>${t('Contents')}</h4>${RD.heads.map((h, i) => `<a href="javascript:void 0" data-hi="${i}">${esc(h.textContent)}</a>`).join('')}</nav>` : '';
-  $$('#side [data-hi]').forEach(a => a.onclick = () => jumpTo(+a.dataset.hi));
+  $('#side').innerHTML = has ? `<nav class="toc2"><h4>${t('Contents')}</h4>${RD.heads.map((h, i) => `<a href="#" data-hi="${i}">${esc(h.textContent)}</a>`).join('')}</nav>` : '';
+  $$('#side [data-hi]').forEach(a => a.onclick = () => { jumpTo(+a.dataset.hi); return false; });
   onScroll();
 }
 function jumpTo(i) { const h = RD && RD.heads[i]; if (h) h.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); closeSheet(); }
 function openContents() {
   if (!RD || !RD.heads || !RD.heads.length) return;
   const cur = RD.cur || 0;
-  openSheet(t('Contents'), `<nav class="toc2">${RD.heads.map((h, i) => `<a href="javascript:void 0" data-hi="${i}" class="${i === cur ? 'on' : ''}">${esc(h.textContent)}</a>`).join('')}</nav>`, b => b.querySelectorAll('[data-hi]').forEach(a => a.onclick = () => jumpTo(+a.dataset.hi)));
+  openSheet(t('Contents'), `<nav class="toc2">${RD.heads.map((h, i) => `<a href="#" data-hi="${i}" class="${i === cur ? 'on' : ''}">${esc(h.textContent)}</a>`).join('')}</nav>`, b => b.querySelectorAll('[data-hi]').forEach(a => a.onclick = () => { jumpTo(+a.dataset.hi); return false; }));
 }
 let lastY = 0, ticking = false;
 function onScroll() {
@@ -1274,7 +1277,7 @@ function riqHTML(k, x = FEST.f[k]) { // x: another entry of the same form (the c
     (x.l ? `<h2 class="sec">${LX('To pray', 'Para rezar')}</h2>` + x.l.map(([h, pt, en]) => LNK(h, LX(en, pt))).join('') : '') +
     `<p class="note">${LX('The Office and the Mass of the day do not change. The prayers were translated here from the original.', 'O Ofício e a Missa do dia não mudam. As orações foram traduzidas aqui do original.')}</p><p class="srcp">${LX('References: ', 'Referências: ')}${esc(S.join('; '))}</p>`;
 }
-const sobHas = k => !!(k && SOB && SOB.pages[k]);
+const sobHas = k => !!(k && SOB && Object.hasOwn(SOB.pages, k));
 const sobLink = (k, html, cls) => sobHas(k) ? `<button class="sob ${cls || ''}" data-sob="${k}">${html}<span class="sobi" aria-hidden="true"></span></button>` : cls && /chip/.test(cls) ? `<span class="${cls}">${html}</span>` : html;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sob]'); if (!b) return; e.preventDefault(); e.stopPropagation(); location.hash = '#/sobre/' + b.dataset.sob; });
 const SOBRANK = { Solemnity: 'solenidade', Feast: 'festa', Memorial: 'memoria', 'Optional Memorial': 'memoria-facultativa', Feria: 'feria', Commemoration: 'comemoracao' };
@@ -1444,7 +1447,7 @@ function sobrePage() {
   const bind = () => { A.querySelector('[data-back]').onclick = bf; };
   bind();
   Promise.all([sobreLoad(), festLoad(), IMG.carrega()]).then(([I]) => {
-    const pg = I && I.pages[k];
+    const pg = I && Object.hasOwn(I.pages, k || '') && I.pages[k];
     if (!pg) { A.innerHTML = back + `<p class="note c">${P ? 'Página não encontrada.' : 'Page not found.'}</p>`; bind(); return; }
     return sobFile(pg.f).then(F => {
       if (state.view !== 'sobre' || state.sob !== k) return;
@@ -2898,7 +2901,7 @@ function medPage() {
     if (state.view !== 'med') return;
     if (!M) { A.innerHTML = `<p class="note c">${LX('The meditations could not be loaded.', 'Não foi possível carregar as meditações.')}</p>`; return; }
     let k, i, d = null;
-    if (state.medK && M.med[state.medK]) { k = state.medK; i = Math.min(Math.max(state.medI || 0, 0), M.med[k].length - 1); }
+    if (state.medK && Object.hasOwn(M.med, state.medK)) { k = state.medK; i = Math.min(Math.max(state.medI || 0, 0), M.med[k].length - 1); }
     else { d = state.medD ? E.parse(state.medD) : today(); const [kk, n] = medPick(d); k = kk; i = n % M.med[k].length; }
     const temG = d && guerDe(d), g = UI.v.med === 'guer' && temG, L = M.med[k], m = g || L[i], S = medSeason(M, k), [bl, bf] = voltaFrom() || backFrom(t('Today'), () => go(d || today()));
     state.medLog = d && !isToday(d) && d < today() ? E.iso(d) : E.iso(today());
