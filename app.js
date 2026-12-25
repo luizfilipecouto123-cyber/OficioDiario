@@ -27,7 +27,7 @@ const isPT = () => UI.lang === 'pt';
 const LX = (en, pt) => isPT() ? pt : en; // same name and meaning as in office.js
 const t = s => { const P = isPT() && D.pt && D.pt.app; return P && P[s] != null ? P[s] : s; }; // interface strings live in data/pt.json → app
 // English: the calendar of the Ordinariate in the United States. Português: the same calendar adapted to Brazil (CNBB)
-Object.assign(OPT, isPT() ? { region: 'BR', epiphany: 'sunday', ascension: 'sunday', corpus: 'thursday', optional: true } : { region: 'US', epiphany: 'sunday', ascension: 'thursday', corpus: 'sunday', optional: true });
+Object.assign(OPT, isPT() ? { region: 'BR', epiphany: 'sunday', ascension: 'sunday', corpus: 'thursday', optional: true } : { region: UI.pais === 'CA' ? 'CA' : 'US', epiphany: 'sunday', ascension: 'thursday', corpus: 'sunday', optional: true });
 const LOC = () => LX('en-US', 'pt-BR');
 const TMP = {}; // choices not remembered between days
 const MON = isPT() ? ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'] : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -1221,7 +1221,9 @@ function logPage() {
 // ---------- the pages "Sobre": saints, feasts, seasons, ranks and terms (data/sobre, built by tools/sobre_build.py) ----------
 // index.json loads after the first page (the days' saints, the pages' names); a page's text loads when it is opened
 let SOB = null;
-function sobreLoad() { return doLoad('sobre/index.json').then(x => { if (x) SOB = x; return SOB; }); }
+// a day of a page may be of Brazil alone (BR) or of every other calendar (!BR): the others are left out, once
+function soPais(x) { const br = OPT.region === 'BR'; Object.values(x.pages).forEach(p => { if (p.cv && p.cv.some(z => z[3])) p.cv = p.cv.filter(z => !z[3] || (z[3] === 'BR') === br); }); }
+function sobreLoad() { return doLoad('sobre/index.json').then(x => { if (x) { SOB = x; soPais(x); } return SOB; }); }
 // what the other traditions keep of a feast of the calendar (F.f, by page of Sobre), and their feasts it does not have (F.r): data/festas.json, by tools/festas_build.py
 let FEST = null;
 function festLoad() { return Promise.all([doLoad('festas.json'), COS.carrega()]).then(([x]) => { if (x) FEST = x; return FEST; }); }
@@ -1656,10 +1658,10 @@ function noYear(Y, NL) {
   for (let x = xmas; x <= D(12, 31); x = A(x, 1)) set(x, `CW01-Dec${x.getUTCDate()}`);
   set(wd(xmas) === 0 ? D(12, 30) : next(xmas, 0), 'CW01-HolyFamily');
   // the General Calendar: solemnities (moved when impeded), feasts (left out when impeded), memorials
-  const cal = NL.cal.filter(c => !c[5] || c[5] === OPT_REGION()).map(c => c.slice());
+  const cal = NL.cal.filter(c => !c[5] || (c[5] === '!BR' ? !BR : c[5] === OPT_REGION())).map(c => c.slice());
   // the memorials proper to Brazil, as the calendar of the Office has them (sanctorale.json)
   if (BR) E.D.sanct.forEach(s => { if (/^(Optional )?Memorial$/.test(s.rank) && (s.regions || []).includes('BR') && s.added) { const [m, d] = s.date.split('-').map(Number); if (!cal.some(c => c[0] === m && c[1] === d && c[5])) cal.push([m, d, s.rank === 'Memorial' ? 'Mem' : 'OpMem', s.title, '', 'BR']); } });
-  if (OPT_REGION() !== 'IN') cal.forEach(c => { if (c[3] === 'Our Lady of Guadalupe' && (BR || OPT_REGION() === 'US')) c[2] = 'Feast'; });
+  if (OPT_REGION() !== 'IN') cal.forEach(c => { if (c[3] === 'Our Lady of Guadalupe') c[2] = 'Feast'; });
   const moveBR = { 'Saints Peter and Paul, Apostles': [6, 28], 'Assumption of the Blessed Virgin Mary': [8, 15], 'All Saints': [11, 1] };
   const at = (m, d) => M[I(D(m, d))];
   for (const [m, d, type, name] of cal) {
@@ -1683,6 +1685,7 @@ function noYear(Y, NL) {
   return (NOY[key] = M);
 }
 const OPT_REGION = () => E.OPT.region || 'US';
+const noCal = (NL, n) => { const L = NL.cal.filter(c => c[3] === n); return L.find(c => c[5] === OPT_REGION() || c[5] === '!BR' && OPT_REGION() !== 'BR') || L[0]; };
 function noReadings(d, NL) {
   const Y = d.getUTCFullYear(), day = noYear(Y, NL)[E.iso(d)]; if (!day) return null;
   const code = day.code, R = NL.r, sun = 'ABC'[(Y - 1) % 3], adv = 'ABC'[Y % 3], ow = Y % 2 ? '1' : '2';
@@ -1705,7 +1708,7 @@ function noReadings(d, NL) {
 const ORD_EN = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first', 'Twenty-second', 'Twenty-third', 'Twenty-fourth', 'Twenty-fifth', 'Twenty-sixth', 'Twenty-seventh', 'Twenty-eighth', 'Twenty-ninth', 'Thirtieth', 'Thirty-first', 'Thirty-second', 'Thirty-third', 'Thirty-fourth'];
 const WDE = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 function noName(code, d, NL) {
-  const P = isPT(), c = NL.cal.find(x => x[3] === code); if (c) return P ? c[4] : c[3];
+  const P = isPT(), c = noCal(NL, code); if (c) return P ? c[4] : c[3];
   if (E.D.sanct.some(s => s.title === code)) return P ? E.ptTitle(code) : code;
   const F = { 'Nativity of the Lord': ['The Nativity of the Lord', 'Natal do Senhor'], 'CW01-HolyFamily': ['The Holy Family of Jesus, Mary and Joseph', 'Sagrada Família de Jesus, Maria e José'], 'CW02-0Sun': ['The Second Sunday after Christmas', '2º Domingo depois do Natal'],
     'CW03-Epiphany': ['The Epiphany of the Lord', 'Epifania do Senhor'], 'CW04-Baptism': ['The Baptism of the Lord', 'Batismo do Senhor'], 'LW00-3Wed': ['Ash Wednesday', 'Quarta-feira de Cinzas'],
@@ -1826,7 +1829,7 @@ const MISSAPG = [[/^(CW01-Dec25|Nativity)/, 'natal-do-senhor'], [/HolyFamily|^Ep
   [/^(EW01|Pasc0)-0/, 'domingo-de-pascoa'], [/^(EW01|Pasc0)/, 'oitava-da-pascoa'], [/^(EW07-Asc|Pasc5-4)/, 'ascensao-do-senhor'], [/^(EW08-Pent|Pasc7-0)/, 'domingo-de-pentecostes'], [/^Pasc7/, 'pentecostes-oitava'], [/^(EW07|Pasc6|Pasc5-[56])/, 'tempo-da-ascensao'], [/^(EW|Pasc)/, 'tempo-pascal'], [/^(CW|Nat|12-(2[6-9]|3))/, 'tempo-do-natal'], [/^Epi/, 'tempo-da-epifania']];
 function massPg(code, NL) {
   if (!SOB) return null;
-  const x = code.replace(/^(Tempora|Sancti)\//, ''), c = NL && NL.cal.find(y => y[3] === x), md = c ? String(c[0]).padStart(2, '0') + '-' + String(c[1]).padStart(2, '0') : /^\d\d-\d\d/.test(x) ? x.slice(0, 5) : null, cal = c ? 'no' : 'v62';
+  const x = code.replace(/^(Tempora|Sancti)\//, ''), c = NL && noCal(NL, x), md = c ? String(c[0]).padStart(2, '0') + '-' + String(c[1]).padStart(2, '0') : /^\d\d-\d\d/.test(x) ? x.slice(0, 5) : null, cal = c ? 'no' : 'v62';
   if (md) {
     const w = c ? NORM(c[3]).split(/\W+/).filter(y => y.length > 3) : [], n = y => { const m = NORM(y.n[1]); return w.filter(z => m.includes(z)).length; };
     const L = (SOB.days[md] || []).map(y => [y, y.c.find(z => z[0] === cal && (c || z[1] >= 1))]).filter(y => y[1] && sobHas(y[0].s)).sort((a, b) => c ? n(b[0]) - n(a[0]) : a[1][1] - b[1][1]);
@@ -3599,6 +3602,7 @@ function readingSheet() {
     <label class="tg"><span>${t('Justify the text')}<small>${t('Even margins, like the printed book')}</small></span><span class="sw ${UI.just ? 'on' : ''}" data-tg="just"></span></label>
     <h3 class="ajg">${t('The Office')}</h3>
     <div class="fld"><div class="fldl">${t('Officiant')}</div>${segHTML('lay', [[true, t('Lay Officiant')], [false, t('Priest or Deacon')]], OPT.lay, 'data-opt="1"')}</div>
+    ${isPT() ? '' : `<div class="fld"><div class="fldl">Calendar</div>${segHTML('pais', [['US', 'United States'], ['CA', 'Canada']], OPT.region, 'id="paisseg"')}<p class="note fldn">The Ordinariate of the Chair of Saint Peter, with the days proper to each country.</p></div>`}
     <div class="fld"><div class="fldl">${t('Psalter')}</div>${segHTML('psalter', [['lectionary', t('Seven-Week')], ['30day', t('Monthly')]], OPT.psalter, 'data-opt="1"')}</div>
     <div class="fld"><div class="fldl">${t('Office Hymn')}</div>${segHTML('hymns', [['festal', t('Feasts & Sundays')], ['always', t('Every day')]], OPT.hymns, 'data-opt="1"')}</div>
     <div class="fld"><div class="fldl">${LX('Saint of the day', 'Santo do dia')}</div>${segHTML('santo', [['uso', LX('Calendar in use', 'Calendário em uso')], ['62', '1962']], UI.santo === '62' ? '62' : 'uso', 'id="santoseg"')}<p class="note fldn">${LX('It changes only the saint shown. The Office stays the same.', 'Muda só o santo mostrado. O Ofício continua o mesmo.')}</p></div>
@@ -3614,6 +3618,7 @@ function readingSheet() {
     b.querySelectorAll('#lhseg button').forEach(x => x.onclick = () => { UI.lh = +x.dataset.v; save(); applyUI(); b.querySelectorAll('#lhseg button').forEach(y => y.classList.toggle('on', y === x)); thumb(b.querySelector('#lhseg')); });
     b.querySelectorAll('#silseg button').forEach(x => x.onclick = () => { if (x.classList.contains('on')) return; UI.sil = +x.dataset.v; save(); b.querySelectorAll('#silseg button').forEach(y => y.classList.toggle('on', y === x)); thumb(b.querySelector('#silseg')); $$('.silen').forEach(z => z.remove()); if (state.view === 'office') REG.silencio($('#officeText')); });
     b.querySelectorAll('#santoseg button').forEach(x => x.onclick = () => { if (x.classList.contains('on')) return; UI.santo = x.dataset.v; save(); b.querySelectorAll('#santoseg button').forEach(y => y.classList.toggle('on', y === x)); thumb(b.querySelector('#santoseg')); if (state.view === 'home') homeFill(state.date); else if (state.view === 'dev' && state.dev === 'santo') santoPage(); });
+    b.querySelectorAll('#paisseg button').forEach(x => x.onclick = () => { if (x.classList.contains('on')) return; UI.pais = OPT.region = x.dataset.v; save(); E.reset(); SIX = null; b.querySelectorAll('#paisseg button').forEach(y => y.classList.toggle('on', y === x)); thumb(b.querySelector('#paisseg')); const y = window.scrollY; viewFn(state.view)(); afterRender(); window.scrollTo(0, y); readingRefresh(); requestAnimationFrame(() => window.scrollTo(0, y)); toast('Calendar: ' + x.textContent); });
     b.querySelectorAll('[data-opt] button').forEach(x => x.onclick = () => {
       if (x.classList.contains('on')) return;
       let v = x.dataset.v; if (v === 'true') v = true; else if (v === 'false') v = false;
@@ -3665,7 +3670,7 @@ function panel() {
   ${ISAPP() ? '' : `<button class="ln appln" id="appBtn"><img src="icon-192.png" alt="" width="44" height="44"><span><b>${LX('Make it an app', 'Criar aplicativo')}</b><small>${LX('The Office on your home screen, with its icon', 'O Ofício na tela de início, com o seu ícone')}</small></span></button>`}
   ${SITE ? `<button class="ln" id="guaBtn">${SV.dl.replace(/16/g, '20')}<span>${LX('Keep for prayer without a connection', 'Guardar para rezar sem conexão')}</span></button>` : ''}
   <h3>${t('About')}</h3>
-  <p class="note">${LX('Calendar: the use of the Personal Ordinariate of the Chair of Saint Peter in the United States (Epiphany and Corpus Christi on Sunday, the Ascension on Thursday).', 'Calendário: o do Ordinariato Pessoal da Cátedra de São Pedro, adaptado ao Brasil segundo as normas da CNBB (a Epifania, a Ascensão, São Pedro e São Paulo, a Assunção e Todos os Santos passam para o domingo).')}</p>
+  <p class="note">${LX(`Calendar: the use of the Personal Ordinariate of the Chair of Saint Peter in ${OPT.region === 'CA' ? 'Canada' : 'the United States'} (Epiphany and Corpus Christi on Sunday, the Ascension on Thursday).`, 'Calendário: o do Ordinariato Pessoal da Cátedra de São Pedro, adaptado ao Brasil segundo as normas da CNBB (a Epifania, a Ascensão, São Pedro e São Paulo, a Assunção e Todos os Santos passam para o domingo).')}</p>
   <p class="note">${LX('Texts from <i>Divine Worship: Daily Office</i>, North American Edition (Newman House Press, 2020), with the publisher’s errata; Psalms from the Coverdale Psalter, Lessons from the Douay-Rheims Bible (Challoner).', 'Textos do <i>Divine Worship: Daily Office</i>, edição norte-americana (Newman House Press, 2020), com as erratas do editor; Salmos e Leituras na tradução do Pe. Antônio Pereira de Figueiredo.')} ${LX('Typefaces: Alegreya and Cinzel Decorative (SIL Open Font License). For personal use.', 'Tipos: Alegreya e Cinzel Decorative (SIL Open Font License). Para uso pessoal.')}</p>
   <h3>${LX('From the same house', 'Da mesma casa')}</h3>
   <button class="ln" id="sedesBtn">${DWArt.icon('chave', 20)}<span><b>Sedes · Sé Apostólica</b><small>${LX('A game: govern the Church as Pope (in Portuguese)', 'Jogo: governe a Igreja como Papa')}</small></span></button>`;
