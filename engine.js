@@ -6,7 +6,7 @@ const DAY = 864e5;
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const ORDN = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-First', 'Twenty-Second', 'Twenty-Third', 'Twenty-Fourth', 'Twenty-Fifth', 'Twenty-Sixth', 'Twenty-Seventh', 'Twenty-Eighth', 'Twenty-Ninth', 'Thirtieth'];
-const OPT = { region: 'US', epiphany: 'sunday', ascension: 'thursday', corpus: 'sunday', psalter: 'lectionary', optional: true, lay: true, suffrages: 'A', foreoffice: 'none', compline: true, complinePs: 'weekly', daytimeCollect: 'hour', hymns: 'festal' };
+const OPT = { region: 'US', epiphany: 'sunday', ascension: 'thursday', corpus: 'sunday', psalter: 'lectionary', optional: true, memN: 0, licoes: '2', spirit: 'ghost', lay: true, suffrages: 'A', foreoffice: 'none', compline: true, complinePs: 'weekly', daytimeCollect: 'hour', hymns: 'festal' };
 
 // ---------- dates ----------
 const mk = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
@@ -203,6 +203,8 @@ function transfers(start) {
       if (/ANNUNCIATION/.test(s.title) && t.holyweek || /ANNUNCIATION/.test(s.title) && t.octave) x = add(f.E, 8);
       if (/ST\. JOSEPH/.test(s.title) && t.holyweek) x = add(f.palm, -1);
       for (let g = 0; g < 30; g++, x = add(x, 1)) { const tx = temporal(x); if (tx.prec > 8 && !sanctOn(md(x)).some(z => z.prec <= 7) && !taken.has(iso(x))) break; }
+      // the closest day: when the Sacred Heart falls on 24 June, the Baptist is kept on the 23rd (Congregation for Divine Worship, for 2022)
+      if (s.date === '06-24' && iso(d) === iso(f.sacred)) { const y = add(d, -1), ty = temporal(y); if (ty.prec > 8 && !taken.has(iso(y))) x = y; }
       map[iso(d)] = 'out'; map[iso(x)] = s; taken.add(iso(x));
     }
   }
@@ -266,6 +268,8 @@ function celebration(d) {
   // the Immaculate Heart upon the memorial of a saint: that year either may be said (Congregation for Divine Worship, 8 December 1998). Our Lady's is given, and the saint's stands as the choice
   if (OPT.optional && best && best.moveable && best.date === '05-31' && t.prec > 10) { const s = cands.find(c => c !== best && c.prec === 10); if (s) best = Object.assign({}, s, { escolha: true }); }
   if (best && best.prec >= 12 && !OPT.optional) best = null;
+  // several optional memorials on one day: any of them may be chosen (Table of Liturgical Days, 12). OPT.memN tells which, in the order of the book; past the last there is none
+  if (best && best.prec >= 12 && OPT.memN) best = cands.filter(c => c.prec >= 12)[OPT.memN] || null;
   if (best) {
     const v = vence(best, t);
     if (v.sim) res.sanct = Object.assign({}, best, { prec: v.p });
@@ -284,6 +288,7 @@ function celebration(d) {
   res.hasFE = (t.sunday && !res.sanct) || res.prec <= 3 || (res.sanct && res.sanct.lordFeast && t.sunday) || (t.sunday && res.sanct && res.sanct.prec <= 5);
   if (t.ashwed || (t.triduum && t.w !== 4) || t.holyweek && t.w >= 1 && t.w <= 4) res.hasFE = t.sunday ? res.hasFE : false;
   if (t.w === 4 && t.triduum) res.hasFE = false;
+  if (res.sanct && /FAITHFUL DEPARTED/.test(res.sanct.title)) res.hasFE = false; // All Souls has Mattins and Evensong of its own day, and no First Evensong (Office of the Dead)
   return res;
 }
 function rankOfTemporal(t) { if (t.solemnity) return 'Solemnity'; if (t.feastLord) return 'Feast'; if (t.sunday) return 'Sunday'; if (t.ember) return 'Ember Day'; if (t.rogation) return 'Rogation Day'; if (t.prec <= 2) return t.triduum ? 'Triduum' : 'Privileged day'; return 'Feria'; }

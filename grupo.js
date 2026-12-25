@@ -159,10 +159,11 @@ function qrSVG(M, nome) {
 // the silence, one Latin for all, and what is asked here (private devotions; the Psalms by half-verses). The choices made in the text (UI.v, TMP) are read from the page: those that differ from what the page gives by itself.
 // The Rosary has a version of its own, the letter r: r<day 3>4<language 1><crown 1><mysteries 1><print of the text 4>-<check 4>. A page older than it says that the link is of a newer version.
 const VERSAO = '1', TERCO = 'r', COROA = 'rosario', MISTERIOS = ['gozosos', 'dolorosos', 'gloriosos', 'luminosos'], LINGUAS = ['pt', 'en'], DIA0 = Date.UTC(2000, 0, 1);
-const HORAS = [['morning', null], ['daytime', 'terce'], ['daytime', 'sext'], ['daytime', 'none'], ['evening', null], ['compline', null]], FORMAS = [null, 'familia', 'diurno', 'mem'];
-const AJUSTES = [['lang', ['pt', 'en']], ['psalter', ['lectionary', '30day']], ['lay', [true, false]], ['suffrages', ['A', 'B', 'C']], ['foreoffice', ['none', 'sentence', 'penitential', 'both']], ['compline', [true, false]],
+const HORAS = [['morning', null], ['daytime', 'terce'], ['daytime', 'sext'], ['daytime', 'none'], ['evening', null], ['compline', null]], FORMAS = [null, 'familia', 'diurno', 'mem', 'mem2', 'mem3'], MEM = /^mem[23]?$/;
+// a setting that comes later goes first in the list, its usual value first of all: the codes made before it read as they did
+const AJUSTES = [['pais', ['US', 'CA']], ['spirit', ['ghost', 'spirit']], ['licoes', ['2', '1']], ['lang', ['pt', 'en']], ['psalter', ['lectionary', '30day']], ['lay', [true, false]], ['suffrages', ['A', 'B', 'C']], ['foreoffice', ['none', 'sentence', 'penitential', 'both']], ['compline', [true, false]],
   ['complinePs', ['weekly', 'fixed']], ['daytimeCollect', ['hour', 'day']], ['hymns', ['festal', 'always']], ['mass', ['no', '62']], ['sil', [0, 1, 3, 5]], ['latim', [false, true]], ['priv', [false, true]], ['meio', [false, true]]];
-const DAUI = /^(lang|mass|sil|latim|priv|meio)$/, MAXN = 60;
+const DAUI = /^(pais|lang|mass|sil|latim|priv|meio)$/, MAXN = 60;
 const b36 = (n, w) => n.toString(36).padStart(w, '0').slice(-w);
 const soma = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) % 1679616; };   // 36^4
 const h4 = s => b36(soma(s), 4);
@@ -179,10 +180,10 @@ function escreverTerco(x) { const c = TERCO + b36((Date.parse(x.d) - DIA0) / 864
 // the code → the same, or {erro: 'lido'} (cut, changed, of another shape), or {erro: 'versao', d, off, hr, form} (made by a newer page). Nothing of it is ever written into the page
 function ler(c) {
   const nao = { erro: 'lido' };
-  if (typeof c !== 'string' || c.length > 700 || !/^[0-9a-z][0-9a-z]{3}[0-9a-n][0-9A-Za-z.]*-[0-9a-z]{4}$/.test(c)) return nao;
+  if (typeof c !== 'string' || c.length > 700 || !/^[0-9a-z][0-9a-z]{3}[0-9a-y][0-9A-Za-z.]*-[0-9a-z]{4}$/.test(c)) return nao;
   const corpo = c.slice(0, -5); if (h4(corpo) !== c.slice(-4)) return nao;
   const t = DIA0 + parseInt(c.slice(1, 4), 36) * 864e5, h = parseInt(c[4], 36), x = { d: iso(t), off: HORAS[h % 6][0], hr: HORAS[h % 6][1], form: FORMAS[h / 6 | 0] };
-  if (x.d < '2010' || x.d >= '2100' || x.form === 'diurno' && x.off !== 'daytime' || x.form === 'mem' && x.off === 'daytime') return nao;
+  if (x.d < '2010' || x.d >= '2100' || x.form === 'diurno' && x.off !== 'daytime' || MEM.test(x.form) && x.off === 'daytime') return nao;
   if (c[0] === TERCO) { const m = /^.{4}4([01])0([0-3])([0-9a-z]{4})$/.exec(corpo); return m ? { ct: 1, d: x.d, lang: LINGUAS[+m[1]], k: COROA, s: MISTERIOS[+m[2]], texto: m[3], esc: [], a: {} } : nao; }
   if (c[0] !== VERSAO) return c[0] > VERSAO ? { erro: 'versao', ...x } : nao;
   const m = /^.{5}([0-9a-z]{4})([0-9a-z]{4})((?:\.[0-9a-z]{4}[0-9A-Za-z]{1,10})*)$/.exec(corpo); if (!m) return nao;
@@ -202,11 +203,11 @@ function abrir(hash, OPT, UI) {
   S.on = true; S.M = new Map(x.esc.map(([k, v]) => [k, { v }])); UI.v = {};
   if (x.ct) { UI.lang = x.lang; return S; }   // the Rosary: its language, and nothing else
   AJUSTES.forEach(([k]) => { if (!DAUI.test(k)) OPT[k] = x.a[k]; });
-  UI.lang = x.a.lang; UI.mass = x.a.mass; UI.sil = x.a.sil; if (x.a.latim) UI.v.lang = 'la';
+  UI.pais = x.a.pais; UI.lang = x.a.lang; UI.mass = x.a.mass; UI.sil = x.a.sil; if (x.a.latim) UI.v.lang = 'la';
   return S;
 }
 // the reader's own preferences while he is in a group: what is of the eye (letter, theme, screen) is kept as he changes it; what is of the text is not touched
-const DOTEXTO = ['lang', 'v', 'mass', 'sil', 'hour'];
+const DOTEXTO = ['pais', 'lang', 'v', 'mass', 'sil', 'hour'];
 function guardar(store, UI) { const o = store.get('ui', {}); Object.keys(UI).forEach(k => { if (!DOTEXTO.includes(k)) o[k] = UI[k]; }); store.set('ui', o); }
 // the name of a choice: its key, with its number among those of the same key (the Lord's Prayer in Latin stands twice at Evensong with Compline)
 function nome(g) {
@@ -250,18 +251,18 @@ async function pronto(T, ms) { const a = Date.now(); while (T.isConnected && fal
 const Grupo = X => {
   const { E, $, esc, LX, SV, OPT, UI, state, OTITLE, FORMNM, openSheet, toast, fmtS, FRAMED } = X;
   const PARTES = () => [['oficiante', S.x.a.lay ? LX('Lay Officiant', 'Oficiante leigo') : LX('Priest or Deacon', 'Sacerdote ou diácono')], ['leitor', LX('Lector', 'Leitor')], ['coro1', LX('Choir 1', 'Coro 1')], ['coro2', LX('Choir 2', 'Coro 2')], ['povo', LX('People', 'Povo')]];
-  const titulo = x => `${OTITLE[x.hr || x.off]}${x.form && x.form !== 'mem' ? ' (' + FORMNM(x.form) + ')' : ''}, ${fmtS(E.parse(x.d))}`;
+  const titulo = x => `${OTITLE[x.hr || x.off]}${x.form && !MEM.test(x.form) ? ' (' + FORMNM(x.form) + ')' : ''}, ${fmtS(E.parse(x.d))}`;
   const propria = x => x.ct ? `#/contas/${x.k}/${x.s}` : `#/${x.d}/${x.off}${x.hr ? '/' + x.hr : ''}${x.form ? '/' + x.form : ''}`;
   const raiz = () => FRAMED || !/^https?:$/.test(location.protocol) ? 'https://xn--ofciododia-l8a.com.br/' : location.origin + location.pathname.replace(/index\.html$/, '');
   document.body.classList.toggle('emgrupo', S.on);
 
   // ---------- the sheet: the code to be read, the link to be sent ----------
   let PRIV = false, MEIO = false;
-  const deAgora = () => ({ d: E.iso(state().date), off: state().office, hr: state().office === 'daytime' ? state().curHour : null, form: state().hour === 'mem' ? 'mem' : state().form });
+  const deAgora = () => ({ d: E.iso(state().date), off: state().office, hr: state().office === 'daytime' ? state().curHour : null, form: MEM.test(state().hour) ? state().hour : state().form });
   async function codeDe(T) {
     if (S.on) return S.code;
     const V = [...T.querySelectorAll('.vg')].filter(g => /^la-/.test(g.dataset.k) && (PRIV || !g.closest('.pdv')) && !oculto(g, T)), latim = V.length > 0 && V.every(g => { const o = g.querySelector(':scope > .vo.on'); return o && o.dataset.v === 'la'; });
-    const ok = await pronto(T, 6000), a = { lang: UI.lang, mass: UI.mass === '62' && T.querySelector('.iog.in > .iob .massword') ? '62' : 'no', sil: +UI.sil || 0, latim, priv: PRIV, meio: MEIO };
+    const ok = await pronto(T, 6000), a = { lang: UI.lang, pais: UI.pais === 'CA' ? 'CA' : 'US', mass: UI.mass === '62' && T.querySelector('.iog.in > .iob .massword') ? '62' : 'no', sil: +UI.sil || 0, latim, priv: PRIV, meio: MEIO };
     AJUSTES.forEach(([k]) => { if (!(k in a)) a[k] = OPT[k]; });
     return escrever({ ...deAgora(), a, texto: ok ? h4(palavras(T, PRIV)) : '0000', esc: colher(T, OPT, PRIV, latim).slice(0, MAXN) });
   }

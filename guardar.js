@@ -23,8 +23,8 @@ window.DWGuardar = X => {
     const refs = r => String(r).split(/\s+or\s+/).forEach(y => livro(B.parse(y)));
     const ler = h => { for (const m of String(h).matchAll(/class="bib" data-k="(ps|les)" data-r="([^"]+)"/g)) m[1] === 'ps' ? livro({ book: 21 }) : refs(m[2].replace(/&amp;/g, '&')); for (const m of String(h).matchAll(/href="#\/bib\/([^"]+)"/g)) refs(decodeURIComponent(m[1])); };
     // the six Hours, of the day and of its optional memorial, and the shorter forms; the evening is of the feast that begins, when one begins
-    const horas = (o, F) => withOpt(o, () => F.forEach(([off, h, form]) => { const p = E.plan(d, off === 'daytime' ? 'morning' : off); p.office = off; p.form = form; ler(O.render(p, h)); }));
-    horas(false, HOURS); await pausa(); if (X.optMem(d)) horas(true, HOURS); if (E.D.dev) horas(false, FORMS); else falta.push('devotions.json');
+    const horas = (o, F, n) => withOpt(o, () => F.forEach(([off, h, form]) => { const p = E.plan(d, off === 'daytime' ? 'morning' : off); p.office = off; p.form = form; ler(O.render(p, h)); }), n);
+    horas(false, HOURS); await pausa(); X.optMems(d).forEach((_, i) => horas(true, HOURS, i)); if (E.D.dev) horas(false, FORMS); else falta.push('devotions.json');
     await pausa();
     // the Mass in both forms (with the Hour said with the Mass, which takes the readings of the day that begins), and the Martyrology
     for (const f of ['pt', 'en']) if (f === L || L === 'pt') t.set(`data/missa/${f}.json`, LX('Mass readings', 'Leituras da Missa'));
