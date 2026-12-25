@@ -1241,9 +1241,13 @@ function refsOf(d, all) {
   const cop = (y + 1) % 4 ? '09-11' : '09-12'; // the Coptic new year, a day later before a leap year
   const entre = ([a, b]) => a <= b ? md >= a && md <= b : md >= a || md <= b;   // from December into January
   const am = E.md(E.add(d, 1)), dw = d.getUTCDay(), fixa = w => bis && w.bis || w.md;   // a vigil on a Sunday was kept on the Saturday before
-  return FEST.r.filter(({ w, z }) => !(z && sil) && (w.vig ? dw !== 0 && fixa(w) === md || dw === 6 && fixa(w) === am : w.md ? (w.md === '09-11' && !z ? cop : w.md) === md : w.pascoa !== undefined ? [].concat(w.pascoa).includes(n) : w.entre ? d.getUTCDay() === w.sem && entre(w.entre) : d.getUTCDay() === 0 && entre(w.domEntre)))
+  const ort = E.diff(d, pascoaOrt(y));   // days from the Orthodox Easter, for what only the Orthodox keep
+  return FEST.r.filter(({ w, z, reg }) => !(z && sil) && !(reg === 'xBR' && OPT.region === 'BR') && (w.ort !== undefined ? w.ort === ort : w.cop ? (cop === '09-12' ? w.cop : w.md) === md : w.vig ? dw !== 0 && fixa(w) === md || dw === 6 && fixa(w) === am : w.md ? (w.md === '09-11' && !z ? cop : (bis && w.bis || w.md)) === md : w.pascoa !== undefined ? [].concat(w.pascoa).includes(n) : w.entre ? d.getUTCDay() === w.sem && entre(w.entre) : d.getUTCDay() === 0 && entre(w.domEntre)))
     .sort((a, b) => (a.z ? (a.h ? 4 - a.h : 0) + 1 : 0) - (b.z ? (b.h ? 4 - b.h : 0) + 1 : 0));
 }
+// the Easter of the Julian reckoning, by the civil calendar (Meeus; good from 1900 to 2099)
+function pascoaOrt(y) { const d = (19 * (y % 19) + 15) % 30, e = (2 * (y % 4) + 4 * (y % 7) - d + 34) % 7, n = d + e + 114; return E.add(E.mk(y, Math.floor(n / 31), n % 31 + 1), 13); }
+const refVida = r => r.s && sobHas(r.s) ? `<p><a class="riqv" href="#/sobre/${r.s}">${LX('Life of the saint', 'Ler a vida')}</a></p>` : '';
 const refQuem = r => r.h >= 2 ? FX(r.c) : (r.h ? LX('Formerly on this day', 'Antes, neste dia') : LX('Kept today', 'Hoje guardam')) + ' · ' + FX(r.c);
 function riqLine(d) {
   const k = divOf(d), x = k && FEST.f[k];
@@ -1252,8 +1256,8 @@ function riqLine(d) {
 }
 function refsHTML(d) {
   const L = refsOf(d); if (!L.length) return '';
-  if (L.length === 1) return L.map(r => `<details class="riqr"><summary><span><small>${esc(refQuem(r))}</small><b>${esc(FX(r.n))}</b></span></summary><p>${esc(FX(r.x))}</p></details>`).join('');
-  return `<details class="riqr"><summary><span><small>${LX('In other traditions and calendars', 'Em outras tradições e calendários')}</small><b>${LX(`${L.length} feasts on this day`, `${L.length} festas neste dia`)}</b></span></summary>${L.map(r => `<div class="riqi1"><small>${esc(refQuem(r))}</small><b>${esc(FX(r.n))}</b><p>${esc(FX(r.x))}</p></div>`).join('')}</details>`;
+  if (L.length === 1) return L.map(r => `<details class="riqr"><summary><span><small>${esc(refQuem(r))}</small><b>${esc(FX(r.n))}</b></span></summary><p>${esc(FX(r.x))}</p>${refVida(r)}</details>`).join('');
+  return `<details class="riqr"><summary><span><small>${LX('In other traditions and calendars', 'Em outras tradições e calendários')}</small><b>${LX(`${L.length} feasts on this day`, `${L.length} festas neste dia`)}</b></span></summary>${L.map(r => `<div class="riqi1"><small>${esc(refQuem(r))}</small><b>${esc(FX(r.n))}</b><p>${esc(FX(r.x))}</p>${refVida(r)}</div>`).join('')}</details>`;
 }
 function riqHTML(k, x = FEST.f[k]) { // x: another entry of the same form (the customs, costumes.js), with x.l the prayers the site already holds
   const S = [];
@@ -2227,6 +2231,8 @@ function devsFor(d) {
   if (!tt.triduum && !tt.octave && (w === 5 || md === 207)) out.push(['ocidente', 3]);
   if (tt.triduum && w === 5) out.push(['ocidente', 4]);
   if (md === 209) out.push(['oriente', 8]);
+  if (md === 926 || md === 1111) out.push(['oriente', 14]);   // Saint Nilus and Saint Bartholomew of Grottaferrata
+  if (md === 1207) out.push(['ocidente', 5]);   // Saint Ambrose: the light of evening at Milan
   if (md === 601) out.push(['oriente', 10]);
   if (md === 703) out.push(['oriente', 11]);
   if (md === 815 || md === 914) out.push(['oriente', 9]);
