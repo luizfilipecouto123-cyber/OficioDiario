@@ -1234,18 +1234,26 @@ function divOf(d) {
   if (!FEST || !SOB) return null; const n = E.diff(d, E.easter(d.getUTCFullYear())), md = E.md(d), k = Object.keys(NODIA).find(x => NODIA[x] === md || NODIA[x] === n);
   return k && FEST.f[k] && celKey(withOpt(false, () => E.plan(d, 'morning')).c, d) !== k ? k : null;
 }
-function refsOf(d) {
-  if (!FEST) return []; const md = E.md(d), n = E.diff(d, E.easter(d.getUTCFullYear()));
-  const cop = (d.getUTCFullYear() + 1) % 4 ? '09-11' : '09-12'; // the Coptic new year, a day later before a leap year
-  return FEST.r.filter(({ w }) => w.md ? (w.md === '09-11' ? cop : w.md) === md : w.pascoa !== undefined ? w.pascoa === n : d.getUTCDay() === 0 && md >= w.domEntre[0] && md <= w.domEntre[1]);
+// F.r also holds those written by tools/referencias_build.py (z): the traditions and the older Roman calendar, with h 1 a use of the past, 2 the older calendar, 3 the present or that of 1962.
+// By Rome's rule for lesser days they are silent on the Triduum, Easter Day and Christmas; "all" lists them even then
+function refsOf(d, all) {
+  if (!FEST) return []; const y = d.getUTCFullYear(), md = E.md(d), n = E.diff(d, E.easter(y)), sil = !all && (n >= -3 && n <= 0 || md === '12-25'), bis = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  const cop = (y + 1) % 4 ? '09-11' : '09-12'; // the Coptic new year, a day later before a leap year
+  const entre = ([a, b]) => a <= b ? md >= a && md <= b : md >= a || md <= b;   // from December into January
+  const am = E.md(E.add(d, 1)), dw = d.getUTCDay(), fixa = w => bis && w.bis || w.md;   // a vigil on a Sunday was kept on the Saturday before
+  return FEST.r.filter(({ w, z }) => !(z && sil) && (w.vig ? dw !== 0 && fixa(w) === md || dw === 6 && fixa(w) === am : w.md ? (w.md === '09-11' && !z ? cop : w.md) === md : w.pascoa !== undefined ? [].concat(w.pascoa).includes(n) : w.entre ? d.getUTCDay() === w.sem && entre(w.entre) : d.getUTCDay() === 0 && entre(w.domEntre)))
+    .sort((a, b) => (a.z ? (a.h ? 4 - a.h : 0) + 1 : 0) - (b.z ? (b.h ? 4 - b.h : 0) + 1 : 0));
 }
+const refQuem = r => r.h >= 2 ? FX(r.c) : (r.h ? LX('Formerly on this day', 'Antes, neste dia') : LX('Kept today', 'Hoje guardam')) + ' · ' + FX(r.c);
 function riqLine(d) {
   const k = divOf(d), x = k && FEST.f[k];
   return (x ? `<a class="riq" href="#/sobre/${k}/r"><span class="ic">${DWArt.icon('oriente', 28)}</span><span><small>${LX('In other traditions', 'Em outras tradições')}</small><b>${esc(FX(x.n))}</b><span>${esc(FX(x.m))}</span></span>${SV.arrow}</a>` : '') +
     refsHTML(d);
 }
 function refsHTML(d) {
-  return refsOf(d).map(r => `<details class="riqr"><summary><span><small>${LX('Kept today', 'Hoje guardam')} · ${esc(FX(r.c))}</small><b>${esc(FX(r.n))}</b></span></summary><p>${esc(FX(r.x))}</p></details>`).join('');
+  const L = refsOf(d); if (!L.length) return '';
+  if (L.length === 1) return L.map(r => `<details class="riqr"><summary><span><small>${esc(refQuem(r))}</small><b>${esc(FX(r.n))}</b></span></summary><p>${esc(FX(r.x))}</p></details>`).join('');
+  return `<details class="riqr"><summary><span><small>${LX('In other traditions and calendars', 'Em outras tradições e calendários')}</small><b>${LX(`${L.length} feasts on this day`, `${L.length} festas neste dia`)}</b></span></summary>${L.map(r => `<div class="riqi1"><small>${esc(refQuem(r))}</small><b>${esc(FX(r.n))}</b><p>${esc(FX(r.x))}</p></div>`).join('')}</details>`;
 }
 function riqHTML(k, x = FEST.f[k]) { // x: another entry of the same form (the customs, costumes.js), with x.l the prayers the site already holds
   const S = [];
@@ -1956,7 +1964,7 @@ function calFill() { const p = $('#calday'); if (p) { p.innerHTML = calPanel(sta
 const OTSVG = s => `<svg class="ot" width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="${LX('Other traditions', 'Outras tradições')}"><title>${LX('Other traditions', 'Outras tradições')}</title><path d="M8 1.5v13M5.6 4h4.8M3.8 7h8.4M5.6 10.4l4.8 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
 function calMarcas() {
   if (!FEST || !SOB) return; let n = 0;
-  $$('#grid [data-day]').forEach(b => { const d = E.parse(b.dataset.day), z = b.querySelector('.ic'); if (!z || !(divOf(d) || refsOf(d).length)) return; if (!b.classList.contains('out')) n++; if (!z.querySelector('.ot')) z.insertAdjacentHTML('beforeend', OTSVG(11)); });
+  $$('#grid [data-day]').forEach(b => { const d = E.parse(b.dataset.day), z = b.querySelector('.ic'); if (!z || !(divOf(d) || refsOf(d).some(r => !r.z))) return; if (!b.classList.contains('out')) n++; if (!z.querySelector('.ot')) z.insertAdjacentHTML('beforeend', OTSVG(11)); });
   const l = $('#otleg'); if (l) l.hidden = !n;
 }
 function calendar() {
@@ -3070,11 +3078,11 @@ function tradSheet() {
     const row = (h, n, s) => `<button class="lnk" data-gt="${h}"><span>${esc(n)}<small>${esc(s)}</small></span>${SV.arrow}</button>`;
     for (let i = 0; i < 366; i++) {
       const d = E.add(d0, i);
-      refsOf(d).forEach(r => { if (!R.some(z => z.id === r.id)) R.push({ id: r.id, o: row('#/' + E.iso(d), FX(r.n), fmtS(d) + ' · ' + FX(r.c)) }); });
+      refsOf(d, 1).forEach(r => { if (!R.some(z => z.id === r.id)) R.push({ id: r.id, m: E.iso(d).slice(0, 7), o: row('#/' + E.iso(d), FX(r.n), fmtS(d) + ' · ' + FX(r.c)) }); });
       const k = COS.chave(d); if (k && !C.some(z => z.id === k)) C.push({ id: k, o: row(`#/sobre/${k}/r`, COS.nome(k), fmtS(d)) });
     }
     Object.keys(FEST.f).forEach(k => { if (sobHas(k)) F.push(row(`#/sobre/${k}/r`, FX(FEST.f[k].n), FX(FEST.f[k].m))); });
-    openSheet(LX('Feasts and customs', 'Festas e costumes'), `<div class="trl"><div class="bslbl">${LX('Customs of the days', 'Costumes dos dias')}</div>${C.map(z => z.o).join('')}<div class="bslbl">${LX('Feasts this calendar does not have', 'Festas que este calendário não tem')}</div>${R.map(z => z.o).join('')}<div class="bslbl">${LX('The same feasts, in other Churches', 'As mesmas festas, em outras Igrejas')}</div>${F.join('')}</div>`,
+    openSheet(LX('Feasts and customs', 'Festas e costumes'), `<div class="trl"><div class="bslbl">${LX('Customs of the days', 'Costumes dos dias')}</div>${C.map(z => z.o).join('')}<div class="bslbl">${LX('Feasts this calendar does not have', 'Festas que este calendário não tem')}</div>${[...new Set(R.map(z => z.m))].map((m, i) => { const L = R.filter(z => z.m === m); return `<details class="trm"${i ? '' : ' open'}><summary><b>${MON[+m.slice(5) - 1]} ${m.slice(0, 4)}</b><small>${L.length}</small></summary>${L.map(z => z.o).join('')}</details>`; }).join('')}<div class="bslbl">${LX('The same feasts, in other Churches', 'As mesmas festas, em outras Igrejas')}</div>${F.join('')}</div>`,
       b => b.querySelectorAll('[data-gt]').forEach(x => x.onclick = () => { closeSheet(); location.hash = x.dataset.gt; }));
   });
 }
@@ -3162,7 +3170,7 @@ const ALSO = [[/^#\/dev\/oratorio/, 'altar em casa altar doméstico oratorio can
 // a word with one letter wrong, missing or too many still finds what was meant, when nothing answers it exactly
 function near(a, b) { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; } } return e + (a.length - i) + (b.length - j) <= 1; }
 function searchIndex() {
-  const td = today(), key = UI.lang + E.iso(td) + (SOB ? 's' : '') + (E.D.dev ? 'd' : '');
+  const td = today(), key = UI.lang + E.iso(td) + (SOB ? 's' : '') + (E.D.dev ? 'd' : '') + (FEST ? 'f' : '');
   if (SIX && SIX.key === key) return SIX.items;
   const I = [], seenT = new Set();
   const add = (c, ti, sub, h, more, seek, w) => { ti = String(ti || '').replace(/\s+/g, ' ').trim(); if (!ti) return; if (ti === ti.toLowerCase()) ti = ti[0].toUpperCase() + ti.slice(1); more = String(more || '') + ' ' + ti.replace(/\bSts?\.\s/g, m => m[2] === 's' ? 'Saints ' : 'Saint '); I.push({ c, t: ti, s: sub || '', h, seek: seek || null, w: w || 0, n: I.length, x: NORM(ti + ' ' + (sub || '') + ' ' + (more || '')), tt: NORM(ti) }); };
@@ -3279,6 +3287,8 @@ function searchIndex() {
     const L = isPT() ? 0 : 1, ds = (pg.cv || []).map(c => c[0]).filter((x, i, a) => a.indexOf(x) === i);
     add('sobre', pg.n[L], [pg.e[L], ds.map(PDAY).join(', ')].filter(Boolean).join(' · ') || pg.m[L], '#/sobre/' + k, `${pg.n[1 - L]} ${pg.e[1 - L]} ${ds.map(x => `${+x.slice(3)}/${+x.slice(0, 2)}`).join(' ')} ${FEST && FEST.f[k] ? FEST.f[k].n.join(' ') : ''}`, null, pg.k === 'saint' ? 1 : 2);
   });
+  // the feasts of the other traditions and of the older calendar, each to its next day
+  if (FEST) { const visto = new Set(); for (let i = 0; i < 366; i++) { const d = E.add(td, i); refsOf(d, 1).forEach(r => { if (visto.has(r.id)) return; visto.add(r.id); add('sobre', FX(r.n), fmtS(d) + ' · ' + FX(r.c), '#/' + E.iso(d), r.n.concat(r.c).join(' '), null, 0); }); } }
   SIX = { key, items: I };
   return I;
 }
@@ -3342,7 +3352,7 @@ function searchPage() {
   A.innerHTML = `${PANO('petroleo', 'epifania')}<div class="nm">${t('Search')}</div><div class="rk">${LX('Hours, feasts, prayers, devotions, hymns, Psalms and the Bible', 'Horas, festas, orações, devoções, hinos, Salmos e a Bíblia')}</div></div>` +
     `<div class="hsearch ${state.sq ? 'has' : ''}"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="${esc(LX('Search: Te Deum, Saint Andrew, Ps 23, John 3:16, 25/12…', 'Buscar: Te Deum, Santo André, Sl 22, Jo 3,16, 25/12…'))}" value="${esc(state.sq || '')}" aria-label="${esc(t('Search'))}"><button class="clr" aria-label="${esc(LX('Clear', 'Limpar'))}">${SV.x}</button></div>` +
     `<div class="scats" id="scats" role="tablist"></div><div id="sresp" aria-live="polite"></div><div id="sres" aria-live="polite"></div>`;
-  const I = searchIndex(), cats = SCATS();
+  let I = searchIndex(); const cats = SCATS();
   const draw = SDRAW = () => {
     const q = (state.sq || '').trim(), all = NORM(q).split(' ').filter(Boolean), big = all.filter(x => !/^(d[aeo]s?|[aeo]s?|em|n[ao]s?|of|the|to|in)$/.test(x)), toks = big.length ? big : all, cat = state.scat;
     let R = [];
@@ -3386,6 +3396,7 @@ function searchPage() {
   inp.onkeydown = e => { if (e.key === 'Enter') { const a = $('#sres a.srow'); if (a) { a.click(); } } };
   A.querySelector('.clr').onclick = () => { state.sq = ''; state.scat = 'all'; inp.value = ''; draw(); inp.focus(); };
   draw();
+  if (!FEST || !SOB) Promise.all([sobreLoad(), festLoad()]).then(([a, b]) => { if (a && b && state.view === 'search' && inp.isConnected) { I = searchIndex(); draw(); } });
   if (!matchMedia('(pointer:coarse)').matches || !state.sq) setTimeout(() => inp.focus({ preventScroll: true }), 60);
 }
 // find a part of a text the search pointed to: open it if it is shut, and bring it into view
