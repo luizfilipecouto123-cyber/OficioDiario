@@ -367,7 +367,7 @@ const OTITLE = new Proxy(OTITLE_EN, { get: (o, k) => k in o ? t(o[k]) : undefine
 // ---------- one table for the whole site: each subject has its colour of illumination (--il-*, by data-cor) and its sign (DWArt.icon) ----------
 const ASSUNTO = Object.fromEntries(Object.entries({
   carmim: { psalter: 'salterio', psalterio: 'salterio', horas: 'angelus', diurnum: 'livro', offices: 'livro', christ: 'cristo', spirit: 'chama', start: 'comecar' },
-  vinho: { mart: 'martirologio', santo: 'santo', santos: 'santo', saints: 'santo', auxiliadores: 'santo', passion: 'paixao', viasacra: 'paixao', brigida: 'paixao', tenebrae: 'meditacao', 'tenebrae-wed': 'meditacao' },
+  vinho: { mart: 'martirologio', santo: 'santo', santos: 'santo', saints: 'santo', auxiliadores: 'santo', passion: 'paixao', viasacra: 'paixao', brigida: 'paixao', ocidente: 'paixao', tenebrae: 'meditacao', 'tenebrae-wed': 'meditacao' },
   azul: { cores: 'calendario', anthems: 'lirio', mary: 'lirio', lady: 'lirio', rosario: 'rosario', 'sarum-rosary': 'rosario', chaplet: 'rosario', dominicana: 'rosario', beads: 'rosario', contas: 'rosario' },
   noite: { med: 'meditacao', night: 'lua', completas: 'lua' },
   ouro: { novenas: 'novena', hymns: 'hinos', canto: 'hinos', morning: 'sol', trinity: 'trindade', tradicoes: 'comecar', 'easter-evening': 'sol', meses: 'calendario', months: 'calendario', dia: 'calendario' },
@@ -1217,7 +1217,7 @@ function sobreLoad() { return doLoad('sobre/index.json').then(x => { if (x) SOB 
 // what the other traditions keep of a feast of the calendar (F.f, by page of Sobre), and their feasts it does not have (F.r): data/festas.json, by tools/festas_build.py
 let FEST = null;
 function festLoad() { return Promise.all([doLoad('festas.json'), COS.carrega()]).then(([x]) => { if (x) FEST = x; return FEST; }); }
-const IGNM = { bizantina: ['Byzantine tradition', 'Tradição bizantina'], siriaca: ['Syriac Church', 'Igreja siríaca'], maronita: ['Maronite Church', 'Igreja maronita'], copta: ['Coptic Church', 'Igreja copta'], armenia: ['Armenian Church', 'Igreja armênia'], assiria: ['Assyrian and Chaldean Churches', 'Igrejas assíria e caldeia'], etiope: ['Ethiopian Church', 'Igreja etíope'], ambrosiana: ['Ambrosian rite', 'Rito ambrosiano'], mocarabe: ['Hispano-Mozarabic rite', 'Rito hispano-moçárabe'], inglesa: ['English tradition', 'Tradição inglesa'], latina: ['Latin Church', 'Igreja latina'], portuguesa: ['Portuguese tradition', 'Tradição portuguesa'] };
+const IGNM = { estrigonia: ['Esztergom, in Hungary', 'Esztergom, na Hungria'], bizantina: ['Byzantine tradition', 'Tradição bizantina'], siriaca: ['Syriac Church', 'Igreja siríaca'], maronita: ['Maronite Church', 'Igreja maronita'], copta: ['Coptic Church', 'Igreja copta'], armenia: ['Armenian Church', 'Igreja armênia'], assiria: ['Assyrian and Chaldean Churches', 'Igrejas assíria e caldeia'], etiope: ['Ethiopian Church', 'Igreja etíope'], ambrosiana: ['Ambrosian rite', 'Rito ambrosiano'], mocarabe: ['Hispano-Mozarabic rite', 'Rito hispano-moçárabe'], inglesa: ['English tradition', 'Tradição inglesa'], latina: ['Latin Church', 'Igreja latina'], portuguesa: ['Portuguese tradition', 'Tradição portuguesa'] };
 const FX = a => a[isPT() ? 0 : 1];
 // under the feast of the day the other traditions stand only when they part from the Latin day (the user's rule): a feast it does not have (refsOf),
 // or one it keeps on another date, which the East keeps today. What they keep of a feast of the same day is in the tab of its page
@@ -2123,7 +2123,7 @@ function opDays(d) {
   return out;
 }
 // the devotions of the day in four kinds, each with its own colour and sign
-const DEVKIND = { dominicana: 0, metodo: 4, tradicoes: 0, rosario: 3, ladainhas: 2, oriente: 1, copta: 1, novenas: 0, 'tenebrae-wed': 1, tenebrae: 1, 'easter-evening': 1, ember: 1, lent: 1, viasacra: 1, horas: 1, advent: 1, oracoes: 2, eucaristia: 4, meses: 2, brigida: 4, psalterio: 4, auxiliadores: 5, week: 2, lady: 3, 'sarum-rosary': 3, chaplet: 3, family: 4, diurnum: 4, completas: 4 };
+const DEVKIND = { dominicana: 0, metodo: 4, tradicoes: 0, rosario: 3, ladainhas: 2, ocidente: 1, oriente: 1, copta: 1, novenas: 0, 'tenebrae-wed': 1, tenebrae: 1, 'easter-evening': 1, ember: 1, lent: 1, viasacra: 1, horas: 1, advent: 1, oracoes: 2, eucaristia: 4, meses: 2, brigida: 4, psalterio: 4, auxiliadores: 5, week: 2, lady: 3, 'sarum-rosary': 3, chaplet: 3, family: 4, diurnum: 4, completas: 4 };
 const devGroup = k => DEVKIND[k] != null ? DEVKIND[k] : 5;
 // the mysteries of the Rosary for a day (the parts of 'rosario': 0 joyful, 1 sorrowful, 2 glorious, 3 luminous). By the week, the Sundays by the season, as the custom is; or, when the reader chooses it
 // (UI.terco 'tempo'), every day by the feast and the season: Advent to Candlemas joyful, Lent sorrowful, Eastertide glorious; in the rest of the year the week goes on
@@ -2203,6 +2203,13 @@ function devsFor(d) {
   if (md === 808) out.push(['auxiliadores', 1]);
   // the Eastern Churches on their days: St Maron (9 February), the Holy Family's entry into Egypt kept by the Copts (1 June),
   // St Thomas, apostle of the East (3 July), the Armenian Dormition (15 August) and Exaltation of the Cross (14 September)
+  // the traditions of the West on their days (tools/ocidente_build.py): the Via Matris on 15 September, on the Friday of Passion Week and with the Seven Founders (17 February); Saint Benedict; Saint Francis;
+  // the Five Wounds of the Portuguese calendar on Fridays and on 7 February, but not on Good Friday, which has the chant of Benevento
+  if (md === 915 || md === 217 || w === 5 && tt.passiontide && !tt.holyweek && !tt.triduum) out.push(['ocidente', 0]);
+  if (md === 321 || md === 711) out.push(['ocidente', 1]);
+  if (md === 1004 || md === 917) out.push(['ocidente', 2]);
+  if (!tt.triduum && !tt.octave && (w === 5 || md === 207)) out.push(['ocidente', 3]);
+  if (tt.triduum && w === 5) out.push(['ocidente', 4]);
   if (md === 209) out.push(['oriente', 8]);
   if (md === 601) out.push(['oriente', 10]);
   if (md === 703) out.push(['oriente', 11]);
@@ -2309,7 +2316,7 @@ function serieHTML(pi) {
   return `<div class="serie">${LX(`Today: ${n} of ${len}`, `Hoje: ${n}.º de ${len}`)}${dots(n, len)}</div>`;
 }
 // by kind, not by tradition: where a text comes from is told in its own heading and notes
-const DEVLIB = [['Shorter Offices', 'Ofícios breves', ['family', 'diurnum', 'lady', 'completas']], ['Rosaries and Chaplets', 'Rosários e coroinhas', ['rosario', 'sarum-rosary', 'chaplet', 'saomiguel']], ['Prayers and Litanies', 'Orações e ladainhas', ['oracoes', 'exame', 'eucaristia', 'horas', 'ladainhas', 'psalterio', 'brigida', 'auxiliadores', 'oriente', 'copta']], ['Through the Year', 'Ao longo do ano', ['meses', 'tradicoes', 'dominicana', 'novenas', 'week', 'advent', 'lent', 'viasacra', 'ember']], ['Holy Week & Easter', 'Semana Santa e Páscoa', ['tenebrae-wed', 'tenebrae', 'easter-evening']]];
+const DEVLIB = [['Shorter Offices', 'Ofícios breves', ['family', 'diurnum', 'lady', 'completas']], ['Rosaries and Chaplets', 'Rosários e coroinhas', ['rosario', 'sarum-rosary', 'chaplet', 'saomiguel']], ['Prayers and Litanies', 'Orações e ladainhas', ['oracoes', 'exame', 'eucaristia', 'horas', 'ladainhas', 'psalterio', 'brigida', 'auxiliadores', 'ocidente', 'oriente', 'copta']], ['Through the Year', 'Ao longo do ano', ['meses', 'tradicoes', 'dominicana', 'novenas', 'week', 'advent', 'lent', 'viasacra', 'ember']], ['Holy Week & Easter', 'Semana Santa e Páscoa', ['tenebrae-wed', 'tenebrae', 'easter-evening']]];
 const DEVSUB = () => LX('Shorter offices, rosaries and chaplets, prayers, litanies, the Jesus Psalter, the Way of the Cross, novenas, the months and the customs of the year', 'Ofícios breves, rosários e coroinhas, orações, ladainhas, o Saltério de Jesus, a Via Sacra, novenas, os meses e as tradições do ano');
 // the Method (devotion 'metodo', built by tools/metodo.py): each moment of the day as a card with its steps in order;
 // the card opens the whole sequence, a step opens it at that step; the moment of the hour comes first
