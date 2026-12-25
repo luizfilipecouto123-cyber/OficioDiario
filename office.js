@@ -569,9 +569,11 @@ function prayers(off, p, X) {
   o += SEC('Thanksgiving & Conclusion', 'conclusion') + rng(off, X.thanks[0], X.thanks[1]);
   { const sv = EASTER; EASTER = OCTAVE || /Pentecost/.test(t.name); o += rng(off, X.concl[0], X.concl[1]); EASTER = sv; }
   // Directory 25 and the Litany's rubric: after the Creed the Litany may replace the Prayers, the General Thanksgiving, and the Conclusion,
-  // especially in Advent and Lent and on Rogation Days (and, by Prayer Book custom, on Wednesdays and Fridays at Morning Prayer)
+  // especially in Advent and Lent and on Rogation Days (and, by Prayer Book custom, on Wednesdays and Fridays at Morning Prayer).
+  // It is permitted, not ordered: on those days a rubric points to it, and the choice stands just below (the owner's decision, 25 December 2026)
   const lit = t.rogation || (off === 'morning' && (t.season === 'Advent' || t.lent || t.passiontide) && (t.w === 3 || t.w === 5));
-  return VG('litany', lit ? 'litany' : 'prayers', [['prayers', 'The Prayers', SEC('The Prayers', 'prayers') + o], ['litany', 'The Litany', SEC('The Litany', 'litany') + litanyHTML(p, true)]], true);
+  const conv = lit ? `<p class="rub">${LX('By custom the Litany is fitting today. Said here, it takes the place of the Prayers, the General Thanksgiving and the Conclusion.', 'Hoje, por costume, convém a Ladainha. Dita aqui, ela substitui as Orações, a Ação de Graças Geral e a Conclusão.')}${dirN(25)}</p>` : '';
+  return conv + VG('litany', 'prayers', [['prayers', 'The Prayers', SEC('The Prayers', 'prayers') + o], ['litany', 'The Litany', SEC('The Litany', 'litany') + litanyHTML(p, true)]], true);
 }
 function litanyHTML(p, inOffice) {
   const L = 'litany', t = p ? p.cel.t : {};

@@ -69,7 +69,7 @@ async function load() {
   E.init(data); E.D.pt = data.pt || null; devReady(data.dev);
   E.reset(); if (window.DWOffice) window.DWOffice.resetPT();
   if (!window.__DATA) { try { const j = await fetch('data/imagens.json').then(r => r.json()); IMGS = Array.isArray(j) ? j : []; if (IMGS.length) await sobreLoad(); } catch (e) {} } // a painting is chosen by the page of the feast
-  applyUI(); staticText(); route();
+  applyUI(); staticText(); primeiraVez(); route();
   Promise.all([sobreLoad(), IMG.carrega()]).then(([I]) => { if (I && state.view === 'home') homeFill(state.date); return festLoad(); }).then(F => { if (F && SOB && state.view === 'home') homeFill(state.date); if (state.view === 'cal') calFill(); });
   if (DEVLATE) DEVLATE.then(v => {
     devReady(v); DEVLATE = null;
@@ -83,7 +83,7 @@ async function load() {
 function staticText() {
   document.documentElement.lang = LX('en', 'pt-BR');
   const S = (sel, en) => { const el = $(sel); if (el) el.textContent = t(en); };
-  [['home', 'Today'], ['cal', 'Calendar'], ['lib', 'Library'], ['search', 'Search'], ['start', 'Start here']].forEach(([k, en]) => { const a = $(`#hnav a[data-tab=${k}]`); if (a) a.textContent = t(en); });
+  [['home', 'Today'], ['cal', 'Calendar'], ['lib', 'Library'], ['search', 'Search'], ['start', LX('New here?', 'Novo aqui?')]].forEach(([k, en]) => { const a = $(`#hnav a[data-tab=${k}]`); if (a) a.textContent = t(en); });
   $$('#tabbar button').forEach(b => { const lbl = { home: 'Today', cal: 'Calendar', lib: 'Library', search: 'Search', more: 'More' }[b.dataset.tab]; const n = [...b.childNodes].find(x => x.nodeType === 3); if (n) n.textContent = t(lbl); });
   S('.brand .bt', 'Daily Office');
   document.title = LX('Daily Office · Divine Worship (NAE)', 'Ofício Divino · Divine Worship (NAE)');
@@ -191,7 +191,7 @@ function nomeAqui() {
   const v = state.view, dv = k => E.D.dev && E.D.dev.dev[k], H = $('#app .ohead .nm');
   return v === 'home' ? isToday(state.date) ? t('Today') : fmtS(state.date) : v === 'office' ? OTITLE[state.curHour || state.office] : v === 'text' ? TEXTTITLES()[state.text]
     : v === 'dev' && state.dev && dv(state.dev) ? DX(dv(state.dev).title) : v === 'dev' ? state.dev === 'santo' ? LX('Saint of the day', 'Santo do dia') : LX('Prayer Book', 'Devocionário')
-    : { santos: LX('Saints', 'Santos'), lib: t('Library'), search: t('Search'), cal: t('Calendar'), missa: LX('Mass readings', 'Leituras da Missa'), mart: LX('Martyrology', 'Martirológio'), med: LX('Meditation', 'Meditação'), int: LX('My intentions', 'Minhas intenções'), journal: LX('Journal', 'Diário'), me: LX('Profile', 'Perfil'), log: LX('Prayer log', 'Registro'), bprog: LX('The Bible in the Office', 'A Bíblia no Ofício'), contas: LX('The beads', 'As contas'), regra: LX('Rule of life', 'Regra de vida'), patrono: LX('Patron of the year', 'Patrono do ano'), canto: LX('Chant', 'Canto'), catec: LX('Catechism', 'Catecismo'), start: t('Start here') }[v]
+    : { santos: LX('Saints', 'Santos'), lib: t('Library'), search: t('Search'), cal: t('Calendar'), missa: LX('Mass readings', 'Leituras da Missa'), mart: LX('Martyrology', 'Martirológio'), med: LX('Meditation', 'Meditação'), int: LX('My intentions', 'Minhas intenções'), journal: LX('Journal', 'Diário'), me: LX('Profile', 'Perfil'), log: LX('Prayer log', 'Registro'), bprog: LX('The Bible in the Office', 'A Bíblia no Ofício'), contas: LX('The beads', 'As contas'), regra: LX('Rule of life', 'Regra de vida'), patrono: LX('Patron of the year', 'Patrono do ano'), padroeiro: LX('My patron saint', 'Meu santo padroeiro'), canto: LX('Chant', 'Canto'), catec: LX('Catechism', 'Catecismo'), start: LX('New here?', 'Novo aqui?') }[v]
     || H && H.textContent.trim() || LX('Back', 'Voltar');
 }
 function route() {
@@ -212,7 +212,7 @@ function route() {
   else if (h[0] === 'med') { state.view = 'med'; state.medD = /^\d{4}-\d\d-\d\d$/.test(h[1] || '') ? h[1] : null; state.medK = state.medD ? null : h[1] || null; state.medI = h[2] != null ? +h[2] : 0; }
   else if (h[0] === 'bprog') { state.view = 'bprog'; }
   else if (h[0] === 'int') { state.view = 'int'; }
-  else if (h[0] === 'contas' || h[0] === 'regra' || h[0] === 'patrono' || h[0] === 'canto' || h[0] === 'catec' || h[0] === 'santos') { state.view = h[0]; }
+  else if (h[0] === 'contas' || h[0] === 'regra' || h[0] === 'patrono' || h[0] === 'padroeiro' || h[0] === 'canto' || h[0] === 'catec' || h[0] === 'santos') { state.view = h[0]; }
   else if (h[0] === 'journal') { state.view = 'journal'; state.jd = /^\d{4}-\d\d-\d\d$/.test(h[1] || '') ? h[1] : null; }
   else if (h[0] === 'search') { state.view = 'search'; }
   else if (h[0] === 'mart' || h[0] === 'missa') { state.view = h[0]; if (h[1] && /^\d{4}-\d\d-\d\d$/.test(h[1])) state.date = E.parse(h[1]); if (h[0] === 'missa' && /^(62|no)$/.test(h[2] || '')) UI.mass = h[2]; }
@@ -382,13 +382,13 @@ const ASSUNTO = Object.fromEntries(Object.entries({
   vinho: { mart: 'martirologio', santo: 'santo', santos: 'santo', saints: 'santo', auxiliadores: 'santo', passion: 'paixao', viasacra: 'paixao', brigida: 'paixao', ocidente: 'paixao', tenebrae: 'meditacao', 'tenebrae-wed': 'meditacao' },
   azul: { cores: 'calendario', anthems: 'lirio', mary: 'lirio', lady: 'lirio', rosario: 'rosario', 'sarum-rosary': 'rosario', chaplet: 'rosario', dominicana: 'rosario', beads: 'rosario', contas: 'rosario' },
   noite: { med: 'meditacao', night: 'lua', completas: 'lua' },
-  ouro: { novenas: 'novena', hymns: 'hinos', canto: 'hinos', morning: 'sol', trinity: 'trindade', tradicoes: 'comecar', patrono: 'santo', festas: 'comecar', tempo: 'sol', 'easter-evening': 'sol', meses: 'calendario', months: 'calendario', dia: 'calendario' },
+  ouro: { novenas: 'novena', hymns: 'hinos', canto: 'hinos', morning: 'sol', trinity: 'trindade', tradicoes: 'comecar', patrono: 'santo', padroeiro: 'santo', festas: 'comecar', tempo: 'sol', 'easter-evening': 'sol', meses: 'calendario', months: 'calendario', dia: 'calendario' },
   verde: { missa: 'missa', eucaristia: 'missa', eucharist: 'missa', year: 'calendario' },
   roxo: { preceitos: 'chave', litany: 'ladainha', ladainhas: 'ladainha', litanies: 'ladainha', penance: 'chave', advent: 'meditacao', lent: 'paixao', ember: 'ladainha' },
   terra: { dev: 'livro', oracoes: 'livro', basic: 'livro', metodo: 'regras', regra: 'regras', exame: 'chave', bible: 'biblia', bprog: 'biblia', catec: 'livro', joseph: 'esquadro' },
   petroleo: { angelus: 'angelus', day: 'angelus', int: 'meditacao', week: 'angelus', oriente: 'oriente', copta: 'copta', east: 'oriente', angels: 'anjo', saomiguel: 'anjo', sick: 'oleo' },
   rosa: { family: 'casa', oratorio: 'oratorio', grupo: 'casa', exportar: 'livro' },
-  cinza: { me: 'regras', log: 'calendario', journal: 'livro', dead: 'defuntos', death: 'defuntos', latin: 'latim', directory: 'regras' }
+  cinza: { ajustes: 'regras', aplicativo: 'casa', guardar: 'livro', me: 'regras', log: 'calendario', journal: 'livro', dead: 'defuntos', death: 'defuntos', latin: 'latim', directory: 'regras' }
 }).flatMap(([cor, o]) => Object.entries(o).map(([k, ic]) => [k, [cor, ic]])));
 const assunto = k => ASSUNTO[k] || ASSUNTO.dev;
 // the subject of an address of the site: "#/text/litany" is litany, a day is dia, a Psalm is the Psalter
@@ -563,8 +563,8 @@ function home() {
   const d = state.date;
   const first = novato();
   $('#app').innerHTML = strip(d) + dayhero(d) +
-    (first ? `<p class="prim"><a href="#/start">${LX('First time here? What the Office is, and how to pray it', 'Primeira vez aqui? O que é o Ofício e como rezá-lo')}</a><button class="ib" data-met aria-label="${LX('Dismiss', 'Dispensar')}">${SV.x}</button></p>` : '') +
-    `<div id="santo">${saintLine(d, withOpt(false, () => E.plan(d, 'morning')).c)}</div><div id="riqz">${COS.linha(d) + riqLine(d)}</div>` + hoursList(d) +
+    (first ? `<p class="prim"><a href="#/start">${LX('New here? How to pray the Office, and all that is on this site', 'Novo aqui? Como rezar o Ofício e tudo o que há neste site')}</a><button class="ib" data-met aria-label="${LX('Dismiss', 'Dispensar')}">${SV.x}</button></p>` : '') +
+    `<div id="padz">${REG.meuCartao(d)}</div><div id="santo">${saintLine(d, withOpt(false, () => E.plan(d, 'morning')).c)}</div><div id="riqz">${COS.linha(d) + riqLine(d)}</div>` + hoursList(d) +
     `<div id="favz">${LIG.favHoje(d)}</div><h2 class="label">${LX('Readings of the day', 'Leituras do dia')} <small class="anel">${LIG.ano(d)}</small></h2>` + litCardsHTML(medHomeHTML(d)) + `<div id="devday">${devDayHTML(d)}</div>`;
   bindCommon(d); hourBind(d); devMore(); OPENED = { di: E.iso(d), today: E.iso(today()), h: hourNow() };
   const mt = $('[data-met]'); if (mt) mt.onclick = () => { UI.met = 1; save(); mt.parentElement.remove(); };
@@ -578,7 +578,7 @@ function devMore() { const dm = $('[data-devmore]'); if (dm) dm.onclick = () => 
 // what comes in after the page: the index of the saints and the Prayer Book fill their own places, and nothing else is drawn again
 function homeFill(d) {
   const c = withOpt(false, () => E.plan(d, 'morning')).c, put = (sel, html) => { const x = $(sel); if (x && x.innerHTML !== html) { x.innerHTML = html; bindCommon(d, x); } };
-  put('#dayT', dayTitle(c, d)); put('#dayG', dayGrau(c)); put('#santo', saintLine(d, c)); put('#riqz', COS.linha(d) + riqLine(d)); put('#devday', devDayHTML(d)); put('#dprog', dprogHTML(d)); put('#favz', LIG.favHoje(d)); devMore(); altsFill();
+  put('#dayT', dayTitle(c, d)); put('#dayG', dayGrau(c)); put('#padz', REG.meuCartao(d)); put('#santo', saintLine(d, c)); put('#riqz', COS.linha(d) + riqLine(d)); put('#devday', devDayHTML(d)); put('#dprog', dprogHTML(d)); put('#favz', LIG.favHoje(d)); devMore(); altsFill();
 }
 function altsFill() {
   const hp = $('#hpan'); if (hp) { hp.outerHTML = hourPanel(state.date, +hp.dataset.p); return; }
@@ -1421,6 +1421,7 @@ function sobColour(pg) {
   if (/joão, apóstolo e evangelista|joão evangelista/.test(t)) return 'white';
   if (/^cátedra|^conversão de|^dedicação|^todos os santos/.test(t)) return /nossa senhora|santa maria/.test(t) ? 'whitem' : 'white';
   if (/ramos|sexta-feira santa|mártir|apóstol|evangelista|santa cruz|exaltação da cruz|inocentes|pentecostes|preciosíssimo sangue/.test(t)) return 'red';
+  if (/^(são josé|santos? joaquim|são joaquim|santa ana)/.test(t)) return 'white';   // "spouse of", "parents of the Virgin Mary": theirs is not her colour
   if (/nossa senhora|virgem maria|maria, mãe|imaculada|assunção|anunciação|natividade de nossa|apresentação de nossa|visitação/.test(t) && !/do senhor/.test(t)) return 'whitem';
   return 'white';
 }
@@ -1913,7 +1914,7 @@ function calLinks(d) {
 function calPanel(sel) {
   const mems = optMems(sel);
   const c = withOpt(false, () => E.celebration(sel)), obs = obsDia(sel), com = c.commemorations.filter(x => !x.ember);
-  return `<div class="h">${esc(fmt(sel))}</div><div class="nm"><i class="k-${colourOf(c)}"></i><span>${sobLink(celKey(c, sel), esc(NM(c)))}</span></div><div class="sub">${[esc(rankLine(c)), esc(seasonOf(c) || ''), colBtn(c)].filter(Boolean).join(' · ')}</div>${c.cnbb && c.cnbb !== NM(c) ? `<div class="sub cnbbl">CNBB: ${esc(c.cnbb)}</div>` : ''}` +
+  return `<div class="h">${esc(fmt(sel))}</div>${REG.meuCartao(sel)}<div class="nm"><i class="k-${colourOf(c)}"></i><span>${sobLink(celKey(c, sel), esc(NM(c)))}</span></div><div class="sub">${[esc(rankLine(c)), esc(seasonOf(c) || ''), colBtn(c)].filter(Boolean).join(' · ')}</div>${c.cnbb && c.cnbb !== NM(c) ? `<div class="sub cnbbl">CNBB: ${esc(c.cnbb)}</div>` : ''}` +
     (com.length ? `<div class="sub com">${t('Commemoration: ')}${com.map(x => esc(CT(x))).join('; ')}</div>` : '') +
     (obs.length ? `<div class="obsl">${obs.map(x => obsRow(x, sel, 13)).join('')}</div>` : '') + `<div class="sub">${porque(sel)}</div>` + calLinks(sel) +
     `<div class="acts"><button class="btn sm" data-go="morning">${t('Mattins')}</button><button class="btn sm" data-go="evening">${t('Evensong')}</button><button class="btn sm" data-go="compline">${t('Compline')}</button><button class="btn solid sm open" data-open>${t('Open the day')} ${SV.arrow}</button></div>` +
@@ -1974,6 +1975,7 @@ function calFill() { const p = $('#calday'); if (p) { p.innerHTML = calPanel(sta
 // a small cross on the days on which other traditions part from the Latin day (divOf, refsOf): put in place without drawing the month again
 const OTSVG = s => `<svg class="ot" width="${s}" height="${s}" viewBox="0 0 16 16" aria-label="${LX('Other traditions', 'Outras tradições')}"><title>${LX('Other traditions', 'Outras tradições')}</title><path d="M8 1.5v13M5.6 4h4.8M3.8 7h8.4M5.6 10.4l4.8 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
 function calMarcas() {
+  $$('#grid [data-day]').forEach(b => { if (!REG.eMeuDia(E.parse(b.dataset.day)) || b.querySelector('.pdr')) return; b.classList.add('padr-d'); (b.querySelector('.ic') || b).insertAdjacentHTML('beforeend', `<i class="pdr">${DWArt.icon('santo', 12)}<span class="sr">${LX('Your patron saint', 'O seu santo padroeiro')}</span></i>`); });
   if (!FEST || !SOB) return; let n = 0;
   $$('#grid [data-day]').forEach(b => { const d = E.parse(b.dataset.day), z = b.querySelector('.ic'); if (!z || !(divOf(d) || refsOf(d).some(r => !r.z))) return; if (!b.classList.contains('out')) n++; if (!z.querySelector('.ot')) z.insertAdjacentHTML('beforeend', OTSVG(11)); });
   const l = $('#otleg'); if (l) l.hidden = !n;
@@ -2024,7 +2026,7 @@ function downloadICS(Y) {
   const fold = s => s.replace(/[,;\\]/g, m => '\\' + m);
   for (let d = E.mk(Y, 1, 1); d.getUTCFullYear() === Y; d = E.add(d, 1)) {
     const c = withOpt(false, () => E.celebration(d)), k = E.iso(d).replace(/-/g, ''), n = E.iso(E.add(d, 1)).replace(/-/g, '');
-    const obs = E.observances(d).map(x => x.t).join(' · ');
+    const obs = E.observances(d).map(x => x.t).concat(REG.eMeuDia(d) ? [LX('The day of your patron saint', 'Dia do seu santo padroeiro')] : []).join(' · ');
     L.push('BEGIN:VEVENT', 'UID:' + k + '@dwdo', 'DTSTAMP:' + k + 'T000000Z', 'DTSTART;VALUE=DATE:' + k, 'DTEND;VALUE=DATE:' + n, 'SUMMARY:' + fold(NM(c) + (c.rank ? ' (' + t(c.rank) + ')' : '')), ...(obs ? ['DESCRIPTION:' + fold(obs)] : []), 'TRANSP:TRANSPARENT', 'END:VEVENT');
   }
   L.push('END:VCALENDAR');
@@ -2345,7 +2347,7 @@ function serieHTML(pi) {
   return `<div class="serie">${LX(`Today: ${n} of ${len}`, `Hoje: ${n}.º de ${len}`)}${dots(n, len)}</div>`;
 }
 // by kind, not by tradition: where a text comes from is told in its own heading and notes
-const DEVLIB = [['Shorter Offices', 'Ofícios breves', ['family', 'diurnum', 'lady', 'completas']], ['Rosaries and Chaplets', 'Rosários e coroinhas', ['rosario', 'sarum-rosary', 'chaplet', 'saomiguel']], ['Prayers and Litanies', 'Orações e ladainhas', ['oracoes', 'exame', 'eucaristia', 'horas', 'ladainhas', 'psalterio', 'brigida', 'auxiliadores', 'ocidente', 'oriente', 'copta']], ['Through the Year', 'Ao longo do ano', ['meses', 'tradicoes', 'oratorio', 'dominicana', 'novenas', 'week', 'advent', 'lent', 'viasacra', 'ember']], ['Holy Week & Easter', 'Semana Santa e Páscoa', ['tenebrae-wed', 'tenebrae', 'easter-evening']]];
+const DEVLIB = [['Shorter Offices', 'Ofícios breves', ['family', 'diurnum', 'lady', 'completas']], ['Rosaries and Chaplets', 'Rosários e coroinhas', ['rosario', 'sarum-rosary', 'chaplet', 'saomiguel']], ['Prayers and Litanies', 'Orações e ladainhas', ['oracoes', 'horas', 'ladainhas', 'eucaristia', 'exame', 'viasacra', 'psalterio', 'brigida', 'auxiliadores']], ['Through the Year', 'Ao longo do ano', ['week', 'meses', 'novenas', 'advent', 'lent', 'ember']], ['Holy Week & Easter', 'Semana Santa e Páscoa', ['tenebrae-wed', 'tenebrae', 'easter-evening']], ['At Home', 'Em casa', ['oratorio', 'tradicoes']], ['Other Traditions', 'Outras tradições', ['ocidente', 'dominicana', 'oriente', 'copta']]];
 const DEVSUB = () => LX('Shorter offices, rosaries and chaplets, prayers, litanies, the Jesus Psalter, the Way of the Cross, novenas, the months and the customs of the year', 'Ofícios breves, rosários e coroinhas, orações, ladainhas, o Saltério de Jesus, a Via Sacra, novenas, os meses e as tradições do ano');
 // the Method (devotion 'metodo', built by tools/metodo.py): each moment of the day as a card with its steps in order;
 // the card opens the whole sequence, a step opens it at that step; the moment of the hour comes first
@@ -2718,7 +2720,7 @@ function mePage() {
     `<h2 class="label">${LX('My rule', 'Minha regra')}</h2><p class="note">${LX('Mark what you have taken on to pray each day. The Today page then counts it and reminds you of what is still to pray; with nothing marked, it counts the six Hours.', 'Marque o que você assumiu rezar todos os dias. A tela Hoje passa a contar isso e a lembrar o que ainda falta; sem nada marcado, conta as seis Horas.')}</p>` +
     `<div class="rulel">${RULECOLS().map(([k, l]) => `<label class="tg"><span>${esc(l)}</span><span class="sw ${R.includes(k) ? 'on' : ''}" data-rule="${k}"></span></label>`).join('')}</div>` + regraLista() + REG.perfil() +
     `<div class="lact"><a class="btn sm ghost" href="#/log">${SV.check} ${LX('Prayer log', 'Registro de orações')}</a><a class="btn sm ghost" href="#/journal">${SV.pen} ${LX('Journal', 'Diário')}</a></div>` +
-    `<h2 class="label">${LX('Safe copy', 'Cópia de segurança')}</h2><p class="note">${LX('Your journal, prayer log, rule, novenas under way, intentions, favourites and settings live only on this device. Keep a copy in a file, and open it on another device to go on from there.', 'Diário, registro, regra, novenas em curso, intenções, favoritos e ajustes vivem só neste aparelho. Guarde uma cópia em arquivo e abra-a noutro aparelho para continuar de onde estava.')}</p>` +
+    `<h2 class="label">${LX('Backup copy', 'Cópia de segurança')}</h2><p class="note">${LX('Your journal, prayer log, rule, novenas under way, intentions, favourites and settings live only on this device. Keep a copy in a file, and open it on another device to go on from there.', 'Diário, registro, regra, novenas em curso, intenções, favoritos e ajustes vivem só neste aparelho. Guarde uma cópia em arquivo e abra-a noutro aparelho para continuar de onde estava.')}</p>` +
     `<div class="lact"><button class="btn sm" data-bkout>${SV.share} ${LX('Keep a copy', 'Guardar uma cópia')}</button><button class="btn sm" data-bkin>${LX('Open a copy', 'Abrir uma cópia')}</button><input type="file" id="bkf" accept=".json,application/json" hidden></div>`;
   A.querySelector('[data-bkout]').onclick = () => { const o = {}; BKEYS.forEach(k => { const v = store.get(k, null); if (v != null) o[k] = v; }); saveFile(LX('daily-office-copy-', 'copia-do-oficio-') + E.iso(today()) + '.json', new Blob([JSON.stringify({ app: 'oficio', v: 1, date: E.iso(today()), data: o })], { type: 'application/json' })); };
   A.querySelector('[data-bkin]').onclick = () => $('#bkf').click();
@@ -2732,7 +2734,7 @@ function mePage() {
   const nm = $('#pnm'); nm.oninput = () => { const Q = store.get('profile', {}); Q.name = nm.value; store.set('profile', Q); };
   A.querySelectorAll('[data-photo]').forEach(b => b.onclick = () => pickPhoto(url => { const Q = store.get('profile', {}); Q.photo = url; store.set('profile', Q); mePage(); toast(LX('Photo saved', 'Foto salva')); }));
   const np = A.querySelector('[data-nophoto]'); if (np) np.onclick = () => { const Q = store.get('profile', {}); delete Q.photo; store.set('profile', Q); mePage(); };
-  A.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { location.hash = b.dataset.gt; }); if (!SOB) sobreLoad().then(x => { if (x && state.view === 'me' && Object.keys(store.get('patrono', null) || {}).length) keepScroll(mePage)(); });
+  A.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { location.hash = b.dataset.gt; }); if (!SOB) sobreLoad().then(x => { if (x && state.view === 'me' && (Object.keys(store.get('patrono', null) || {}).length || store.get('padroeiro', null))) keepScroll(mePage)(); });
   A.querySelectorAll('[data-tira]').forEach(b => b.onclick = () => { ruleSet(b.dataset.tira, false); const y = window.scrollY; mePage(); window.scrollTo(0, y); toast(LX('Removed from your rule', 'Tirado da sua regra')); });
   A.querySelectorAll('[data-rule]').forEach(x => x.parentElement.onclick = e => {
     e.preventDefault(); const k = x.dataset.rule, cur = ruleAll(), on = !cur.includes(k);
@@ -2741,7 +2743,7 @@ function mePage() {
 }
 
 // a copy of what is kept on the device. Opening one adds to what is here: no day, note or favourite of this device is lost
-const BKEYS = ['profile', 'rule', 'regra', 'patrono', 'took', 'intents', 'journal', 'log', 'fav', 'ui', 'opt', 'themeChosen'];
+const BKEYS = ['profile', 'rule', 'regra', 'patrono', 'padroeiro', 'took', 'intents', 'journal', 'log', 'fav', 'ui', 'opt', 'themeChosen'];
 function bkRestore(X) {
   const obj = v => v && typeof v === 'object' && !Array.isArray(v);
   if (obj(X.journal)) { const J = store.get('journal', {}); for (const k in X.journal) { const a = X.journal[k], b = J[k]; if (!/^\d{4}-\d\d-\d\d$/.test(k) || !a || typeof a.t !== 'string') continue; J[k] = !b || !b.t ? { t: a.t, u: +a.u || 0 } : b.t.includes(a.t) ? b : a.t.includes(b.t) ? { t: a.t, u: +a.u || 0 } : { t: b.t + '\n\n' + a.t, u: Date.now() }; } store.set('journal', J); }
@@ -2879,7 +2881,7 @@ const DEP = window.DWDepois({ $, esc, LX, SV, E, today, fmtS, hhmm, toast, logHa
   chave: () => state.view === 'office' ? posKeyOf(state.date, state.office, state.curHour === state.office ? null : state.curHour) : location.hash, primeira: () => !Object.keys(logAll()).length,
   falta: g => completasNaHora() && logHas(g.di, 'evensong') && !logHas(g.di, 'compline') ? OTITLE.compline : '', nomeTodo: g => g.name + (completasNaHora() ? LX(' and ', ' e ') + OTITLE.compline : ''),
   serie: serieDia, depois: (b, done) => { serieFim(b, done); serieDraw(); serieHora(); } });
-const REG = window.DWRegra({ assuntoDe, ruleHas, ruleHref, ruleFull, ruleSet, serDia, serNum, serState, logHas, devFeita, HOURCOL, E, $, esc, LX, LOC, isPT, SV, UI, store, save, today, isToday, openSheet, closeSheet, toast, backFrom, PANO, ruleAll, ruleSet, segHTML, thumb, switches, logAll, sobreLoad, SOBI: () => SOB, HRS, OTITLE, hourNow, hourHref, devsFor, DX, devRow, favAll, withOpt, doLoad, PDAY, state: () => state, dev: () => E.D.dev ? Promise.resolve() : DEVLATE || Promise.resolve() });
+const REG = window.DWRegra({ NORM: s => NORM(s), assuntoDe, ruleHas, ruleHref, ruleFull, ruleSet, serDia, serNum, serState, logHas, devFeita, HOURCOL, E, $, esc, LX, LOC, isPT, SV, UI, store, save, today, isToday, openSheet, closeSheet, toast, backFrom, PANO, ruleAll, ruleSet, segHTML, thumb, switches, logAll, sobreLoad, SOBI: () => SOB, HRS, OTITLE, hourNow, hourHref, devsFor, DX, devRow, favAll, withOpt, doLoad, PDAY, state: () => state, dev: () => E.D.dev ? Promise.resolve() : DEVLATE || Promise.resolve() });
 // the words of the saint on Today, and the images to share (imagem.js)
 const IMG = window.DWImagem({ E, $, esc, LX, isPT, SV, NM, today, doLoad, openSheet, closeSheet, toast, saveFile, plainName, FRAMED, segHTML, thumb, state: () => state, plano: (d, o) => withOpt(false, () => E.plan(d, o)),
   dia: d => { const c = withOpt(false, () => E.plan(d, 'morning')).c, s = saintsOf(d).main; return { nome: NM(c), grau: [rankLine(c), seasonOf(c)].filter(Boolean).join(' · '), data: fmt(d).replace(/^./, x => x.toUpperCase()), lit: colourOf(c), art: artKey(c), n: advWeek(d), pagina: celKey(c, d), santo: s, santoNome: s ? SN(s) : '', santoGrau: s ? calRank(s.c[0]) : '' }; } });
@@ -3051,20 +3053,23 @@ function bprogPage() {
   });
 }
 
-function libPage() {
-  const A = $('#app'), di = E.iso(today());
-  const card = ([h, ti, sub]) => devRow(h, assuntoDe(h), ti, sub);
+// the one table of what the site holds, by kind: the Library and the page "New here?" are both drawn from it
+function acervo() {
+  const di = E.iso(today());
   // [id, name, pages, how many stand out]: whatever the site holds has its line here, so that nothing is reached only by chance
-  const S = [
-    ['rezar', LX('Pray', 'Rezar'), [['#/dev', LX('Prayer Book', 'Devocionário'), LX('Every prayer by subject, and the whole devotions', 'Todas as orações por assunto, e as devoções completas')], ['#/contas', LX('Pray with the beads', 'Rezar com as contas'), LX('The Holy Rosary, the prayer cord and other crowns', 'O Santo Rosário, o cordão de oração e outras coroas')], ['#/text/angelus', t('The Angelus'), t('Morning, noon, and evening')], ['#/text/litany', t('The Litany and Supplication'), t('Especially in Advent, Lent, and on Rogation Days')], ['#/dev/ladainhas', LX('Litanies', 'Ladainhas'), LX('Of Our Lady, of the Sacred Heart, of All Saints and others', 'De Nossa Senhora, do Sagrado Coração, de Todos os Santos e outras')], ['#/dev/novenas', LX('Novenas of the year', 'Novenas do ano'), LX('Nine days of prayer before the great feasts', 'Nove dias de oração antes das grandes festas')], ['#/dev/viasacra', LX('The Way of the Cross', 'A Via Sacra'), LX('The fourteen Stations', 'As catorze estações')], ['#/dev/exame', LX('Examination of conscience', 'Exame de consciência'), LX('Each night, and before Confession', 'A cada noite, e antes da Confissão')], ['#/text/dead', t('The Office of the Dead'), t('Mattins and Evensong')], ['#/lib/tempo', LX('How much time have you?', 'Quanto tempo você tem?'), LX('Whole prayers that fit in it', 'Orações inteiras que cabem nele')]], 2],
+  return [
+    ['rezar', LX('Pray', 'Rezar'), [['#/dev', LX('Prayer Book', 'Devocionário'), LX('Every prayer by subject, and the whole devotions', 'Todas as orações por assunto, e as devoções completas')], ['#/contas', LX('Pray with the beads', 'Rezar com as contas'), LX('The Holy Rosary, the prayer cord and other crowns', 'O Santo Rosário, o cordão de oração e outras coroas')], ['#/text/angelus', t('The Angelus'), t('Morning, noon, and evening')], ['#/text/litany', t('The Litany and Supplication'), t('Especially in Advent, Lent, and on Rogation Days')], ['#/dev/ladainhas', LX('Litanies', 'Ladainhas'), LX('Of Our Lady, of the Sacred Heart, of All Saints and others', 'De Nossa Senhora, do Sagrado Coração, de Todos os Santos e outras')], ['#/dev/novenas', LX('Novenas of the year', 'Novenas do ano'), LX('Nine days of prayer before the great feasts', 'Nove dias de oração antes das grandes festas')], ['#/dev/viasacra', LX('The Way of the Cross', 'A Via Sacra'), LX('The fourteen Stations', 'As catorze estações')], ['#/dev/exame', LX('Examination of conscience', 'Exame de consciência'), LX('Each night, and before Confession', 'A cada noite, e antes da Confissão')], ['#/dev/eucaristia', LX('Holy Mass and the Blessed Sacrament', 'Santa Missa e Santíssimo Sacramento'), LX('Before Mass, after Communion, the Visit', 'Antes da Missa, depois da Comunhão, a Visita')], ['#/text/dead', t('The Office of the Dead'), t('Mattins and Evensong')], ['#/lib/tempo', LX('How much time have you?', 'Quanto tempo você tem?'), LX('Whole prayers that fit in it', 'Orações inteiras que cabem nele')]], 2],
     ['palavra', LX('The Word of God', 'A Palavra de Deus'), [['bible', LX('Holy Scripture', 'Sagrada Escritura'), LX('The Old and the New Testament', 'O Antigo e o Novo Testamento')], ['psalter', t('The Psalter'), LX('The 150 Psalms', 'Os 150 salmos')], ['#/missa/' + di + '/no', LX('Mass readings', 'Leituras da Missa'), LX('The Mass of the day: the present Lectionary and the 1962 Missal', 'A Missa do dia: Lecionário atual e Missal de 1962')], ['#/med', LX('Meditation of the day', 'Meditação do dia'), LX('The Imitation of Christ, by the season', 'Imitação de Cristo, conforme o tempo litúrgico')], ['#/bprog', LX('The Bible in the Office', 'A Bíblia no Ofício'), LX('What has been read, in the Hours and outside them', 'O que já se leu, nas Horas e fora delas')]], 2],
-    ['santos', LX('Saints and the year', 'Os santos e o ano'), [['#/dev/santo', LX('Saint of the Day', 'Santo do dia'), LX('In the three calendars', 'Nos três calendários')], ['#/santos', LX('Saints and feasts', 'Santos e festas'), LX('The list, by letter, by month or by name', 'A lista, por letra, por mês ou pelo nome')], ['#/mart/' + di, LX('The Roman Martyrology', 'Martirológio Romano'), LX('The saints of each day', 'Os santos de cada dia')], ['#/patrono', LX('Patron of the year', 'Santo patrono do ano'), LX('Drawn by lot at the New Year', 'Tirado à sorte no ano novo')], ['#/dev/meses', LX('The months of the year', 'Os meses do ano'), LX('The devotion of each month, with its prayer', 'A devoção de cada mês, com a sua oração')], ['#/lib/cores', LX('The liturgical colours', 'As cores litúrgicas'), LX('What each colour says, in the Roman Rite and in the others', 'O que diz cada cor, no rito romano e nos outros')]]],
+    ['santos', LX('Saints and the year', 'Os santos e o ano'), [['#/dev/santo', LX('Saint of the Day', 'Santo do dia'), LX('In the three calendars', 'Nos três calendários')], ['#/santos', LX('Saints and feasts', 'Santos e festas'), LX('The list, by letter, by month or by name', 'A lista, por letra, por mês ou pelo nome')], ['#/mart/' + di, LX('The Roman Martyrology', 'Martirológio Romano'), LX('The saints of each day', 'Os santos de cada dia')], ['#/padroeiro', LX('My patron saint', 'Meu santo padroeiro'), LX('Choose your saint; the feast day is marked', 'Escolha o santo; o dia da festa fica assinalado')], ['#/patrono', LX('Patron of the year', 'Santo patrono do ano'), LX('Drawn by lot at the New Year', 'Tirado à sorte no ano novo')], ['#/dev/meses', LX('The months of the year', 'Os meses do ano'), LX('The devotion of each month, with its prayer', 'A devoção de cada mês, com a sua oração')], ['#/lib/cores', LX('The liturgical colours', 'As cores litúrgicas'), LX('What each colour says, in the Roman Rite and in the others', 'O que diz cada cor, no rito romano e nos outros')]]],
     ['canto', LX('Chant, hymns and Latin', 'Canto, hinos e latim'), [['#/canto', LX('Chant', 'Canto'), LX('The anthems of Our Lady and Compline, in square notation, with sound', 'Antífonas de Nossa Senhora e Completas, em notação quadrada, com som')], ['#/hymns', t('The Hymns'), t('The Office Hymns of the year')], ['#/text/anthems', t('Anthems of the Blessed Virgin Mary'), LX('The text of each season', 'O texto de cada tempo')], ['#/text/latin', t('Common Texts in Latin'), LX('The ordinary prayers in Latin', 'As orações comuns em latim')]]],
     ['casa', LX('At home and together', 'Em casa e em comum'), [['#/dev/oratorio', LX('The oratory at home', 'O oratório em casa'), LX('How to make a place of prayer', 'Como fazer um lugar de oração')], ['#/dev/family', LX('Family Prayer', 'Ofício Familiar'), LX('The Office in a short form, for the household', 'O Ofício em forma breve, para a casa')], ['#/dev/tradicoes', LX('Traditions of the year', 'Tradições do ano'), LX('The Advent wreath, the chalk of the Epiphany, Candlemas and others', 'A Coroa do Advento, o giz da Epifania, a Candelária e outras')], ['#/lib/grupo', LX('Pray as a group', 'Rezar em grupo'), LX('The same Hour on every phone, with the parts divided', 'A mesma Hora em todos os telefones, com as partes divididas')], ['#/lib/exportar', LX('Print the Hour', 'Imprimir a Hora'), LX('The Hour of this moment in PDF, in text or as a booklet to fold', 'A Hora de agora em PDF, em texto ou em livreto para dobrar')]]],
     ['tradicoes', LX('Other traditions', 'Outras tradições'), [['#/dev/oriente', LX('Prayers of the Christian East', 'Orações do Oriente cristão'), LX('Byzantine, Maronite, Armenian, Coptic, Assyrian and Chaldean', 'Bizantinas, maronitas, armênias, coptas, assírias e caldeias')], ['#/dev/oriente/12', LX('The tone of the week', 'O tom da semana'), LX('Churches of the Byzantine rite', 'Igrejas de rito bizantino')], ['#/dev/copta', LX('Pray with the Coptic Church', 'Rezar com a Igreja copta'), LX('The seven Hours of the Agpeya', 'As sete Horas da Agpeya')], ['#/dev/ocidente', LX('Prayers of the West', 'Orações do Ocidente'), LX('Of the religious Orders and the local Churches', 'Das Ordens religiosas e das Igrejas locais')], ['#/dev/dominicana', LX('Dominican tradition', 'Tradição dominicana'), LX('The Tuesdays of Saint Dominic and the Saturdays of the Rosary', 'As terças-feiras de São Domingos e os sábados do Rosário')], ['#/lib/festas', LX('Feasts and customs', 'Festas e costumes'), LX('What the Churches keep, through the year', 'O que as Igrejas guardam, ao longo do ano')]]],
-    ['aprender', LX('Learn', 'Aprender'), [['#/start', t('Start here'), t('How to pray the Office with this page')], ['#/text/directory', t('Rubrical Directory'), LX('The rules for saying the Office', 'As regras para rezar o Ofício')], ['#/lib/preceitos', t('What the Church asks'), LX('Holy days, fasting and abstinence, Confession and Communion', 'Dias de preceito, jejum e abstinência, Confissão e Comunhão')], ...CAT.cartoes()]],
-    ['voce', LX('You', 'Você'), [['#/me', LX('Profile and rule', 'Perfil e regra'), LX('Your rule of prayer and the safe copy', 'A sua regra de oração e a cópia de segurança')], ['#/regra', LX('A rule of life', 'Regra de vida'), LX('That of Saint John Henry Newman, to take up and adjust', 'A de São John Henry Newman, para tomar e ajustar')], ['#/int', LX('My intentions', 'Minhas intenções'), LX('What you are praying for', 'Aquilo por que você reza')], ['#/log', LX('Prayer log', 'Registro de orações'), LX('The Hours and devotions prayed, month by month', 'As Horas e devoções rezadas, mês a mês')], ['#/journal', LX('Journal', 'Diário'), LX('A note for each day', 'Uma nota para cada dia')]]]
+    ['aprender', LX('Learn', 'Aprender'), [['#/start', LX('New here?', 'Novo aqui?'), LX('What the Office is, how to pray it, and all that is here', 'O que é o Ofício, como rezá-lo e tudo o que há aqui')], ['#/text/directory', t('Rubrical Directory'), LX('The rules for saying the Office', 'As regras para rezar o Ofício')], ['#/lib/preceitos', t('What the Church asks'), LX('Holy days, fasting and abstinence, Confession and Communion', 'Dias de preceito, jejum e abstinência, Confissão e Comunhão')], ...CAT.cartoes()]],
+    ['voce', LX('You and this device', 'Você e este aparelho'), [['#/me', LX('Profile and rule', 'Perfil e regra'), LX('Your rule of prayer and the backup copy', 'A sua regra de oração e a cópia de segurança')], ['#/regra', LX('A rule of life', 'Regra de vida'), LX('That of Saint John Henry Newman, to take up and adjust', 'A de São John Henry Newman, para tomar e ajustar')], ['#/int', LX('My intentions', 'Minhas intenções'), LX('What you are praying for', 'Aquilo por que você reza')], ['#/log', LX('Prayer log', 'Registro de orações'), LX('The Hours and devotions prayed, month by month', 'As Horas e devoções rezadas, mês a mês')], ['#/journal', LX('Journal', 'Diário'), LX('A note for each day', 'Uma nota para cada dia')], ['#/lib/ajustes', t('Settings'), LX('Text size, theme, Psalter, Lessons and calendar', 'Tamanho do texto, tema, Saltério e Leituras')], ...(ISAPP() ? [] : [['#/lib/aplicativo', LX('Make it an app', 'Criar aplicativo'), LX('The Office on your home screen, with its icon', 'O Ofício na tela de início, com o seu ícone')]]), ...(SITE ? [['#/lib/guardar', LX('Pray without a connection', 'Rezar sem conexão'), LX('Keeps the coming days on this device', 'Guarda neste aparelho os próximos dias')]] : [])]]
   ];
+}
+function libPage() {
+  const A = $('#app'), S = acervo(), card = ([h, ti, sub]) => devRow(h, assuntoDe(h), ti, sub);
   const FV = favCards(); if (FV.length) S.unshift(['favoritos', LX('Favourites', 'Favoritos'), FV]);
   A.innerHTML = `${PANOK('bible')}<div class="nm">${t('Library')}</div><div class="rk">${LX('All that can be opened outside the order of the day', 'Tudo o que se abre fora da ordem do dia')}</div></div>` +
     `<nav class="dvfil lbnav" aria-label="${LX('Sections of the Library', 'Seções da Biblioteca')}">${S.map(([k, h]) => `<button class="chip" data-sec="${k}">${h}</button>`).join('')}</nav>` +
@@ -3076,7 +3081,7 @@ function libPage() {
   if (favAll().some(({ k }) => !SOB && k.startsWith('#/sobre/') || !MEDS && k.startsWith('#/med/'))) Promise.all([sobreLoad(), MEDLOAD()]).then(([a, b]) => { if (a && b && state.view === 'lib' && !$('#bs').classList.contains('open')) keepScroll(libPage)(); });
 }
 const LIBSHEET = { '#/lib/cores': () => coloursSheet(), '#/lib/preceitos': () => { const [h, b] = asks().split('</h2>'); openSheet(h.replace(/<[^>]+>/g, ''), b); },
-  '#/lib/tempo': () => REG.quanto(), '#/lib/festas': () => tradSheet(), '#/lib/grupo': () => abreNaHora('[data-grupo]'), '#/lib/exportar': () => abreNaHora('[data-exp]') };
+  '#/lib/tempo': () => REG.quanto(), '#/lib/festas': () => tradSheet(), '#/lib/grupo': () => abreNaHora('[data-grupo]'), '#/lib/exportar': () => abreNaHora('[data-exp]'), '#/lib/ajustes': () => readingSheet(), '#/lib/aplicativo': () => appSheet(), '#/lib/guardar': () => GUA.folha() };
 // what is offered inside an Hour (the group, the booklet), from the Library: opens the Hour of this moment and touches that button there
 function abreNaHora(sel) {
   const x = HRS[hourNow()], h = `#/${E.iso(today())}/${x[0]}${x[1] ? '/' + x[1] : ""}`, t0 = Date.now();
@@ -3222,11 +3227,12 @@ function searchIndex() {
       seen.add(nk); add('texts', head !== head.toUpperCase() ? head : head[0] + head.slice(1).toLowerCase().replace(/(^|\s)(deus|senhor|god|lord|maria|mary|cristo|christ|jesus|santa|são|athanasian|atanasiano)\b/g, (m, a, w) => a + w[0].toUpperCase() + w.slice(1)), ti, '#/text/' + k, '', head, 1);
     });
   });
-  add('texts', t('Start here'), LX('What the Office is and how to use this site', 'O que é o Ofício e como usar este site'), '#/start', 'ajuda help glossário glossary', null, 1);
+  add('pages', LX('New here?', 'Novo aqui?'), LX('What the Office is, how to pray it, and all that is here', 'O que é o Ofício, como rezá-lo e tudo o que há aqui'), '#/start', 'comece aqui start here ajuda help glossário glossary sobre about tudo índice index', null, 2);
   // the pages that are no prayer nor text of their own, with the names people type
   const pg = (h, en, pt, sen, spt, more) => add('pages', LX(en, pt), LX(sen, spt), h, en + ' ' + pt + ' ' + more, null, 2);
   pg('#/dev', 'Prayer Book', 'Devocionário', 'Every prayer by subject, and the whole devotions', 'Todas as orações por assunto, e as devoções completas', 'orações devotions devoções');
   pg('#/regra', 'The rule of Saint John Henry Newman', 'A regra de São John Henry Newman', 'Eleven counsels for the ordinary day', 'Onze conselhos para o dia comum', 'rule of life regra de vida perfeição perfection');
+  pg('#/padroeiro', 'My patron saint', 'Meu santo padroeiro', 'Choose your saint; the feast day is marked in the Calendar', 'Escolha o santo; o dia da festa fica assinalado no Calendário', 'patron saint name baptism confirmation padroeira onomástico crisma batismo nome');
   pg('#/patrono', 'Patron of the year', 'Santo patrono do ano', 'Drawn by lot at the New Year', 'Tirado à sorte no ano novo', 'ano novo sorteio santo do ano new year saint');
   pg('#/contas', 'Pray with the beads', 'Rezar com as contas', 'The Holy Rosary, the prayer cord and other crowns', 'O Santo Rosário, o cordão de oração e outras coroas', 'terço rosário guiado contas beads guided rosary');
   CON.busca().forEach(([h, n, more]) => add('dev', LX(...n), LX('Pray with the beads', 'Rezar com as contas'), h, n.join(' ') + ' ' + more, null, 2));
@@ -3237,7 +3243,7 @@ function searchIndex() {
   pg('#/dev/santo', 'Saint of the Day', 'Santo do dia', 'The saints of the day in the three calendars', 'Os santos do dia nos três calendários', 'santo de hoje saint of today');
   pg('#/journal', 'Journal', 'Diário', 'A note for each day', 'Uma nota para cada dia', 'diário espiritual anotações notas caderno spiritual diary notes notebook');
   pg('#/int', 'My intentions', 'Minhas intenções', 'What you are praying for, kept on this device', 'Aquilo por que você reza, guardado neste aparelho', 'intenção pedidos de oração orações pessoais graça recebida pedir por alguém intention prayer requests list petitions grace received');
-  pg('#/me', 'Profile and rule', 'Perfil e regra', 'Your rule of prayer, constancy and the safe copy', 'A sua regra de oração, a constância e a cópia de segurança', 'minha regra de vida my rule of life conta nome foto account name photo dias seguidos backup favoritos');
+  pg('#/me', 'Profile and rule', 'Perfil e regra', 'Your rule of prayer, constancy and the backup copy', 'A sua regra de oração, a constância e a cópia de segurança', 'minha regra de vida my rule of life conta nome foto account name photo dias seguidos backup favoritos');
   pg('#/log', 'Prayer log', 'Registro de orações', 'The Hours and devotions prayed, month by month; reminders', 'As Horas e devoções rezadas, mês a mês; lembretes', 'tesouro espiritual treasury tracker lembretes reminders avisos agenda');
   pg('#/santos', 'Saints and feasts', 'Santos e festas', 'The list, by letter, by month or by name', 'A lista, por letra, por mês ou pelo nome', 'lista dos santos lista de santos todos os santos indice list of saints index');
   pg('#/catec', 'Roman Catechism', 'Catecismo Romano', 'Sentences from the Catechism of the Council of Trent, 1566', 'Frases do Catecismo do Concílio de Trento, 1566', 'catecismo de trento concílio de trento são pio v doutrina catechism of trent doctrine');
@@ -3464,76 +3470,90 @@ function bindWords() {
   const show = k => { const w = $('#wd'), g = GL[k]; w.innerHTML = `<p><b>${esc(LX(g.en, g.pt))}</b> · <i>${esc(LX(g.den, g.dpt))}</i></p>${glMore(g)}`; bindMore(w); w.style.animation = 'none'; void w.offsetWidth; w.style.animation = 'up .35s var(--ease)'; $$('[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === k)); };
   $$('[data-w]').forEach(b => b.onclick = () => show(b.dataset.w)); show(STARTW[0]);
 }
-// who begins prays at once: the Hour of this moment, in the short form the book itself gives, or whole. Which is the norm is said beside them
+// who begins prays at once: the Hour of this moment, in a short form (not of the book: Family Prayer), or whole. Which is the norm is said beside them
 const startMin = () => { const [off, hr] = HRS[hourNow()], m = REG.min('f/' + (hr || off)); return LX('Pray now', 'Rezar agora') + (m ? `, ${m} ${m === 1 ? LX('minute', 'minuto') : LX('minutes', 'minutos')}` : ''); };
-const startBts = () => { const nm = OTITLE[HRS[hourNow()][1] || HRS[hourNow()][0]]; return `<div class="center comeca"><button class="btn solid" data-agora="/familia"><span>${startMin()}</span> ${SV.arrow}</button><button class="btn" data-agora="">${LX('The whole Hour', 'A Hora inteira')} ${SV.arrow}</button><p class="note c">${LX(`${nm}, the Hour of this moment. The first button opens Family Prayer, a short form in the same book; the Office itself is the whole Hour.`, `${nm}, a Hora deste momento. O primeiro botão abre o Ofício Familiar, forma breve do mesmo livro; o Ofício propriamente dito é a Hora inteira.`)}</p></div>`; };
+const startBts = () => { const nm = OTITLE[HRS[hourNow()][1] || HRS[hourNow()][0]]; return `<div class="center comeca"><button class="btn solid" data-agora="/familia"><span>${startMin()}</span> ${SV.arrow}</button><button class="btn" data-agora="">${LX('The whole Hour', 'A Hora inteira')} ${SV.arrow}</button><p class="note c">${LX(`${nm}, the Hour of this moment. The first button opens Family Prayer, a short form that is not in the book; the Office itself is the whole Hour.`, `${nm}, a Hora deste momento. O primeiro botão abre o Ofício Familiar, forma breve que não está no livro; o Ofício propriamente dito é a Hora inteira.`)}</p></div>`; };
 function startBind() {
   $$('#app [data-agora]').forEach(b => b.onclick = () => { location.hash = hourHref(E.iso(today()), hourNow()) + b.dataset.agora; });
   REG.load.then(() => { const x = $('#app [data-agora] span'); if (x) x.textContent = startMin(); });
 }
-function startPagePT() {
-  $('#app').innerHTML = `${PANO('carmim', 'comum')}<div class="of">Primeira vez?</div><div class="nm">${t('Start Here')}</div></div><article class="office start">
-  <p class="lead"><i>As Horas maiores e as Horas menores do</i> Divine Worship: Daily Office<i>, dispostas para cada dia.</i></p>
-  ${startBts()}
-  <h2 class="sec">O que é o Ofício</h2>
-  <p>Desde o tempo dos Apóstolos, a Igreja reza em horas fixas. O Ofício é essa oração: Salmos, Leituras da Escritura, Cânticos e Coletas, oferecidos de manhã, à tarde e ao longo do dia.</p>
-  <p>O <i>Divine Worship: Daily Office</i> é a forma desta oração na tradição inglesa, aprovada para os Ordinariatos Pessoais erigidos pela <i>Anglicanorum cœtibus</i>. Esta página dispõe-no para cada dia segundo o seu Calendário e o seu Diretório Rubrical. Em português, o calendário segue o do Brasil, adaptado às normas da CNBB, e o Salmo do Invitatório e os Cânticos seguem, em geral, a Liturgia das Horas da CNBB. Os Salmos de cada Hora e as Leituras vêm por extenso, na tradução do Pe. Antônio Pereira de Figueiredo.</p>
-  <h2 class="sec">Como ler a página</h2>
-  <div class="demo">
-    <p class="rub">As palavras em vermelho são instruções. Não se dizem em voz alta.</p>
-    <p><span class="r">V. </span>Senhor, abri os nossos lábios.<br><span class="r">R. </span><b>E a nossa boca anunciará o vosso louvor.</b></p>
-    <p class="small">℣ é o Versículo, dito pelo Oficiante; ℟ é o Responso, dito por todos e impresso em negrito. Quem reza sozinho diz ambos.</p>
-  </div>
-  <h2 class="sec">Como usar esta página</h2>
-  <ol class="roman">
-    <li>A página <b>Hoje</b> traz as Horas do dia: as <b>Horas maiores</b>, Matinas e Vésperas, e as <b>Horas menores</b>, Terça, Sexta, Noa e Completas. O botão do painel, no alto, abre logo a Hora do momento, ou retoma a que ficou pelo meio.</li>
-    <li>Na lista, a Hora escolhida mostra, embaixo dela, os modos de rezá-la: a própria Hora, o <b>Ofício Familiar</b> e, em Matinas e Vésperas, a memória facultativa, quando a há. Um toque escolhe outra Hora; um segundo toque a abre.</li>
-    <li>Para passar a outro dia, deslize o painel ou toque na fileira de dias; o <b>Calendário</b> mostra o mês inteiro. Um toque no nome da cor do dia explica as cores litúrgicas.</li>
-    <li>A <b>Biblioteca</b> reúne o que se abre fora da ordem do dia: o Devocionário, a Bíblia, os santos, o canto, a oração em casa, as outras tradições e as suas páginas. Os botões no alto levam a cada seção. Um <b>?</b> ao lado de um título explica o termo.</li>
-    <li>Onde o livro oferece uma escolha, ela aparece no próprio lugar: uma fileira de opções, ou uma chave que se liga para dizer uma parte e se desliga para omiti-la. Em geral, a sua escolha fica guardada.</li>
-    <li><b>Aa</b>, no alto, define o tema, o tamanho do texto e o espaçamento. Ali estão também os ajustes do Ofício: o Oficiante (leigo ou ordenado), o Saltério e o Hino. <b>EN | PT</b> muda o idioma e o calendário.</li>
-    <li>Enquanto reza, a barra superior mostra onde está; toque nela para ver o Sumário. No computador, as setas do teclado passam de um dia para outro.</li>
-    <li>Para guardar ou imprimir um Ofício, abra-o e toque em <b>${t('Export')}</b>: o PDF ou o texto sai com as escolhas feitas no texto.</li>
-  </ol>
-  <h2 class="sec">Palavras que vai encontrar</h2>
-  ${startWords()}
-  </article>`;
-  bindWords();
-  enhance($('#app .start'));
-  startBind();
+// the first time, and only then, who opens the site by its bare address is brought to "New here?"; a link to a day or a prayer goes where it says.
+// Where nothing can be kept on the device it is not done, or it would come back every time
+function primeiraVez() {
+  if (location.hash.replace(/^#\/?/, '') || GS.on || store.get('visto', 0) || !novato()) return;
+  store.set('visto', 1); if (store.get('visto', 0)) history.replaceState(null, '', '#/start');
 }
-
+// all that the site holds, section by section, each entry a way into it: the Office first, then the table of the Library (acervo)
+function tudoHTML() {
+  const di = E.iso(today()), agora = hourHref(di, hourNow());
+  const S = [['oficio', LX('The Office of the day', 'O Ofício do dia'), [
+    ['#/' + di, t('Today'), LX('The day, its saint, its six Hours, its readings and devotions', 'O dia, o seu santo, as seis Horas, as leituras e as devoções')],
+    [`#/${di}/morning`, OTITLE.morning, LX('Morning: Psalms, two Lessons, the Benedictus, the Collects', 'De manhã: Salmos, duas Leituras, o Benedictus, as Coletas')],
+    [`#/${di}/daytime/terce`, LX('Terce, Sext and None', 'Terça, Sexta e Noa'), LX('Short Hours for mid-morning, midday and mid-afternoon', 'Horas breves: no meio da manhã, ao meio-dia e no meio da tarde')],
+    [`#/${di}/evening`, OTITLE.evening, LX('Evening: Psalms, two Lessons, the Magnificat, the Collects', 'À tarde: Salmos, duas Leituras, o Magnificat, as Coletas')],
+    [`#/${di}/compline`, OTITLE.compline, LX('The last prayer, before sleep', 'A última oração, antes de dormir')],
+    [agora + '/familia', LX('Family Prayer', 'Ofício Familiar'), LX('A short form of each Hour, for days with little time', 'Uma forma breve de cada Hora, para os dias de pouco tempo')],
+    ['#/dev/diurnum', LX('Diurnum', 'Diurno'), LX('One daytime Hour, with the Psalms of the weekday', 'Uma Hora do dia, com os Salmos do dia da semana')],
+    [calHash(today()), t('Calendar'), LX('Feasts, seasons, colours, fasts and holy days, month by month', 'Festas, tempos, cores, jejuns e preceitos, mês a mês')],
+    ['#/search', t('Search'), LX('Prayers, saints, hymns, Psalms, dates and passages', 'Orações, santos, hinos, Salmos, datas e passagens')]]],
+  ...acervo().map(([k, h, L]) => [k, h, L.filter(x => x[0] !== '#/start')])];
+  const SIN = { oficio: 'start', rezar: 'dev', palavra: 'bible', santos: 'santo', canto: 'canto', casa: 'family', tradicoes: 'oriente', aprender: 'directory', voce: 'me' };
+  return `<div class="grupo tudo">${S.map(([k, h, L]) => `<details class="dvc" data-k="${k}" data-cor="${assunto(SIN[k])[0]}"><summary>${medal(SIN[k])}<span class="t">${h}<small>${L.map(x => x[1]).join(', ')}</small></span><span class="ar">${SV.arrow}</span></summary><div class="dvl">${L.map(([g, ti, sub]) => `<button class="dvi" data-gt="${g}"><span class="t">${ti}<small>${sub}</small></span><span class="ar">${SV.arrow}</span></button>`).join('')}</div></details>`).join('')}</div>`;
+}
 function startPage() {
-  if (isPT()) return startPagePT();
-  $('#app').innerHTML = `${PANO('carmim', 'comum')}<div class="of">New here?</div><div class="nm">${t('Start Here')}</div></div><article class="office start">
-  <p class="lead"><i>The Major Hours and the Minor Hours of</i> Divine Worship: Daily Office<i>, set out for the day.</i></p>
-  ${startBts()}
-  <h2 class="sec">What the Office is</h2>
-  <p>From the time of the Apostles the Church has prayed at fixed hours. The Office is that prayer: Psalms, Lessons from Scripture, Canticles and Collects, offered at morning and evening and through the day.</p>
-  <p><i>Divine Worship: Daily Office</i> is the form of this prayer in the English tradition approved for the Personal Ordinariates erected under <i>Anglicanorum cœtibus</i>. This page arranges it for each day by its Calendar and Rubrical Directory. The Psalms are printed from the Coverdale Psalter, and the Lessons from the Douay-Rheims Bible (Challoner).</p>
-  <h2 class="sec">Reading the page</h2>
+  const L = (en, pt) => `<li>${LX(en, pt)}</li>`, H = (id, en, pt) => `<h2 class="sec" id="st-${id}" tabindex="-1">${LX(en, pt)}</h2>`;
+  const IND = [['oque', LX('What it is', 'O que é')], ['tudo', LX('All that is here', 'Tudo o que há')], ['hora', LX('In each Hour', 'Em cada Hora')], ['usar', LX('How to use it', 'Como usar')], ['termos', LX('Words', 'Palavras')], ['site', LX('About the site', 'Sobre o site')]];
+  $('#app').innerHTML = `${PANO('carmim', 'comum')}<div class="nm">${LX('New here?', 'Novo aqui?')}</div><div class="rk">${LX('What the Office is, how to pray it, and all that is here', 'O que é o Ofício, como rezá-lo e tudo o que há aqui')}</div></div>
+  <article class="office start"><p class="lead">${LX('The Office of', 'O Ofício do')} <i>Divine Worship: Daily Office</i>${LX(', set out for each day with its Psalms, Lessons and Collects in full.', ', disposto para cada dia, com os Salmos, as Leituras e as Coletas por extenso.')}</p>
+  ${startBts()}</article>
+  <nav class="dvfil lbnav" aria-label="${LX('On this page', 'Nesta página')}">${IND.map(([k, n]) => `<button class="chip" data-ir="${k}">${n}</button>`).join('')}</nav>
+  <article class="office start">
+  ${H('oque', 'What the Office is', 'O que é o Ofício')}
+  <p>${LX('From the time of the Apostles the Church has prayed at fixed hours. The Office is that prayer: Psalms, Lessons from Scripture, Canticles and Collects, offered at morning and evening and through the day.', 'Desde o tempo dos Apóstolos, a Igreja reza em horas fixas. O Ofício é essa oração: Salmos, Leituras da Escritura, Cânticos e Coletas, oferecidos de manhã, à tarde e ao longo do dia.')}</p>
+  <p>${LX('<i>Divine Worship: Daily Office</i> is its form in the English tradition, approved for the Personal Ordinariates erected under <i>Anglicanorum cœtibus</i>.', 'O <i>Divine Worship: Daily Office</i> é a sua forma na tradição inglesa, aprovada para os Ordinariatos Pessoais erigidos segundo a <i>Anglicanorum cœtibus</i>.')}</p>
+  ${H('tudo', 'All that is here', 'Tudo o que há aqui')}
+  <p>${LX('Open a section to see what it holds; each line leads to its page. Everything outside the order of the day is also in the Library.', 'Abra uma seção para ver o que contém; cada linha leva à sua página. O que fica fora da ordem do dia está também na Biblioteca.')}</p></article>
+  ${tudoHTML()}
+  <article class="office start">
+  ${H('hora', 'What you can do in each Hour', 'O que se pode fazer em cada Hora')}
+  <ul class="pode">
+  ${L('<b>Make the choices the book allows</b>, in the text itself: Canticles, Suffrages, Creed, the Litany in place of the Prayers, the Seven-Week or the monthly Psalter, one Lesson or two.', '<b>Fazer as escolhas que o livro permite</b>, no próprio texto: Cânticos, Sufrágios, Credo, a Ladainha em lugar das Orações, o Saltério de sete semanas ou do mês, uma Leitura ou duas.')}
+  ${L('<b>Say in Latin</b> the Our Father, the Creed, the Gospel Canticles, the Te Deum and other texts.', '<b>Dizer em latim</b> o Pai-Nosso, o Credo, os Cânticos evangélicos, o Te Deum e outros textos.')}
+  ${L('<b>Keep an optional memorial</b> at Mattins and Evensong; when the day has several, choose which.', '<b>Celebrar uma memória facultativa</b> nas Matinas e nas Vésperas; se o dia tem várias, escolher qual.')}
+  ${L('<b>Join the Hour to the Mass of the day</b>, with its readings, or say Compline straight after Evensong.', '<b>Unir a Hora à Missa do dia</b>, com as suas leituras, ou rezar as Completas logo depois das Vésperas.')}
+  ${L('<b>Add private devotions</b> in their place: the examination of conscience, a meditation, prayers of East and West.', '<b>Acrescentar devoções privadas</b> no seu lugar: o exame de consciência, a meditação, orações do Oriente e do Ocidente.')}
+  ${L('<b>Listen</b> to the text read aloud, or keep a silence after each Lesson (turn it on in <b>Aa</b>).', '<b>Ouvir</b> o texto em voz alta, ou guardar silêncio depois de cada Leitura (ativa-se em <b>Aa</b>).')}
+  ${L('<b>Pray as a group</b>: a code opens the same Hour on every phone, with the parts divided.', '<b>Rezar em grupo</b>: um código abre a mesma Hora em todos os telefones, com as partes divididas.')}
+  ${L('<b>Export</b> the Hour as a PDF, as text, or as a booklet to print and fold.', '<b>Exportar</b> a Hora em PDF, em texto ou em livreto para imprimir e dobrar.')}
+  ${L('<b>Mark it as prayed</b>, write a note, and take up again an Hour left unfinished.', '<b>Marcá-la como rezada</b>, escrever uma nota e retomar uma Hora deixada pelo meio.')}
+  </ul>
+  ${H('usar', 'Reading and using the page', 'Como ler e usar a página')}
   <div class="demo">
-    <p class="rub">Words in red are instructions. They are not said aloud.</p>
-    <p><span class="r">V. </span>O Lord, open thou our lips.<br><span class="r">R. </span><b>And our mouth shall show forth thy praise.</b></p>
-    <p class="small">℣ is the Versicle, said by the Officiant; ℟ is the Response, said by all, and printed in bold. Alone, say both. In the Psalms, pause at the asterisk.</p>
+    <p class="rub">${LX('Words in red are instructions. They are not said aloud.', 'As palavras em vermelho são instruções. Não se dizem em voz alta.')}</p>
+    <p><span class="r">V. </span>${LX('O Lord, open thou our lips.', 'Senhor, abri os nossos lábios.')}<br><span class="r">R. </span><b>${LX('And our mouth shall show forth thy praise.', 'E a nossa boca anunciará o vosso louvor.')}</b></p>
+    <p class="small">${LX('℣ is the Versicle, said by the Officiant; ℟ is the Response, said by all, and printed in bold. If you pray alone, say both. In the Psalms, pause at the asterisk.', '℣ é o Versículo, dito pelo Oficiante; ℟ é o Responso, dito por todos e impresso em negrito. Quem reza sozinho diz ambos. Nos Salmos, faz-se pausa no asterisco.')}</p>
   </div>
-  <h2 class="sec">Using this page</h2>
   <ol class="roman">
-    <li>The page <b>Today</b> holds the Hours of the day: the <b>Major Hours</b>, Mattins and Evensong, and the <b>Minor Hours</b>, Terce, Sext, None and Compline. The button in the panel at the top opens at once the Hour of the moment, or takes up again the one left unfinished.</li>
-    <li>In the list, the Hour selected shows under it the ways to pray it: the Hour itself, <b>Family Prayer</b> and, at Mattins and Evensong, the optional memorial, when there is one. A tap selects another Hour; a second tap opens it.</li>
-    <li>To move to another day, swipe the panel or tap the row of days; the <b>Calendar</b> shows the whole month. A tap on the name of the day’s colour explains the liturgical colours.</li>
-    <li>The <b>Library</b> gathers what is opened outside the order of the day: the Prayer Book, the Bible, the saints, the chant, prayer at home, the other traditions and your own pages. The buttons at its top lead to each section. A <b>?</b> beside a heading explains the term.</li>
-    <li>Where the book gives a choice, it is offered where it occurs: a row of options to pick from, or a switch, turned on to say a part and off to leave it out. As a rule your choice is remembered.</li>
-    <li><b>Aa</b>, at the top, sets the theme, the size of the text and its spacing. The settings of the Office are there too: the Officiant (lay or ordained), the Psalter and the Office Hymn. <b>EN | PT</b> changes the language and the calendar.</li>
-    <li>While you pray, the top bar shows where you are; tap it for the Contents. On a computer the arrow keys move from day to day.</li>
-    <li>To keep or print an Office, open it and tap <b>${t('Export')}</b>: the PDF or the text carries the choices made in the text.</li>
+  ${L('The button at the top of <b>Today</b> opens the Hour to be prayed now; until a first Hour has been prayed, it opens the short form. In the list, the first tap on an Hour shows the ways to pray it, and the second opens it.', 'O botão no alto de <b>Hoje</b> abre a Hora a rezar agora; enquanto não se rezou a primeira, abre a forma breve. Na lista, o primeiro toque numa Hora mostra os modos de rezá-la, e o segundo a abre.')}
+  ${L('To change the day, swipe the panel, tap the row of days or go by the <b>Calendar</b>. On a computer, use the arrow keys.', 'Para mudar de dia, deslize o painel, toque na fileira de dias ou vá pelo <b>Calendário</b>. No computador, use as setas do teclado.')}
+  ${L('Where the book gives a choice there is a row of options, or a switch that puts a part in or leaves it out. As a rule the choice is remembered.', 'Onde o livro dá escolha há uma fileira de opções, ou uma chave que inclui ou omite uma parte. Em geral, a escolha fica guardada.')}
+  ${L('While you pray, the top bar shows where you are; tap it for the Contents. A <b>?</b> beside a heading explains the term.', 'Enquanto se reza, a barra do alto mostra onde se está; um toque nela abre o Sumário. Um <b>?</b> ao lado de um título explica o termo.')}
+  ${L('<b>Aa</b> sets the text size, the theme, the options of the Office, and the calendar (United States or Canada). <b>EN | PT</b> changes the language, and with it the calendar.', '<b>Aa</b> ajusta o tamanho do texto, o tema e as opções do Ofício. <b>EN | PT</b> muda o idioma e, com ele, o calendário.')}
   </ol>
-  <h2 class="sec">Words you will meet</h2>
+  ${H('termos', 'Words you will meet', 'Palavras que vai encontrar')}
   ${startWords()}
+  ${H('site', 'About the site', 'Sobre o site')}
+  <p>${LX('It is a private work of devotion, not an official publication of the Ordinariate or of the Holy See. For celebration in church, the printed book is the norm.', 'É obra particular de devoção, não publicação oficial do Ordinariato nem da Santa Sé. Na celebração em igreja, a norma é o livro impresso.')}</p>
+  <p>${LX('<b>Calendar.</b> In English, that of the Ordinariate of the Chair of Saint Peter, for the United States or Canada. Those of Our Lady of Walsingham and of Our Lady of the Southern Cross are not here yet. In Portuguese, the same calendar adapted to Brazil.', '<b>Calendário.</b> Em português, o do Ordinariato da Cátedra de São Pedro, adaptado ao Brasil segundo a CNBB. Em inglês, o mesmo Ordinariato, nos Estados Unidos ou no Canadá.')}</p>
+  <p>${LX('<b>Texts.</b> <i>Divine Worship: Daily Office</i>, North American Edition (Newman House Press, 2020), with the publisher’s errata; the Coverdale Psalter; the Douay-Rheims Bible (Challoner). The Portuguese is a translation made for this site.', '<b>Textos.</b> <i>Divine Worship: Daily Office</i>, edição norte-americana (Newman House Press, 2020), com as erratas do editor, em tradução feita para este site. O Salmo do Invitatório e os Cânticos seguem, em geral, a Liturgia das Horas da CNBB; os Salmos e as Leituras, a Bíblia do Pe. Antônio Pereira de Figueiredo.')}</p>
+  <p>${LX('<b>Other traditions.</b> What comes from other rites and Orders is offered as devotion or reference, and never changes the Office of the day.', '<b>Outras tradições.</b> O que vem de outros ritos e Ordens é oferecido como devoção ou referência, e nunca altera o Ofício do dia.')}</p>
+  <p>${LX('<b>Privacy.</b> There is no account. What you mark, write or choose stays on this device; you can save a backup copy from the Profile.', '<b>Privacidade.</b> Não há conta. O que se marca, escreve ou escolhe fica neste aparelho; no Perfil pode-se guardar uma cópia de segurança.')}</p>
   </article>`;
   bindWords();
-  enhance($('#app .start'));
+  $$('#app .start').forEach(x => enhance(x));
   startBind();
+  $$('#app [data-ir]').forEach(b => b.onclick = () => { const h = $('#st-' + b.dataset.ir); h.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); h.focus({ preventScroll: true }); });
+  $$('#app .tudo [data-gt]').forEach(b => b.onclick = () => { const g = b.dataset.gt; if (g === 'psalter') psalterSheet(); else if (g === 'bible') bibleSheet(); else if (LIBSHEET[g]) LIBSHEET[g](); else location.hash = g; });
 }
 
 // ---------- rendering with transitions ----------
@@ -3563,7 +3583,7 @@ function afterRender() {
   if (SEEK && $('#officeText')) setTimeout(() => applySeek($('#officeText')), 80);
   document.dispatchEvent(new Event('pagina'));
 }
-const viewFn = v => ({ office, grupo: GRU.pagina, cal: calendar, text: textPage, hymns: hymnsPage, lib: libPage, me: mePage, med: medPage, bprog: bprogPage, journal: journalPage, int: INT.page, contas: CON.page, catec: () => CAT.page(), santos: () => SAN.page(), canto: () => CAN.page(), regra: () => REG.regraPage(), patrono: () => REG.patronoPage(), start: startPage, dev: devPage, search: searchPage, bib: bibPage, log: logPage, mart: () => litPage('mart'), missa: () => litPage('missa'), sobre: sobrePage }[v] || home);
+const viewFn = v => ({ office, grupo: GRU.pagina, cal: calendar, text: textPage, hymns: hymnsPage, lib: libPage, me: mePage, med: medPage, bprog: bprogPage, journal: journalPage, int: INT.page, contas: CON.page, catec: () => CAT.page(), santos: () => SAN.page(), canto: () => CAN.page(), regra: () => REG.regraPage(), patrono: () => REG.patronoPage(), padroeiro: () => REG.padroeiroPage(), start: startPage, dev: devPage, search: searchPage, bib: bibPage, log: logPage, mart: () => litPage('mart'), missa: () => litPage('missa'), sobre: sobrePage }[v] || home);
 function render() {
   const v = state.view;
   const fn = viewFn(v);
@@ -3669,7 +3689,7 @@ function panel() {
   $('#panel').innerHTML = `<div class="phd"><img src="emblem.svg" alt=""><b>${LX('Divine Office', 'Ofício Divino')}</b><button class="ib" id="closeMenu" aria-label="${LX('Close', 'Fechar')}">${SV.x}</button></div>
   <h3>${LX('You', 'Você')}</h3>${items([['#/me', SV.user, LX('Profile and rule', 'Perfil e regra')], ['#/log', SV.check.replace(/16/g, '20'), LX('Prayer log', 'Registro de orações')], ['#/journal', SV.pen.replace(/16/g, '20'), LX('Journal', 'Diário')], ['#/int', SV.flame, LX('My intentions', 'Minhas intenções')], ['#/bprog', SV.book, LX('The Bible in the Office', 'A Bíblia no Ofício')]])}
   <h3>${t('The Office')}</h3>
-  <button class="ln" data-gt="#/start">${DWArt.icon('comecar', 20)}<span>${LX('Start here', 'Comece aqui')}</span></button>
+  <button class="ln" data-gt="#/start">${DWArt.icon('comecar', 20)}<span><b>${LX('New here?', 'Novo aqui?')}</b><small>${LX('How to pray, and all that is here', 'Como rezar e tudo o que há aqui')}</small></span></button>
   <button class="ln" id="rsBtn">${SV.aa}<span>${t('Settings')}</span></button>
   <p class="note">${LX('The choices the rubrics allow (Suffrages, Canticles, Collects, Psalter, the Litany, the Marian Anthem, English or Latin) are made in the text of the Office itself.', 'As escolhas que as rubricas permitem (Sufrágios, Cânticos, Coletas, Saltério, a Ladainha, a Antífona de Nossa Senhora, português ou latim) fazem-se no próprio texto do Ofício.')}</p>
   ${$('#officeText') ? `<button class="ln" id="printBtn">${SV.pdf}<span>${t('Export this Office (PDF, text)')}</span></button>` : ''}

@@ -128,10 +128,44 @@ window.DWRegra = X => {
     A.innerHTML = tb + `<div class="loading">${LX('Loading…', 'Carregando…')}</div>`; A.querySelector('[data-back]').onclick = bf; sobreLoad().then(() => draw());
   }
 
+  // ---------- the reader's own patron: chosen by him, kept for good (dwdo.padroeiro = {s: page, d: 'MM-DD'}) ----------
+  // His day is marked in Today and in the Calendar. The Office does not change: the patrons of the Table of Liturgical Days are those of a place or a church, not of a person
+  const diasDe = pg => { const O = { ord: 0, no: 1, v62: 2, mart: 3 }; return [...new Set((pg.cv || []).slice().sort((a, b) => O[a[1]] - O[b[1]]).map(c => c[0]))]; };
+  const meuDado = () => { const p = store.get('padroeiro', null); return p && /^[a-z0-9-]{2,80}$/.test(p.s || '') && /^\d\d-\d\d$/.test(p.d || '') ? p : null; };
+  const meu = () => { const p = meuDado(), I = SOBI(), pg = p && I && I.pages[p.s]; return pg ? { s: p.s, md: p.d, pg, nome: pg.n[isPT() ? 0 : 1] } : null; };
+  // is this his day? It needs no index: the Calendar asks it of each day. 29 February is kept on the 28th in common years
+  const eMeuDia = d => { const p = meuDado(); if (!p) return false; const m = E.md(d); return p.d === m || p.d === '02-29' && m === '02-28' && d.getUTCFullYear() % 4 !== 0; };
+  const meuDia = d => eMeuDia(d) ? meu() : null;
+  const meuCartao = d => { const p = meuDia(d); return p ? `<a class="padr" href="#/sobre/${p.s}">${DWArt.icon('santo', 26)}<span><small>${LX('The day of your patron saint', 'Dia do seu santo padroeiro')}</small><b>${esc(p.nome)}</b></span>${SV.arrow}</a>` : ''; };
+  function padroeiroPage() {
+    const A = $('#app'), [tb, bf] = top(LX('Profile', 'Perfil'), () => { location.hash = '#/me'; }), l = isPT() ? 0 : 1; let troca = false;
+    const guardaEste = (s, d) => store.set('padroeiro', { s, d });
+    const draw = () => { if (X.state().view !== 'padroeiro') return; const p = meu(), D = p ? diasDe(p.pg) : [];
+      A.innerHTML = tb + `${PANO('ouro', 'santos')}<div class="nm">${LX('My patron saint', 'Meu santo padroeiro')}</div><div class="rk">${LX('Kept on this device only', 'Fica guardado só neste aparelho')}</div></div>` +
+        (p && !troca ? `<section class="patr"><h2>${esc(p.nome)}</h2><p>${esc(p.pg.m[l])}</p>` +
+            (D.length > 1 ? `<p class="note c">${LX('The calendars give more than one day. Choose the one you keep:', 'Os calendários dão mais de um dia. Escolha o que você guarda:')}</p>${X.segHTML('padd', D.map(x => [x, esc(X.PDAY(x))]), p.md, 'id="paddseg"')}` : `<p class="note c">${LX('Feast day', 'Dia da festa')}: ${esc(X.PDAY(p.md))}</p>`) +
+            `<div class="lact"><a class="btn" href="#/sobre/${p.s}">${LX('Life and prayers', 'Vida e orações')}</a><button class="btn ghost" data-troca>${LX('Choose another', 'Escolher outro')}</button></div></section>`
+          : `<section class="patr"><p>${LX('The saint of your baptism or confirmation, of your name, or the one to whom you are devoted.', 'O santo do seu batismo ou da sua crisma, do seu nome, ou o da sua devoção.')}</p><input class="padq" id="padq" type="search" autocomplete="off" aria-label="${esc(LX('Name of the saint', 'Nome do santo'))}" placeholder="${esc(LX('Name of the saint', 'Nome do santo'))}"><p class="note c" id="padc" aria-live="polite"></p><div class="hlist" id="padl"></div>${p ? `<div class="lact"><button class="btn sm ghost" data-fica>${LX('Keep ', 'Ficar com ')}${esc(p.nome)}</button></div>` : ''}</section>`) +
+        `<article class="office sobb" id="officeText"><h3>${LX('What changes', 'O que muda')}</h3><p>${LX('On that day the Today page and the Calendar mark the feast of your patron, and lead to the saint’s life and prayers.', 'Nesse dia, a página Hoje e o Calendário assinalam a festa do seu padroeiro e levam à vida e às orações do santo.')}</p><p>${LX('The Office of the day stays as the book gives it. If the saint has an optional memorial on that day, the list of the Hours offers it, as it would on any other day.', 'O Ofício do dia continua como o livro o dá. Se o santo tem memória facultativa nesse dia, a lista das Horas a oferece, como em qualquer outro.')}</p></article>` +
+        (p && !troca ? `<div class="lact"><button class="btn sm ghost" data-tirap>${LX('Remove', 'Retirar')}</button></div>` : '');
+      A.querySelector('[data-back]').onclick = bf;
+      A.querySelectorAll('#paddseg button').forEach(b => b.onclick = () => { guardaEste(p.s, b.dataset.v); draw(); }); const sg = A.querySelector('#paddseg'); if (sg) thumb(sg);
+      const on = (q, f) => { const b = A.querySelector(q); if (b) b.onclick = f; };
+      on('[data-troca]', () => { troca = true; draw(); const q = $('#padq'); if (q) q.focus(); }); on('[data-fica]', () => { troca = false; draw(); }); on('[data-tirap]', () => { store.set('padroeiro', null); draw(); });
+      const q = $('#padq'); if (!q) return;
+      const N = X.NORM, I = SOBI(), L = Object.keys(I.pages).filter(k => /^(saint|feast)$/.test(I.pages[k].k) && diasDe(I.pages[k]).length).map(k => ({ k, n: I.pages[k].n[l], x: ' ' + N([...I.pages[k].n, ...(I.pages[k].e || [])].join(' ')) })).sort((a, b) => a.n.localeCompare(b.n));
+      q.oninput = () => { const T = N(q.value).split(' ').filter(w => w && !/^(sao|santo|santa|santos|santas|st|sts|saint|saints|d[aeo]s?|e|and|of|the)$/.test(w)), F = T.length ? L.filter(x => T.every(w => x.x.includes(' ' + w))) : [];
+        $('#padc').textContent = !T.length ? '' : !F.length ? LX('Not found. Try another spelling.', 'Não encontrado. Tente outra grafia.') : F.length > 20 ? LX(`${F.length} found; the first 20 are shown`, `${F.length} encontrados; aqui estão os 20 primeiros`) : '';
+        $('#padl').innerHTML = F.slice(0, 20).map(x => `<button type="button" data-s="${x.k}">${esc(x.n)}<span>${esc(diasDe(I.pages[x.k]).map(X.PDAY).join(', '))}</span></button>`).join('');
+        $('#padl').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { guardaEste(b.dataset.s, diasDe(I.pages[b.dataset.s])[0]); troca = false; draw(); window.scrollTo(0, 0); }); };
+    };
+    A.innerHTML = tb + `<div class="loading">${LX('Loading…', 'Carregando…')}</div>`; A.querySelector('[data-back]').onclick = bf; sobreLoad().then(() => draw());
+  }
+
   // in the Profile, beside "My rule"
   function perfil() {
     const r = tomada(), y = ano(), p = patronoHTML(y);
-    return `<div class="devs">${`<div class="grupo">${devRow('#/regra', 'metodo', LX('The rule of Saint John Henry Newman', 'A regra de São John Henry Newman'), r ? esc(LX('Taken up on ', 'Tomada em ') + date(r.d)) : LX('Eleven counsels for the ordinary day', 'Onze conselhos para o dia comum'))}${devRow('#/patrono', 'santo', LX('Patron of the year', 'Santo patrono do ano') + ' · ' + y, p ? esc(p.nome) : LX('Drawn by lot at the New Year', 'Tirado à sorte no ano novo'))}</div>`}</div>`;
+    return `<div class="devs">${`<div class="grupo">${devRow('#/regra', 'metodo', LX('The rule of Saint John Henry Newman', 'A regra de São John Henry Newman'), r ? esc(LX('Taken up on ', 'Tomada em ') + date(r.d)) : LX('Eleven counsels for the ordinary day', 'Onze conselhos para o dia comum'))}${devRow('#/padroeiro', 'padroeiro', LX('My patron saint', 'Meu santo padroeiro'), (z => z ? esc(z.nome) + ' · ' + esc(X.PDAY(z.md)) : LX('Choose your saint; the feast day is marked in the Calendar', 'Escolha o santo; o dia da festa fica assinalado no Calendário'))(meu()))}${devRow('#/patrono', 'santo', LX('Patron of the year', 'Santo patrono do ano') + ' · ' + y, p ? esc(p.nome) : LX('Drawn by lot at the New Year', 'Tirado à sorte no ano novo'))}</div>`}</div>`;
   }
 
   // ---------- a sacred silence after the Lessons (off unless asked for in "Aa"): 1, 3 or 5 minutes, without sound; it ends by itself, or by a tap ----------
@@ -155,6 +189,7 @@ window.DWRegra = X => {
   const guarda = o => { // the safe copy: only what has the right shape
     if (o.regra && o.regra.k === 'newman' && /^\d{4}-\d\d-\d\d$/.test(o.regra.d) && Array.isArray(o.regra.add) && !tomada()) store.set('regra', { k: 'newman', d: o.regra.d, add: o.regra.add.filter(k => NEWMAN.some(n => n[2] === k)) });
     if (o.patrono && typeof o.patrono === 'object' && !Array.isArray(o.patrono)) { const Q = patronos(); for (const y in o.patrono) if (/^20\d\d$/.test(y) && /^[a-z0-9-]{2,80}$/.test(o.patrono[y]) && !Q[y]) Q[y] = o.patrono[y]; store.set('patrono', Q); }
+    if (o.padroeiro && !meuDado() && /^[a-z0-9-]{2,80}$/.test(o.padroeiro.s || '') && /^\d\d-\d\d$/.test(o.padroeiro.d || '')) store.set('padroeiro', { s: o.padroeiro.s, d: o.padroeiro.d });
   };
-  return { pendente, patronoDia, tempo, min, quanto, regraPage, patronoPage, perfil, exameSeg, exameBind, exameHoje, silencio, filtro, filtroBind, passa, filtrando: () => !!FIL, guarda, load };
+  return { pendente, patronoDia, eMeuDia, meuCartao, padroeiroPage, tempo, min, quanto, regraPage, patronoPage, perfil, exameSeg, exameBind, exameHoje, silencio, filtro, filtroBind, passa, filtrando: () => !!FIL, guarda, load };
 };
