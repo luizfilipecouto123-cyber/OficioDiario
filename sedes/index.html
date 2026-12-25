@@ -1296,7 +1296,7 @@ body.acabou #opcoesBox,body.acabou #folhaMais .bar,body.acabou #folhaEscrever,bo
 /* 9. comunhão e listas recolhidas: uma linha por família */
 details.mais.fam{margin:0;border-width:0 0 1px;border-radius:0;background:none;padding:0}details.mais.fam>summary{min-height:44px;align-items:center;padding:0}
 /* 13. gaveta de decidir sem repetir a doca */
-@media (max-width:999px){body.cena-app #folhaDecidir .fixas .opt:not(:nth-child(2)){display:none}}
+@media (max-width:999px){body.cena-app #folhaDecidir .fixas .opt:not(:nth-child(1)){display:none}}
 /* 18. sessão zero: começar sempre à mão */
 #zero .bar:has(#btnStart){position:sticky;bottom:0;z-index:5;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));margin:0}
 details.dic .dic-tx>small{display:none}details.dic .dic-ac .busca{flex:1 1 100%}.busca input,.busca select{box-sizing:border-box;height:44px;max-width:100%}
@@ -1347,7 +1347,7 @@ body.cena-app .older.hidden{display:none}
   .fim-cena .opts{gap:0;margin:0}
   .fim-cena .fixas{display:flex;gap:8px;margin-top:12px}
   .fim-cena .fixas .opt{flex:1 1 0;min-width:0;min-height:46px;font:500 .9rem var(--sans);justify-content:center;align-items:center;padding:6px 8px;border:1px solid var(--line)}
-  .fim-cena .fixas .opt:first-child,.fim-cena .fixas #btnEncerrarMes{display:none}
+  .fim-cena .fixas #btnEncerrarMes{display:none}
   .fim-cena .opt-l .opt{border:0;background:none;padding:13px 0;font-size:1.1rem;line-height:1.42}
   .fim-cena .opt-l{border-bottom:1px solid var(--fio)}
   .fim-cena .opt-l:first-child{border-top:1px solid var(--fio)}
@@ -1371,6 +1371,14 @@ body.cena-app .guia{bottom:66px}
 @media (min-width:1000px){body.cena-app .fim-cena{display:block;padding-bottom:16px}.fim-cena .fc-t,.fim-cena #fcOpcoes{display:none}body.narrando .fim-cena{display:none}}
 .fim-cena .lembrete:not(.hidden)>*{min-width:0!important;flex:0 0 auto}.fim-cena .lembrete:not(.hidden)>span:not(.ic){flex:1 1 0}
 .f-escrever .folha-t::before{display:none}
+/* ===== 4.3: a caixa de escrever mora no fim da cena ===== */
+@media (max-width:999px){
+  body.cena-app #fimCena #folhaEscrever{display:block!important;position:static;max-height:none;overflow:visible;z-index:auto;margin:14px 0 0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;animation:none;transform:none}
+  body.cena-app #fimCena #folhaEscrever .folha-t{display:none}
+  body.cena-app #fimCena #folhaEscrever .escrita textarea{min-height:88px}
+  body.cena-app.digitando #fimCena{padding-bottom:55vh}
+  body.acabou #fimCena #folhaEscrever{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -1428,9 +1436,13 @@ body.cena-app .guia{bottom:66px}
 
   <div id="capa-diario" class="painel-capa hidden">
     <div class="pc-topo"><button type="button" class="ghost small pc-volta">‹ Menu</button><h2 class="capa-h">Diário da Sé</h2></div>
+    <article class="versao"><h3>4.3 · 25 de dezembro de 2026</h3>
+      <p><b>Sem limite.</b> O mês não tem mais teto de cenas com o narrador: ele acaba quando você o fecha.</p>
+      <p><b>Escrever.</b> A caixa de texto fica logo abaixo das opções, no fim da cena.</p>
+    </article>
     <article class="versao"><h3>4.2 · 24 de dezembro de 2026</h3>
       <p><b>Novidade.</b> A cena é um texto só, que se arrasta. No fim dele estão as decisões, sem gaveta; puxando para baixo no alto, voltam as cenas anteriores. As gavetas fecham arrastando o título, e nas outras abas arrastar para o lado troca de seção.</p>
-      <p><b>Jogabilidade.</b> A pena ao lado de cada opção deixa mudar as palavras antes de enviar. O pé da cena mostra quantas cenas restam no mês e o objetivo em curso. O mês novo começa com assuntos tirados da sua Mesa. Tocar no que mudou leva ao lugar certo. Os comandos cabem numa linha só, e sobra tela para ler.</p></article>
+      <p><b>Jogabilidade.</b> A pena ao lado de cada opção deixa mudar as palavras antes de enviar. O pé da cena mostra o objetivo em curso. O mês novo começa com assuntos tirados da sua Mesa. Tocar no que mudou leva ao lugar certo. Os comandos cabem numa linha só, e sobra tela para ler.</p></article>
     <article class="versao"><h3>4.1 · 24 de dezembro de 2026</h3>
       <p><b>Novidade.</b> Nada mais se impõe à história. O assunto do mês, as sementes, os escândalos, a oposição e até a doença grave ficam à mão do narrador, que usa, adia ou descarta conforme o fio da narrativa. Ignorar o assunto do mês não custa nada. Num mês sem cenas, o fundo anda sozinho.</p>
       <p><b>Integração.</b> Elenco, Colégio, Cúria e casa do Papa passaram a tratar cada pessoa como uma só: quem se afasta do Papa pesa no posto e na facção, quem morre deixa de votar. Rumores, metas, promessas, guerras e Estados também entram na conta.</p>
@@ -1459,7 +1471,7 @@ body.cena-app .guia{bottom:66px}
       <p><b>Novidade.</b> Seis abas: O Papa e a Agenda viraram Pontificado. Uma lista só para tudo o que o Papa deve a alguém. Metas mensuráveis e três capítulos do pontificado. Vida espiritual com função própria e retiro. Obras pagas pelo tesouro. Contribuição dos fiéis por região. Viagens a Estados. Escândalos com nome. Apresentação gradual dos sistemas, opcional. Guia de como o mês funciona.</p>
       <p><b>Melhoria.</b> Um só mapa de pessoas, com as relações conhecidas como camada. Atos promulgados adiantam o projeto do mesmo assunto. O conclave que elegeu o Papa define como as facções começam. Igrejas orientais e ordens entram na conta. Viagens, legações e consistórios pesam no tesouro. O secretário filtra a mesa conforme a lealdade.</p></article>
     <article class="versao"><h3>2.5 · 12 de novembro de 2026</h3>
-      <p><b>Novidade.</b> O mês tem três tempos à vista (abertura, governo, encerramento) e um limite ajustável de cenas com o narrador; as ações de governo seguem livres. Mesa do Papa: tudo o que pode ser feito no mês, com o custo. Colégio também em meia-lua por facção. Cartões próprios para consistório, viagem, nomeação, caso, escândalo e projeto concluído.</p>
+      <p><b>Novidade.</b> O mês tem três tempos à vista (abertura, governo, encerramento) e as cenas com o narrador sem limite; as ações de governo seguem livres. Mesa do Papa: tudo o que pode ser feito no mês, com o custo. Colégio também em meia-lua por facção. Cartões próprios para consistório, viagem, nomeação, caso, escândalo e projeto concluído.</p>
       <p><b>Melhoria.</b> Cada facção tem cor própria, sem repetição. O caso do mês abre a cena. O fechamento do mês vem recolhido. Cada indicador mostra o que você pode fazer a respeito. Busca por nome nas nomeações. Os relógios do narrador andam com o motor.</p></article>
     <article class="versao"><h3>2.4 · 12 de novembro de 2026</h3>
       <p><b>Novidade.</b> Economia da Igreja: fiéis, fidelidade, padres por fiel e vocações entram na conta do Óbolo e mudam todo mês. Vínculos: cada personagem pode ser ligado a uma facção, a uma ordem ou movimento e a uma Igreja; os chefes das Igrejas orientais católicas podem entrar no elenco, no governo e no Colégio.</p>
@@ -1495,7 +1507,7 @@ body.cena-app .guia{bottom:66px}
       <p><b>O que você vê pode não ser a verdade.</b> O painel é o que os relatórios dizem; dossiês, segundas opiniões e audiências aproximam você do real.</p>
       <p><b>O mundo não espera.</b> Pessoas, facções e governos seguem os próprios planos, escrevem ao Papa e cobram promessas; consequências adiadas voltam ligadas à decisão que as causou.</p>
       <p><b>Audiências e reuniões</b> não gastam tempo, mas a agenda tem limite: até quatro por dia.</p>
-      <p><b>O tempo anda sozinho.</b> A rotina fica com a Cúria e a câmera só desacelera nos momentos de peso; o ritmo (ágil, equilibrado ou detalhado) se escolhe na sessão zero ou em Opções. Cada salto traz a edição da Acta Diurna, com o que o mundo fez, e a correspondência.</p><p><b>O mês tem máquina própria.</b> Cada mês traz um assunto possível, que ninguém é obrigado a tratar, segue com o governo e fecha com as contas. As ações de governo (projetos, congregação, nomeações, consistórios, viagens, obras) são livres e resolvidas pelo jogo, sem IA; as cenas com o narrador têm limite por mês, ajustável em Opções. A Mesa do Papa, na Cena, lista tudo o que pede o Papa e tudo o que ele pode fazer, com o custo. O botão Fechar mês fecha as contas e publica o fechamento na Acta Diurna. Dois recursos: capital de governo (crédito político) e tesouro (dinheiro, que depende dos fiéis).</p><p><b>Todo ato é protocolado.</b> Acima da narração, a Cúria registra como leu a sua decisão: o instrumento, o alcance, quem reage e o custo.</p>
+      <p><b>O tempo anda sozinho.</b> A rotina fica com a Cúria e a câmera só desacelera nos momentos de peso; o ritmo (ágil, equilibrado ou detalhado) se escolhe na sessão zero ou em Opções. Cada salto traz a edição da Acta Diurna, com o que o mundo fez, e a correspondência.</p><p><b>O mês tem máquina própria.</b> Cada mês traz um assunto possível, que ninguém é obrigado a tratar, segue com o governo e fecha com as contas. As ações de governo (projetos, congregação, nomeações, consistórios, viagens, obras) são livres e resolvidas pelo jogo, sem IA; as cenas com o narrador também não têm limite: o mês acaba quando você o fecha. A Mesa do Papa, na Cena, lista tudo o que pede o Papa e tudo o que ele pode fazer, com o custo. O botão Fechar mês fecha as contas e publica o fechamento na Acta Diurna. Dois recursos: capital de governo (crédito político) e tesouro (dinheiro, que depende dos fiéis).</p><p><b>Todo ato é protocolado.</b> Acima da narração, a Cúria registra como leu a sua decisão: o instrumento, o alcance, quem reage e o custo.</p>
       <p><b>A sorte não decide sozinha.</b> Cada resultado sai da cena e das causas: quem apoia, quem resiste, o preparo, o dinheiro e os atributos do Papa. O acaso entra como imprevisto na história e pesa pouco. O narrador julga, e o jogo responde. Quer outro resultado? Mude as causas.</p>
       <p><b>Nada é de graça.</b> Melhoras se consolidam devagar, toda decisão tem custo e favorecer uma facção irrita as rivais. Prepare o terreno antes de agir: consulte, ganhe aliados, escolha o momento.</p>
       <p><b>Grandes decisões</b> (jubileus, concílios, canonizações) ficam em Governo, Atos e decisões; os feitos, em Pontificado. Ato promulgado adianta o projeto do mesmo assunto.</p>
@@ -1608,8 +1620,6 @@ body.cena-app .guia{bottom:66px}
     <select id="optEco"><option value="economica">Econômico: jogadas de rotina levam só o núcleo das regras (cerca de um terço do tamanho)</option><option value="completa">Completo: todas as regras em todas as jogadas</option></select>
     <label for="optGrad">Apresentação dos sistemas</label>
     <select id="optGrad"><option value="0">Tudo liberado desde o início</option><option value="1">Aos poucos, nos três primeiros meses</option></select>
-    <label for="optLim">Cenas com o narrador por mês</label>
-    <select id="optLim"><option value="4">4 por mês</option><option value="6">6 por mês</option><option value="8">8 por mês</option><option value="10">10 por mês</option><option value="12">12 por mês</option><option value="0">Sem limite</option></select>
     <label for="optDif">Dificuldade da partida aberta</label>
     <select id="optDif"><option value="arcade">Arcade: mais fácil, para jogar solto</option><option value="padrão">Padrão</option><option value="difícil">Difícil</option><option value="implacável">Implacável</option></select>
     <p class="note">A troca vale dali em diante. A nota final conta pela dificuldade mais fácil que a partida já teve.</p>
@@ -1789,7 +1799,7 @@ body.cena-app .guia{bottom:66px}
         <div class="avisos"><div class="urgente hidden" id="urgente" role="alert"></div></div>
         <div class="warn hidden" id="fimBanner"></div>
         <section class="hidden balanco" id="balanco"></section>
-        <div class="livro-w"><div class="livro" id="livro" tabindex="-1"><button class="older" id="btnOlder" type="button"></button><div class="log" id="log"></div><div class="fim-cena" id="fimCena"><h2 class="fc-t">O que o Papa faz?</h2><div id="fcLimite"></div><div id="fcOpcoes"></div><div class="fc-pe" id="fcPe"></div><div class="lembrete hidden" id="lembreteCopia" role="note"></div></div></div><button type="button" class="pilula" id="pgNext"></button></div>
+        <div class="livro-w"><div class="livro" id="livro" tabindex="-1"><button class="older" id="btnOlder" type="button"></button><div class="log" id="log"></div><div class="fim-cena" id="fimCena"><h2 class="fc-t">O que o Papa faz?</h2><div id="fcLimite"></div><div id="fcOpcoes"></div><div id="fcEscrever"></div><div class="fc-pe" id="fcPe"></div><div class="lembrete hidden" id="lembreteCopia" role="note"></div></div></div><button type="button" class="pilula" id="pgNext"></button></div>
         <div class="guia hidden" id="guiaCard" role="note"></div>
         <div class="dock-st" id="dockSt"></div>
         <div class="acoes" id="acoes" role="toolbar" aria-label="Ações rápidas"></div>
@@ -4732,7 +4742,7 @@ function renderObras(w){ w.appendChild(el("div",{class:"sub"},"Obras pagas pelo 
   const c=contribBase(); if(REG.some(([k])=>typeof c[k]==="number")){ w.appendChild(el("div",{class:"sub"},"Fidelidade e contribuição por região")); const t=el("div",{class:"desde"}); REG.forEach(([k,l])=>{ if(typeof c[k]!=="number") return; const d=el("div",{class:"desde-it"}); d.appendChild(el("span",{},l)); d.appendChild(el("b",{},`fidelidade ${LV[S.recepcao[k]]||"?"} · contribuição ${LV[c[k]]}`)); t.appendChild(d); }); w.appendChild(t); } }
 /* revelação gradual dos sistemas (opcional) */
 function nivelSistemas(){ if(!S.gradual||!S.eleicao||!S.data_iso) return 9; return (+S.data_iso.slice(0,4)-+S.eleicao.slice(0,4))*12+(+S.data_iso.slice(5,7)-+S.eleicao.slice(5,7)); }
-const GUIA_MOTOR="Como o mês funciona\n\n1. Abertura. O jogo põe um assunto possível à mão do narrador e na sua Mesa. Ninguém é obrigado a usá-lo: se não servir à história, passa sem dano. Se quiser tratá-lo, a resposta vira cena, ou a Cúria resolve na hora.\n\n2. Governo. As ações de governo são livres e não usam o narrador: lançar projetos (gastam capital e andam conforme as causas), aprovar o plano da congregação, nomear chefes, criar cardeais, viajar ou mandar legados, fazer obras com o tesouro. As cenas com o narrador têm limite por mês, ajustável em Opções.\n\n3. Encerramento. O botão Fechar mês fecha as contas: projetos, tesouro, Colégio, facções, saúde. O resultado sai na Acta Diurna.\n\nDois recursos: capital de governo (crédito político, volta todo mês) e tesouro (dinheiro, vem das rendas e do Óbolo dos fiéis).\n\nTrês relógios: o horizonte (idade e saúde do Papa), a oposição organizada e os rumores que estouram se ninguém apura.\n\nO que pesa em quase tudo: as facções. Cada cardeal e cada chefe pertence a uma. Agradar uma irrita outra.";
+const GUIA_MOTOR="Como o mês funciona\n\n1. Abertura. O jogo põe um assunto possível à mão do narrador e na sua Mesa. Ninguém é obrigado a usá-lo: se não servir à história, passa sem dano. Se quiser tratá-lo, a resposta vira cena, ou a Cúria resolve na hora.\n\n2. Governo. As ações de governo são livres e não usam o narrador: lançar projetos (gastam capital e andam conforme as causas), aprovar o plano da congregação, nomear chefes, criar cardeais, viajar ou mandar legados, fazer obras com o tesouro. As cenas com o narrador não têm limite: o mês acaba quando você o fecha.\n\n3. Encerramento. O botão Fechar mês fecha as contas: projetos, tesouro, Colégio, facções, saúde. O resultado sai na Acta Diurna.\n\nDois recursos: capital de governo (crédito político, volta todo mês) e tesouro (dinheiro, vem das rendas e do Óbolo dos fiéis).\n\nTrês relógios: o horizonte (idade e saúde do Papa), a oposição organizada e os rumores que estouram se ninguém apura.\n\nO que pesa em quase tudo: as facções. Cada cardeal e cada chefe pertence a uma. Agradar uma irrita outra.";
 /* atos promulgados adiantam o projeto do mesmo assunto */
 const ATO_PROJ=[[/enc[ií]clica/i,"dou_enciclica"],[/liturg|missal|\brito\b|culto/i,"dou_liturgia"],[/c[úu]ria|dicast[ée]rio/i,"cur_reforma"],[/semin[áa]rio/i,"cle_seminarios"],[/auditor/i,"fin_auditoria"],[/finan|patrim|econom|\bior\b/i,"fin_patrimonio"],[/s[íi]nodo/i,"cle_sinodo"],[/concordata|acordo com/i,"mun_concordatas"],[/catequ|catecismo/i,"dou_catequese"],[/abus|prote[çc][ãa]o de menores/i,"cle_abusos"],[/ecum[êe]n|unidade dos crist/i,"uni_dialogo"]];
 function atosProm(){ return (S.atos||[]).filter(a=>a.estado==="promulgado").map(a=>a.titulo); }
@@ -4749,7 +4759,7 @@ function conclaveInicialEfeito(){ if(S.conclOk) return; S.conclOk=true; if((S.nr
   const cedo=[], contra=[]; facsAtivas().forEach(f=>{ const x=por[f.nome]; if(!x||x[0]<3) return; if(x[1]/x[0]>=.5){ f.atitude=Math.min(5,f.atitude+1); cedo.push(f.nome); } else if(x[2]/x[0]<.15){ f.atitude=Math.max(1,f.atitude-1); contra.push(f.nome); } });
   if(cedo.length||contra.length) S.motorNotas.push(`No conclave: ${cedo.length?`votaram no Papa desde o primeiro escrutínio: ${cedo.join(", ")}. `:""}${contra.length?`Resistiram até o fim: ${contra.join(", ")}.`:""}`); }
 /* ============ ciclo do mês: abertura, governo, encerramento; limite de cenas com o narrador ============ */
-function cenasInfo(){ const mes=(S.data_iso||"").slice(0,7); if(S.cenasMesRef!==mes){ S.cenasMesRef=mes; S.cenasMes=0; } const lim=S.limCenas==null?DF("cenas"):+S.limCenas; return {mes,n:S.cenasMes||0,lim}; }
+function cenasInfo(){ const mes=(S.data_iso||"").slice(0,7); if(S.cenasMesRef!==mes){ S.cenasMesRef=mes; S.cenasMes=0; } const lim=0; /* 4.3: o mês não tem limite de cenas */ return {mes,n:S.cenasMes||0,lim}; }
 function limiteCenas(){ if(!S||!S.data_iso||!S.colegio) return false; const c=cenasInfo(); if(c.lim>0&&c.n>=c.lim){ avisar(`Você já teve ${c.lim} cenas com o narrador em ${nomeMes(c.mes)}. As ações de governo continuam livres. Para seguir com o narrador, encerre o mês (botão "Fechar mês") ou mude o limite em Opções.`); return true; } return false; }
 function contarCena(){ if(!S||!S.data_iso) return; const c=cenasInfo(); S.cenasMes=c.n+1; }
 function faseDoMes(){ const c=cenasInfo(); const dia=+String(S.data_iso).slice(8,10); if(c.n===0) return 0; if((c.lim>0&&c.n>=c.lim)||dia>=25) return 2; return 1; }
@@ -5147,7 +5157,7 @@ function renderLog(){
     const pb=el("button",{type:"button",class:"opt fixa",id:"btnPedirOpcoes"}); pb.appendChild(ic("tendencia",18)); pb.appendChild(document.createTextNode("Pedir opções ao narrador")); pb.onclick=pedirOpcoes; o.appendChild(pb); }
   if(o.children.length){
     const fixa=(icn,t,f,id)=>{ const b=el("button",Object.assign({type:"button",class:"opt fixa"},id?{id}:{})); b.appendChild(ic(icn,18)); b.appendChild(document.createTextNode(t)); b.onclick=f; return b; };
-    const fx=el("div",{class:"fixas"}); fx.append(fixa("pena","Escrever",()=>$("input").focus()),fixa("conselho","Pedir conselho",pedirConselho),fixa("relogio","Adiante",seguirAdiante),fixa("calendario","Fechar o mês",()=>encerrarMes(),"btnEncerrarMes")); o.appendChild(fx); cx.appendChild(o); }
+    const fx=el("div",{class:"fixas"}); fx.append(fixa("conselho","Pedir conselho",pedirConselho),fixa("relogio","Adiante",seguirAdiante),fixa("calendario","Fechar o mês",()=>encerrarMes(),"btnEncerrarMes")); o.appendChild(fx); cx.appendChild(o); }
   renderAcoes(); peDaCena(); porOpcoes(); if(INI.v!==v0) ROLO.topo=0; lv.scrollTop=INI.v!==v0?0:topo0; roloJa();
 }
 /* o pé da cena: quantas cenas restam no mês e o objetivo em curso, para nunca faltar rumo */
@@ -5169,7 +5179,9 @@ function renderAcoes(){ const w=$("acoes"); w.innerHTML=""; const n=S.fim||!S.da
 let atras=0; const ROLO={k:"",topo:0};
 function atualizarModo(){ const on=!!S&&tab==="cena"&&!S.fim&&!$("papado").classList.contains("hidden"); document.body.classList.toggle("em-partida",!!S&&!$("papado").classList.contains("hidden")); if(document.body.classList.contains("cena-app")!==on){ document.body.classList.toggle("cena-app",on); if(on) window.scrollTo(0,0); else fecharFolha(); } }
 let roloRaf=0; function roloJa(){ if(roloRaf) return; roloRaf=requestAnimationFrame(()=>{ roloRaf=0; rolo(); }); }
-function porOpcoes(){ const cx=$("opcoesBox"), casa=gaveta()?$("fcOpcoes"):$("folhaDecidir"); if(cx.parentNode!==casa) casa.appendChild(cx); }
+const CASA_ESC=$("folhaEscrever").parentNode;
+function porOpcoes(){ const g=gaveta(), cx=$("opcoesBox"), casa=g?$("fcOpcoes"):$("folhaDecidir"); if(cx.parentNode!==casa) casa.appendChild(cx);
+  const f=$("folhaEscrever"), ce=g?$("fcEscrever"):CASA_ESC; if(f.parentNode!==ce){ if(g) ce.appendChild(f); else CASA_ESC.insertBefore(f,$("folhaDecidir").nextSibling); } }
 function noFim(){ const lv=$("livro"), g=gaveta(), f=$(g?"fcOpcoes":"fimCena"); if(lv.scrollTop+lv.clientHeight>=lv.scrollHeight-24) return true; return !!f.offsetParent&&f.getBoundingClientRect().top<lv.getBoundingClientRect().bottom-(g?70:0); }
 function rolo(){ if(!S||!document.body.classList.contains("cena-app")) return; porOpcoes(); const lv=$("livro"), w=lv.parentNode, b=$("pgNext"), cur=$("log").querySelector("[data-atual]"); w.classList.toggle("tem-cima",lv.scrollTop>6); w.classList.toggle("tem-baixo",lv.scrollTop+lv.clientHeight<lv.scrollHeight-6);
   const longe=atras>0&&cur&&cur.getBoundingClientRect().top>lv.getBoundingClientRect().bottom-40, fim=noFim(), rot=longe?"Voltar à cena":ctl?"":gaveta()?"Decidir":"Mais texto"; b.classList.toggle("hidden",!rot||(!longe&&fim)); if(b.dataset.r!==rot){ b.dataset.r=rot; b.textContent=""; b.appendChild(el("span",{},rot)); b.appendChild(el("i",{"aria-hidden":"true"},"↓")); b.dataset.vai=longe?"cena":""; } }
@@ -5197,14 +5209,15 @@ document.querySelectorAll(".folha").forEach(f=>{ const t=f.querySelector(".folha
 let folhaFoco=null;
 function gaveta(){ return document.body.classList.contains("cena-app")&&!matchMedia("(min-width:1000px)").matches; }
 function abrirFolha(n){ if(n==="decidir"&&gaveta()){ irDecidir(); return; } if(n!=="estado"&&!gaveta()){ if(n==="mesa"){ const p=$("pautaMes"); p.open=true; p.scrollIntoView&&p.scrollIntoView({block:"nearest"}); } return; } if(!document.body.classList.contains("cena-app")) return; if(document.body.dataset.folha===n) return; folhaFoco=document.activeElement; document.body.dataset.folha=n; if(n==="mesa") $("pautaMes").open=true;
-  $(n==="escrever"?"folhaEscrever":"dockSt").appendChild($("sendStatus")); const f=$("folha"+n[0].toUpperCase()+n.slice(1)); f.scrollTop=0; if(n!=="escrever"){ const x=f.querySelector(".folha-x"); if(x) x.focus({preventScroll:true}); } }
+  $("dockSt").appendChild($("sendStatus")); const f=$("folha"+n[0].toUpperCase()+n.slice(1)); f.scrollTop=0; if(n!=="escrever"){ const x=f.querySelector(".folha-x"); if(x) x.focus({preventScroll:true}); } }
 function fecharFolha(){ if(!document.body.dataset.folha) return; const era=document.body.dataset.folha; delete document.body.dataset.folha; if(era==="escrever") $("input").blur(); posStatus(); if(era!=="escrever"&&folhaFoco&&folhaFoco.isConnected) try{ folhaFoco.focus({preventScroll:true}); }catch(e){} }
-function posStatus(){ $(gaveta()&&document.body.dataset.folha!=="escrever"?"dockSt":"folhaEscrever").appendChild($("sendStatus")); }
+function posStatus(){ $(gaveta()?"dockSt":"folhaEscrever").appendChild($("sendStatus")); }
 $("folhaFundo").onclick=()=>fecharFolha(); document.querySelectorAll(".folha-x").forEach(b=>b.onclick=()=>fecharFolha());
 /* um comando que troca de aba ou abre janela fecha a gaveta em que estava */
 ["folhaMais","folhaMesa","folhaEstado"].forEach(id=>$(id).addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.matches(".folha-x,.mais-cmd")||/Como o mês/.test(b.textContent)) return; const f=document.body.dataset.folha; setTimeout(()=>{ if(document.body.dataset.folha===f) fecharFolha(); },0); }));
 /* no celular, pedir o foco do campo abre a gaveta de escrever no alto da tela, longe do teclado */
-{ const i=$("input"), foco=i.focus.bind(i); i.focus=o=>{ if(gaveta()) abrirFolha("escrever"); foco(o); }; matchMedia("(min-width:1000px)").addEventListener("change",()=>{ fecharFolha(); posStatus(); roloJa(); }); }
+{ const i=$("input"), foco=i.focus.bind(i); i.focus=o=>{ if(!gaveta()){ foco(o); return; } fecharFolha(); porOpcoes(); foco({preventScroll:true}); document.body.classList.add("digitando"); const lv=$("livro"), f=$("folhaEscrever"); requestAnimationFrame(()=>lv.scrollTo({top:lv.scrollTop+f.getBoundingClientRect().top-lv.getBoundingClientRect().top-12,behavior:suave()})); };
+  let sai=0; i.addEventListener("focus",()=>{ clearTimeout(sai); if(gaveta()) document.body.classList.add("digitando"); }); i.addEventListener("blur",()=>{ sai=setTimeout(()=>document.body.classList.remove("digitando"),350); }); matchMedia("(min-width:1000px)").addEventListener("change",()=>{ fecharFolha(); posStatus(); roloJa(); }); }
 $("faixaInd").onclick=()=>abrirFolha("estado"); $("sendStatus").addEventListener("click",e=>{ if(!e.target.closest("button")&&e.currentTarget.parentNode.id==="dockSt") e.currentTarget.textContent=""; });
 function scrollLog(){ if(document.body.classList.contains("cena-app")){ window.scrollTo(0,0); return; } const l=$("log").lastElementChild; if(l) l.scrollIntoView({block:"start"}); }
 
@@ -7201,11 +7214,10 @@ function dadosUI(){ const d=$("dadosInfo"); if(!d) return;
   d.textContent=`As partidas ficam neste navegador, com uma cópia interna de reserva e uma cópia do dia anterior de cada espaço. ${persistencia==="sim"?"O navegador aceitou guardá-las de forma persistente.":"O navegador pode apagar esses dados se faltar espaço, se você limpar os dados de navegação ou trocar de aparelho."} Para não depender dele, baixe de vez em quando a cópia de segurança: o arquivo restaura a partida exata em Partidas, Importar uma partida, aqui ou em outro aparelho.${S&&S.copiaEm?` Última cópia desta partida: ${S.copiaEm}.`:""}`;
   $("btnCopiaSeg").disabled=!S; }
 $("btnCopiaSeg").onclick=e=>baixarCopiaSeguranca(e.currentTarget);
-function modoUI(){ { const d=$("optDif"); if(d){ d.disabled=!S; if(S) d.value=DIFS[S.dificuldade]?S.dificuldade:"padrão"; d.onchange=()=>mudarDificuldade(d.value); } } const c=$("optEssencial"), n=$("optEssNota"); if(!c) return; c.disabled=!S; c.checked=ESS(); $("optRitmo").disabled=!S; if(S) $("optRitmo").value=S.ritmo||"agil"; $("optEco").disabled=!S; if(S){ gm(); $("optEco").value=S.economia; } $("optLim").disabled=!S; if(S) $("optLim").value=String(S.limCenas==null?DF("cenas"):S.limCenas); $("optGrad").disabled=!S; if(S) $("optGrad").value=S.gradual?"1":"0"; n.textContent=S?`Partida aberta: ${S.papa.nome_papal||"pontificado"}, modo ${S.modo}.`:"Abra uma partida para escolher o modo dela. Para uma partida nova, escolha na sessão zero."; }
+function modoUI(){ { const d=$("optDif"); if(d){ d.disabled=!S; if(S) d.value=DIFS[S.dificuldade]?S.dificuldade:"padrão"; d.onchange=()=>mudarDificuldade(d.value); } } const c=$("optEssencial"), n=$("optEssNota"); if(!c) return; c.disabled=!S; c.checked=ESS(); $("optRitmo").disabled=!S; if(S) $("optRitmo").value=S.ritmo||"agil"; $("optEco").disabled=!S; if(S){ gm(); $("optEco").value=S.economia; } $("optGrad").disabled=!S; if(S) $("optGrad").value=S.gradual?"1":"0"; n.textContent=S?`Partida aberta: ${S.papa.nome_papal||"pontificado"}, modo ${S.modo}.`:"Abra uma partida para escolher o modo dela. Para uma partida nova, escolha na sessão zero."; }
 $("optEco").onchange=()=>{ if(!S) return; S.economia=$("optEco").value; save(); };
 $("optNum").value=numeros?"1":"0"; $("optNum").onchange=()=>{ numeros=$("optNum").value==="1"; try{ localStorage.setItem(NUM_KEY,numeros?"1":"0"); }catch(e){} };
 $("optGrad").onchange=()=>{ if(!S) return; S.gradual=$("optGrad").value==="1"; save(); render(); };
-$("optLim").onchange=()=>{ if(!S) return; S.limCenas=+$("optLim").value; save(); render(); };
 $("optRitmo").onchange=()=>{ if(!S) return; S.ritmo=$("optRitmo").value; S.ritmoHist=[]; S.log.push({r:"s",t:`Ritmo ${RITMOS[S.ritmo].nome}: ${RITMOS[S.ritmo].txt}.`}); save(); };
 $("optEssencial").onchange=()=>{ if(!S) return; S.modo=$("optEssencial").checked?"essencial":"completo"; S.log.push({r:"s",t:S.modo==="essencial"?"Modo essencial: laços, afinidades e matriz de facções ficam de lado (os dados continuam guardados).":"Modo completo: laços, afinidades e matriz de facções de volta."}); save(); modoUI(); };
 function connUI(){
