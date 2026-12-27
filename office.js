@@ -592,7 +592,7 @@ function litanyHTML(p, inOffice) {
 function evening(p) {
   const V = 'evening', t = p.cel.t; let o = '';
   p.noGP = !GPOK;
-  o += SEC(p.firstEvensong ? 'Evening Prayer (First Evensong)' : 'Evening Prayer', 'top') + `<p class="occasion">${esc(p.cel.label || p.cel.name)}${p.firstEvensong ? ' <span class="small">— ' + LX('First Evensong', 'Primeiras Vésperas') + '</span>' : ''}</p>`;
+  o += SEC(p.firstEvensong ? 'Evening Prayer (First Evensong)' : 'Evening Prayer', 'top') + `<p class="occasion">${esc(p.cel.label || p.cel.name)}${p.firstEvensong ? ' <span class="small">· ' + LX('First Evensong', 'Primeiras Vésperas') + '</span>' : ''}</p>`;
   if (t.triduum && t.w >= 4 && t.w <= 5) o += `<p class="rub">${t.w === 4 ? LX('Those who take part in the evening Mass of the Lord’s Supper do not say Evening Prayer today.', 'Quem participa da Missa vespertina da Ceia do Senhor não reza hoje as Vésperas.') : LX('Those who take part in the celebration of the Lord’s Passion do not say Evening Prayer today.', 'Quem participa da celebração da Paixão do Senhor não reza hoje as Vésperas.')}${dirN(31)}</p>`;
   o += opening(V, p);
   if (!t.triduum) { const ph = rng(V, 15, 16) + VG('phos', 'a', [['a', 'O Gracious Light', rng(V, 17, 17)], ['b', 'Hail, gladdening Light', rng(V, 19, 19)], ['la', 'Iucunda lux', LA(19)]]);
