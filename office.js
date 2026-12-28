@@ -220,10 +220,10 @@ function refPT(r) {
   return String(r).replace(/\b([1-3]) ([A-Z][a-z]+)\b/g, (m, n, b) => ABPT[b] ? n + ABPT[b] : m)
     .replace(/\b([A-Z][a-z]+)\.?(?= \d)/g, (m, b) => ABPT[b] || m).replace(/^([A-Z][a-z]+)$/, (m, b) => ABPT[b] || m)
     .replace(/(\d):(\d)/g, '$1,$2').replace(/–/g, '-').replace(/:end\b|-end\b/g, m => m[0] === ':' ? ',fim' : '-fim').replace(/\bend\b/g, 'fim').replace(/ or /g, ' ou ')
-    .replace(/\b([1-3]) (?=[A-Z][a-z])/g, '$1').replace(/(,\d+[a-z]?(?:-\d+[a-z]?)?(?:\.\d+[a-z]?(?:-\d+[a-z]?)?)*)[,;] (?=\d+[a-z]?(?:-\d+[a-z]?)?(?![\d,]*,\d))/g, '$1.');   // At 10,34.42-48
+    .replace(/\b([1-3]) (?=[A-Z][a-z])/g, '$1').replace(/(,\d+[a-z]?(?:-\d+[a-z]?)?(?:\.\d+[a-z]?(?:-\d+[a-z]?)?)*)[,;] (?=\d+[a-z]?(?:-\d+[a-z]?)?(?![\d,]*,\d))/g, '$1.').replace(/(\.\d+(?:-\d+)?), (?=\d+(?:-\d+)?$)/, '$1.');   // At 10,34.42-48
 }
 const VG_PS = n => { n = +n; if (n <= 8 || n >= 148) return String(n); if (n === 9) return '9A(9)'; if (n === 10) return '9B(10)'; if (n <= 113) return `${n - 1}(${n})`; if (n === 114) return '113A(114)'; if (n === 115) return '113B(115)'; if (n === 116) return '114-115(116)'; if (n <= 146) return `${n - 1}(${n})`; return '146-147(147)'; };
-function psPT(s) { if (LANG !== 'pt' || !s) return s; return String(s).replace(/\b(\d{1,3})(?=(:|,|\b))/g, (m, n, after, off, str) => (str[off - 1] === ':' || /:\d+[a-d]?[–-]$/.test(str.slice(0, off))) ? m : VG_PS(n)).replace(/(\))?:(\d)/g, '$1,$2').replace(/–/g, '-').replace(/ or /g, ' ou ').replace(/(\d+)\((\d+)\)-146-147\(147\)/g, '$1-147($2-147)'); }
+function psPT(s) { if (LANG !== 'pt' || !s) return s; if (/^\d+:\d+[–-]\d+, \d+[–-]\d+$/.test(s)) { const [n, v] = String(s).split(':'); return `${VG_PS(n)},${v.replace(/–/g, '-').replace(/, /g, '.')}`; } return String(s).replace(/\b(\d{1,3})(?=(:|,|\b))/g, (m, n, after, off, str) => (str[off - 1] === ':' || /:\d+[a-d]?[–-]$/.test(str.slice(0, off))) ? m : VG_PS(n)).replace(/(\))?:(\d)/g, '$1,$2').replace(/–/g, '-').replace(/ or /g, ' ou ').replace(/(\d+)\((\d+)\)-146-147\(147\)/g, '$1-147($2-147)'); }
 
 // Bible book names for the announcement of the Lessons
 const BOOKS = { Gen: 'Genesis', Ex: 'Exodus', Lev: 'Leviticus', Num: 'Numbers', Deut: 'Deuteronomy', Josh: 'Joshua', Judg: 'Judges', Ruth: 'Ruth', 'Sam': 'Samuel', Kings: 'Kings', Chron: 'Chronicles', Ezra: 'Ezra', Neh: 'Nehemiah', Tob: 'Tobit', Jdt: 'Judith', Esth: 'Esther', Mac: 'Maccabees', Job: 'Job', Ps: 'Psalms', Prov: 'Proverbs', Eccles: 'Ecclesiastes', Song: 'the Song of Songs', Wis: 'Wisdom', Sir: 'Ecclesiasticus', Is: 'Isaiah', Jer: 'Jeremiah', Lam: 'Lamentations', Bar: 'Baruch', Ezek: 'Ezekiel', Dan: 'Daniel', Hos: 'Hosea', Joel: 'Joel', Amos: 'Amos', Obad: 'Obadiah', Jon: 'Jonah', Mic: 'Micah', Nah: 'Nahum', Hab: 'Habakkuk', Zeph: 'Zephaniah', Hag: 'Haggai', Zech: 'Zechariah', Mal: 'Malachi', Mt: 'Matthew', Mk: 'Mark', Lk: 'Luke', Jn: 'John', Acts: 'the Acts of the Apostles', Rom: 'Romans', Cor: 'Corinthians', Gal: 'Galatians', Eph: 'Ephesians', Phil: 'Philippians', Col: 'Colossians', Thes: 'Thessalonians', Tim: 'Timothy', Tit: 'Titus', Philem: 'Philemon', Philm: 'Philemon', Heb: 'Hebrews', Jas: 'James', Pet: 'Peter', Jude: 'Jude', Rev: 'Revelation' };
@@ -246,7 +246,7 @@ function lessonPT(ref) {
 }
 const BIB = (k, r) => r ? `<div class="bib" data-k="${k}"${k === 'les' ? ' data-c="1"' : ''} data-r="${esc(r)}"></div>` : '';
 // English text of an Ordinary heading 'Psalm 143:1-11. <i>..</i>' -> '143:1-11'
-const ENPS = (off, n) => { const h = (D.ord[off][n - 1] || {}).h || ''; const m = String(h).match(/Psalm (\d[\d:–\-, ]*)/); return m ? m[1].replace(/[^\d]+$/, '') : ''; };
+const ENPS = (off, n) => { const h = (D.ord[off][n - 1] || {}).h || ''; const m = String(h).replace(/Psalm (\d+) \((\d+[–-]\d+)\)/, 'Psalm $1:$2').match(/Psalm (\d[\d:–\-, ]*)/); return m ? m[1].replace(/[^\d]+$/, '') : ''; };
 // the Gloria Patri after a Psalm or Canticle, in its two lines (the same helper serves the devotions)
 const GPP = () => `<p class="gpps">${GPS().replace(/^(.*?(?:Holy Ghost|Espírito Santo)[.:])\s*/, '$1<br>')}</p>`;
 // where the whole Psalm or chapter of a reference is read (#/bib/…): a Psalm without its verses; of a Lesson the chapter in which it begins
@@ -293,10 +293,12 @@ function psalmsHTML(p, gpNote) {
   if (p.lectMoved && OPT.psalter !== '30day') o += rub(LANG === 'pt' ? 'Guardada a Ascensão no domingo, a Tabela não indica Salmos nem Leituras para esta quinta-feira. Tomam-se os do Sétimo Domingo da Páscoa, cujo lugar a solenidade ocupa.' : 'When the Ascension is kept on the Sunday, the Table gives no Psalms or Lessons for this Thursday. Those of the Seventh Sunday of Easter are taken, whose place the Solemnity takes.');
   const head = o, src = `<p class="srcp">${esc(LANG === 'pt' ? srcPT(p.psalmSource) : p.psalmSource.replace(/^The /, ''))}</p>`;
   const items = [];
-  for (const x of p.psalms) for (const part of String(x).split(/,\s*(?=\d)/)) psJoin(items, part.trim());
+  // “67, 96 or 41, 43”: two whole sets, not a choice inside the first
+  const SER = p.psalms.length === 1 && / or /.test(p.psalms[0]) && /,/.test(p.psalms[0]) ? String(p.psalms[0]).split(' or ') : null;
+  for (const x of SER ? [SER[0]] : p.psalms) for (const part of String(x).split(/,\s*(?=\d)/)) psJoin(items, part.trim());
   const one = x => PSH((LANG === 'pt' ? 'Salmo ' + esc(psPT(E.psalmRef(x))) : 'Psalm ' + esc(E.psalmRef(x))), /:[IVX]/.test(x) ? esc(LANG === 'pt' ? psPT(x).replace(/:/g, ',') : x) : '', E.psalmRef(x)) + BIB('ps', E.psalmRef(x)) + (gpNote ? GPP() : '');
   const short = list => (LANG === 'pt' ? 'Sl ' : 'Ps ') + list.map(x => LANG === 'pt' ? psPT(E.psalmRef(x)) : E.psalmRef(x)).join(', ');
-  const a = p.lessonsRaw && p.lessonsRaw.alt && OPT.psalter !== '30day' ? (p.office === 'morning' ? p.lessonsRaw.alt.mp : p.lessonsRaw.alt.ep) : null;
+  const a = p.lessonsRaw && p.lessonsRaw.alt && OPT.psalter !== '30day' ? (p.office === 'morning' ? p.lessonsRaw.alt.mp : p.lessonsRaw.alt.ep) || (SER && SER[1]) : SER && SER[1];
   // the other Psalter of the book (seven weeks or a month), where the day takes its Psalms from the course: a choice on the page, kept as in "Aa"
   const cyc = OPT.psalter === '30day' ? 'lectionary' : '30day', was = OPT.psalter; let q = null;
   try { OPT.psalter = cyc; q = E.plan(p.date, p.office); } catch (e) {} finally { OPT.psalter = was; }
@@ -319,8 +321,10 @@ function hintFor(cel) {
   const t = cel.t || {}; if (t.passiontide || t.holyweek) return 'PASSION';
   return (t.season || '').toUpperCase().slice(0, 5);
 }
+// a hymn printed only as “Vide supra: St. Matthew, 21 September”: the text stands under that month
 function findHymn(title) {
   if (!title) return null;
+  if (HINT) { const K = Object.entries(D.hymns.hymns), n = E.norm(title.replace(/\(.*?\)/g, '').split(/\s+or:?\s+/)[0]).replace(/\s+\d+$/, ''); const r = K.find(([k, h]) => k.replace(/\s+\d+$/, '') === n && (h.group || '').toUpperCase().startsWith(HINT)); const m = r && /Vide supra: (?:<\/span>)?[^,]*, \d+ (September|de setembro)/.exec((r[1].html || []).join(' ')); if (m) { const x = K.find(([k, h]) => k.replace(/\s+\d+$/, '') === n && (h.group || '').toUpperCase() === 'SEPTEMBER' && (h.html || []).length > 2); if (x) return x[1]; } }
   const H = D.hymns.hymns, k = E.norm(title.replace(/\(.*?\)/g, '').split(/\s+or:?\s+/)[0]).replace(/\s+\d+$/, '');
   const K = Object.keys(H);
   const full = h => h ? h.html.filter(x => !/^<span class="r"><b>or/.test(x)).length : 0;
@@ -363,7 +367,7 @@ function hymnLines(html, cel) {
   };
   const G = html.map(x => { const l = lab(x); return { x, l, ok: l ? cond(l) : true, vr: isVR(x.replace(LAB, '')) }; });
   // a condition reaches the unlabelled verses that follow it, up to the next label or versicle
-  for (let i = 1; i < G.length; i++) if (!G[i].l && !G[i].vr && G[i - 1].l && G[i - 1].l !== 'Ordinary Doxology' && !G[i - 1].vr && /^\d+\. /.test(G[i].x)) { G[i].l = G[i - 1].l; G[i].inh = true; G[i].ok = G[i - 1].ok; }
+  for (let i = 1; i < G.length; i++) if (!G[i].l && !G[i].vr && G[i - 1].l && !saint(G[i - 1].l) && G[i - 1].l !== 'Ordinary Doxology' && !G[i - 1].vr && /^\d+\. /.test(G[i].x)) { G[i].l = G[i - 1].l; G[i].inh = true; G[i].ok = G[i - 1].ok; }
   const saintVR = G.some(g => g.l && saint(g.l) && g.vr && g.ok);
   G.forEach(g => { if (g.l === 'Otherwise') g.ok = !saintVR; });
   // a special versicle for the day ("On 24 December", "On the Annunciation") replaces the ordinary one
@@ -411,8 +415,8 @@ function collectHTML(c) {
 }
 function invAntBlocks(p) {
   const t = p.cel.t, c = p.cel, f = t.f, d = p.date;
-  if (c.sanct && !/JOSEPH, SPOUSE|JOACHIM/i.test(c.sanct.title) && /BLESSED VIRGIN|MARY|ANNUNCIATION|PRESENTATION OF THE LORD|NATIVITY OF THE BLESSED|VISITATION/i.test(c.sanct.title) && c.sanct.prec <= 7) return [48, 49];
-  if (c.sanct && /TRANSFIGURATION/i.test(c.sanct.title)) return [24, 25];
+  if (c.sanct && !/JOSEPH, SPOUSE|JOACHIM|MAGDALENE/i.test(c.sanct.title) && /BLESSED VIRGIN|MARY|OUR LADY|ANNUNCIATION|PRESENTATION OF THE LORD|NATIVITY OF THE BLESSED|VISITATION/i.test(c.sanct.title) && c.sanct.prec <= 7) return [48, 49];
+  if (c.sanct && /TRANSFIGURATION|HOLY CROSS/i.test(c.sanct.title)) return [24, 25];
   if (c.sanct && c.sanct.prec <= 7) return [50, 51];
   if (t.season === 'Advent') return t.week <= 2 ? [17, 18] : [19, 21];
   if (t.season === 'Christmas') return [22, 23];
@@ -694,7 +698,7 @@ const FINVR = () => `<p><span class="r">V. </span>${LX('I heard a voice from hea
 // dia: the Office of All Souls' Day itself; it then opens with what the Table of Lessons gives the day (Psalms 27 and 90, 130 and 139, and their Lessons)
 function deadOffice(p, hour, dia) {
   const X = 'dead', ev = hour === 'evening', D1 = dia ? 'b' : 'a', nm = dia ? '-2nov' : '';
-  const ps = (a, t) => blk(X, a) + PSI(X, t);
+  const ps = (a, t) => blk(X, a) + (dia && t === 24 ? PSI(X, t).replace(/data-r="90[^"]*"/, 'data-r="90:1–12"').replace(/(>(?:Psalm|Salmo) [\d()]+)(?=<)/, `$1${LANG === 'pt' ? ',1-12' : ':1–12'}`) : PSI(X, t));   // All Souls’ Day: the Table gives the first twelve verses
   const RIP = n => blk(X, n);
   let o = PRE();
   if (!ev) {

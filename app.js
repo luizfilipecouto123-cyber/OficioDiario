@@ -372,11 +372,12 @@ function officeLabel(p, office, hour, name) {
 }
 // "de" with the article the name takes: do Quarto Domingo, da Natividade, da Sexta-feira, de São José, de Nossa Senhora
 function ptOf(name) {
+  if (/^bem-aventurada virgem/i.test(name)) return 'da';
   const w = (name.split(/[\s,]/)[0] || '').toLowerCase();
   if (/^sant[oa]s$/.test(w)) return w === 'santos' ? 'dos' : 'das';
   if (/^(s[ãa]o|santo|santa|beato|beata|bem-aventurad[oa]s?|nossa|todos|todas|fi[ée]is|jesus|cristo|maria|nosso)$/.test(w)) return 'de';
   if (/-feira$/.test(w) || /^(oitava|semana|vigília|festa|solenidade|comemoração|dedicação|ascensão|epifania|anunciação|apresentação|assunção|transfiguração|exaltação|natividade|visitação|purificação|circuncisão|conversão|cátedra|imaculada|sagrada|santíssima|maternidade|páscoa|quaresma|paixão|ressurreição|segunda|terça|quarta|quinta|sexta|véspera|quinquagésima|sexagésima|septuagésima|virgem)$/.test(w)) return 'da';
-  if (/^(domingo|sábado|primeiro|segundo|terceiro|quarto|quinto|sexto|sétimo|oitavo|nono|décimo|vigésimo|último|sagrado|santíssimo|preciosíssimo|batismo|corpo|natal|dia|tríduo|pentecostes|advento|tempo|sábado|nascimento|martírio|preciosíssimo|coração)$/.test(w)) return 'do';
+  if (/^(domingo|sábado|primeiro|segundo|terceiro|quarto|quinto|sexto|sétimo|oitavo|nono|décimo|vigésimo|último|sagrado|santíssimo|sacratíssimo|imaculado|preciosíssimo|batismo|corpo|natal|dia|tríduo|pentecostes|advento|tempo|sábado|nascimento|martírio|preciosíssimo|coração)$/.test(w)) return 'do';
   return 'de';
 }
 const OTITLE_EN = { morning: 'Mattins', evening: 'Evensong', compline: 'Compline', terce: 'Terce', sext: 'Sext', none: 'None' };
@@ -1713,7 +1714,7 @@ function noReadings(d, NL) {
   const opt = [];
   for (const m of day.mem) {
     const L = (R[m.name] || []).concat(R[m.name + ' ' + sun] || []);
-    const req = m.required ? L : L.filter(([t]) => /^\d\.\d\d[19]/.test(t));
+    const req = m.required ? L : m.type === 'OpMem' ? [] : L.filter(([t]) => /^\d\.\d\d[19]/.test(t));
     if (req.length) { const n = new Set(req.map(([t]) => Math.floor(+t))); for (const t of Object.keys(r)) if (n.has(Math.floor(+t))) delete r[t]; req.forEach(([t, ref]) => { r[t] = ref; }); m.used = true; }
     else if (L.length && m.type !== 'Commemoration') opt.push({ name: m.name, list: L });
   }
@@ -1794,7 +1795,7 @@ function litCards(d) {
     const box = $('#litcards'); if (!box || state.view !== 'home' || E.iso(state.date) !== E.iso(d)) return;
     const L = isPT() ? 'pt' : 'en', di = E.iso(d), o = [];
     const mart = []; if (x.day) { const first = MTX(x.day.e[0] || {}, L).replace(/<[^>]+>/g, ''); mart.push(devRow(`#/mart/${di}`, 'mart', LX('The Roman Martyrology', 'Martirológio Romano'), esc(first.length > 92 ? first.slice(0, 90).replace(/\s+\S*$/, '') + '…' : first))); }
-    const v = x.mass && x.mass.v, nr = x.no, g = r => r && (r['1'] || r['1.1'] || r['1.101'] || r['1.109'] || '') && [r['1'] || r['1.1'] || r['1.101'] || r['1.109'], r['6'] || r['6.1'] || r['6.101'] || r['6.009']].filter(Boolean).map(noRefLabel).join(' · ');
+    const v = x.mass && x.mass.v, nr = x.no, g = r => r && ['1', '6'].map(n => r[n] || r[n + '.1'] || r[Object.keys(r).find(k => k.startsWith(n + '.'))])[0] && ['1', '6'].map(n => r[n] || r[n + '.1'] || r[Object.keys(r).sort().find(k => k.startsWith(n + '.'))]).filter(Boolean).map(noRefLabel).join(' · ');
     // Christmas has four Masses: the card names the Mass during the Day
     const nrr = nr && (nr.masses ? nr.masses[nr.masses.length - 1] : nr.r);
     const lines = [nrr && g(nrr) ? `${LX('Current', 'Atual')}: ${g(nrr)}` : '', v && (v[2] || v[5]) ? `1962: ${[v[2], v[5]].filter(Boolean).map(refDO).join(' · ')}` : ''].filter(Boolean);
