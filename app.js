@@ -396,7 +396,7 @@ const OTITLE_EN = { morning: 'Mattins', evening: 'Evensong', compline: 'Compline
 const OTITLE = new Proxy(OTITLE_EN, { get: (o, k) => k in o ? t(o[k]) : undefined });
 // ---------- one table for the whole site: each subject has its colour of illumination (--il-*, by data-cor) and its sign (DWArt.icon) ----------
 const ASSUNTO = Object.fromEntries(Object.entries({
-  carmim: { psalter: 'salterio', psalterio: 'salterio', horas: 'angelus', diurnum: 'livro', offices: 'livro', patrimonio: 'livro', christ: 'cristo', spirit: 'chama', start: 'comecar' },
+  carmim: { psalter: 'salterio', psalterio: 'salterio', horas: 'angelus', diurnum: 'livro', offices: 'livro', patrimonio: 'livro', andrewes: 'livro', christ: 'cristo', spirit: 'chama', start: 'comecar' },
   vinho: { mart: 'martirologio', santo: 'santo', santos: 'santo', saints: 'santo', auxiliadores: 'santo', passion: 'paixao', viasacra: 'paixao', brigida: 'paixao', ocidente: 'paixao', 'tres-horas': 'paixao', aossantos: 'santo', tenebrae: 'meditacao', 'tenebrae-wed': 'meditacao' },
   azul: { cores: 'calendario', anthems: 'lirio', mary: 'lirio', lady: 'lirio', rosario: 'rosario', 'sarum-rosary': 'rosario', chaplet: 'rosario', dominicana: 'rosario', beads: 'rosario', contas: 'rosario' },
   noite: { med: 'meditacao', night: 'lua', completas: 'lua' },
@@ -2177,7 +2177,7 @@ function opDays(d) {
   return out;
 }
 // the devotions of the day in four kinds, each with its own colour and sign
-const DEVKIND = { oratorio: 4, dominicana: 0, metodo: 4, tradicoes: 0, rosario: 3, ladainhas: 2, patrimonio: 1, coletanea: 1, aossantos: 0, 'tres-horas': 1, ocidente: 1, oriente: 1, copta: 1, novenas: 0, 'tenebrae-wed': 1, tenebrae: 1, 'easter-evening': 1, ember: 1, lent: 1, viasacra: 1, horas: 1, advent: 1, oracoes: 2, eucaristia: 4, meses: 2, brigida: 4, psalterio: 4, auxiliadores: 5, week: 2, lady: 3, 'sarum-rosary': 3, chaplet: 3, family: 4, diurnum: 4, completas: 4 };
+const DEVKIND = { oratorio: 4, dominicana: 0, metodo: 4, tradicoes: 0, rosario: 3, ladainhas: 2, patrimonio: 1, andrewes: 1, coletanea: 1, aossantos: 0, 'tres-horas': 1, ocidente: 1, oriente: 1, copta: 1, novenas: 0, 'tenebrae-wed': 1, tenebrae: 1, 'easter-evening': 1, ember: 1, lent: 1, viasacra: 1, horas: 1, advent: 1, oracoes: 2, eucaristia: 4, meses: 2, brigida: 4, psalterio: 4, auxiliadores: 5, week: 2, lady: 3, 'sarum-rosary': 3, chaplet: 3, family: 4, diurnum: 4, completas: 4 };
 const devGroup = k => DEVKIND[k] != null ? DEVKIND[k] : 5;
 // the mysteries of the Rosary for a day (the parts of 'rosario': 0 joyful, 1 sorrowful, 2 glorious, 3 luminous). By the week, the Sundays by the season, as the custom is; or, when the reader chooses it
 // (UI.terco 'tempo'), every day by the feast and the season: Advent to Candlemas joyful, Lent sorrowful, Eastertide glorious; in the rest of the year the week goes on
@@ -2308,7 +2308,7 @@ function devDayHTML(d) {
 }
 // the parts of a devotion that today asks for (devsFor); opened without a part, the page takes the first of them
 // of the Agpeya (copta) the Hour of this moment: Midnight until 5, then by HFROM
-const devHoje = k => k === 'copta' ? [nowHour() < HFROM[0] ? 6 : hourNow()] : devsFor(today()).filter(([x, i, n]) => x === k && i != null && !(n && n.tomorrow)).map(x => x[1]);
+const devHoje = k => k === 'andrewes' ? [today().getUTCDay()] : k === 'copta' ? [nowHour() < HFROM[0] ? 6 : hourNow()] : devsFor(today()).filter(([x, i, n]) => x === k && i != null && !(n && n.tomorrow)).map(x => x[1]);
 // from the Dominican weeks to the Rosary: the mysteries of that Tuesday, Saturday or first Sunday (the day shown, else the next one), whatever day it is read on
 function devLink(h) {
   if (h !== '#/dev/rosario' || state.dev !== 'dominicana') return h;
@@ -2379,7 +2379,7 @@ function serieHTML(pi) {
   return `<div class="serie">${LX(`Today: ${n} of ${len}`, `Hoje: ${n}.º de ${len}`)}${dots(n, len)}</div>`;
 }
 // by kind, not by tradition: where a text comes from is told in its own heading and notes
-const DEVLIB = [['Shorter Offices', 'Ofícios breves', ['family', 'diurnum', 'lady', 'completas']], ['Rosaries and Chaplets', 'Rosários e coroinhas', ['rosario', 'sarum-rosary', 'chaplet', 'saomiguel']], ['Prayers and Litanies', 'Orações e ladainhas', ['patrimonio', 'oracoes', 'horas', 'ladainhas', 'eucaristia', 'exame', 'viasacra', 'psalterio', 'brigida', 'auxiliadores']], ['Through the Year', 'Ao longo do ano', ['week', 'meses', 'novenas', 'advent', 'lent', 'ember']], ['Holy Week & Easter', 'Semana Santa e Páscoa', ['tenebrae-wed', 'tenebrae', 'tres-horas', 'easter-evening']], ['At Home', 'Em casa', ['oratorio', 'tradicoes']], ['Other Traditions', 'Outras tradições', ['coletanea', 'aossantos', 'ocidente', 'dominicana', 'oriente', 'copta']]];
+const DEVLIB = [['Shorter Offices', 'Ofícios breves', ['family', 'diurnum', 'lady', 'completas']], ['Rosaries and Chaplets', 'Rosários e coroinhas', ['rosario', 'sarum-rosary', 'chaplet', 'saomiguel']], ['Prayers and Litanies', 'Orações e ladainhas', ['patrimonio', 'andrewes', 'oracoes', 'horas', 'ladainhas', 'eucaristia', 'exame', 'viasacra', 'psalterio', 'brigida', 'auxiliadores']], ['Through the Year', 'Ao longo do ano', ['week', 'meses', 'novenas', 'advent', 'lent', 'ember']], ['Holy Week & Easter', 'Semana Santa e Páscoa', ['tenebrae-wed', 'tenebrae', 'tres-horas', 'easter-evening']], ['At Home', 'Em casa', ['oratorio', 'tradicoes']], ['Other Traditions', 'Outras tradições', ['coletanea', 'aossantos', 'ocidente', 'dominicana', 'oriente', 'copta']]];
 const DEVSUB = () => LX('Shorter offices, rosaries and chaplets, prayers, litanies, the Jesus Psalter, the Way of the Cross, novenas, the months and the customs of the year', 'Ofícios breves, rosários e coroinhas, orações, ladainhas, o Saltério de Jesus, a Via Sacra, novenas, os meses e as tradições do ano');
 // the Method (devotion 'metodo', built by tools/metodo.py): each moment of the day as a card with its steps in order;
 // the card opens the whole sequence, a step opens it at that step; the moment of the hour comes first
@@ -2494,7 +2494,7 @@ const ANGR = 'text:angelus';   // the Angelus, said by itself or inside an Hour
 const RULECOLS = () => LOGCOLS().filter(c => c[0] !== 'dev');
 const RULEOK = x => typeof x === 'string' && (RULECOLS().some(c => c[0] === x) || /^dev:[a-z][a-z-]{1,30}(\/\d{1,2})?$/.test(x) || x === ANGR);
 // beside the columns, a devotion: "dev:key" (whole: the part of the day) or "dev:key/part". Those of the week and of the month follow the calendar
-const RULEDAY = { week: d => d.getUTCDay(), meses: d => d.getUTCMonth() };
+const RULEDAY = { week: d => d.getUTCDay(), andrewes: d => d.getUTCDay(), meses: d => d.getUTCMonth() };
 function ruleSet(k, on) { const R = ruleAll().filter(x => x !== k); if (on) R.push(k); const C = RULECOLS().map(c => c[0]); store.set('rule', C.filter(c => R.includes(c)).concat(R.filter(x => !C.includes(x)))); }
 function ruleDev(r) { const m = /^dev:([a-z-]+)(?:\/(\d+))?$/.exec(r), v = m && E.D.dev && E.D.dev.dev[m[1]]; return v && (m[2] == null || v.parts[+m[2]]) ? { k: m[1], i: m[2] == null ? null : +m[2], v } : null; }
 function ruleName(r) { if (r === ANGR) return t('The Angelus'); const c = RULECOLS().find(x => x[0] === r); if (c) return c[1]; const x = ruleDev(r); return !x ? null : x.i != null && x.v.parts.length > 1 ? DX(x.v.parts[x.i].t) : DX(x.v.title); }
@@ -2514,7 +2514,7 @@ function ruleHref(r) {
 function ruleOfPage(k, i) {
   if (k === 'rosario' || k === 'sarum-rosary' || k === 'chaplet') return 'rosary';
   if (devLog(k, i)[0] !== 'dev' || k === 'family' && !i) return null;
-  return 'dev:' + k + (E.D.dev.dev[k].parts.length === 1 || k === 'meses' || k === 'week' && i < 7 ? '' : '/' + i);
+  return 'dev:' + k + (E.D.dev.dev[k].parts.length === 1 || k === 'meses' || k === 'andrewes' || k === 'week' && i < 7 ? '' : '/' + i);
 }
 // in the Profile, the devotions of the rule and the series under way: only what the reader has taken on
 function regraLista() {
@@ -3218,7 +3218,7 @@ const NORM = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLow
 const SCATS = () => [['hours', LX('Hours', 'Horas')], ['days', LX('Days and feasts', 'Dias e festas')], ['texts', LX('Prayers and texts', 'Orações e textos')], ['dev', LX('Devotions', 'Devoções')], ['pages', LX('Pages', 'Páginas')], ['nov', LX('Novenas', 'Novenas')], ['sobre', LX('Saints and topics', 'Santos e temas')], ['hymns', LX('Hymns', 'Hinos')], ['ps', LX('Psalms', 'Salmos')], ['bible', LX('Bible', 'Bíblia')]];
 let SIX = null, SEEK = null;
 const PSN = n => window.DWOffice ? window.DWOffice.psPT(String(n)) : String(n);
-const ALSO = [[/^#\/dev\/tres-horas/, 'sete palavras seven last words sermão das sete palavras agonia sexta-feira santa good friday'], [/^#\/dev\/coletanea\/3/, 'elevação consagração elevation consecration'], [/^#\/dev\/patrimonio/, 'ordinariato ordinariate anglican anglicano patrimony patrimônio prayer book bcp common prayer humble access andrewes ken keble newman laud carols nove lições nine lessons walsingham'], [/^#\/dev\/oratorio/, 'altar em casa altar doméstico oratorio cantinho de oração home altar prayer corner icon corner santuário'], [/^#\/dev\/rosario/, 'terço rosario rosary misterios contas'], [/Soul of Christ|Anima Christi/i, 'anima christi alma de cristo'], [/Saint Michael the Archangel|^#\/dev\/tradicoes\/6/, 'oração a são miguel arcanjo defendei-nos no combate leão XIII'], [/Memorare/, 'lembrai-vos são bernardo'], [/Salve Regina/, 'salve rainha'], [/^#\/dev\/ladainhas\/0/, 'ladainha lauretana loreto nossa senhora'], [/^#\/dev\/viasacra/, 'via crucis caminho da cruz'], [/Act of Contrition/, 'ato de contrição confissão pecados'], [/Veni, Sancte|Veni Creator/, 'vinde espirito santo'],
+const ALSO = [[/^#\/dev\/tres-horas/, 'sete palavras seven last words sermão das sete palavras agonia sexta-feira santa good friday'], [/^#\/dev\/coletanea\/3/, 'elevação consagração elevation consecration'], [/^#\/dev\/andrewes/, 'andrewes preces privatae newman anglicano anglican semana week lancelot'], [/^#\/dev\/patrimonio\/8/, 'grávida gravidez gestante parto bebê filho marido esposa casamento noivos infertilidade aborto natimorto pregnancy pregnant childbirth marriage husband wife engaged infertility stillborn miscarriage'], [/^#\/dev\/patrimonio/, 'ordinariato ordinariate anglican anglicano patrimony patrimônio prayer book bcp common prayer humble access andrewes ken keble newman laud carols nove lições nine lessons walsingham'], [/^#\/dev\/oratorio/, 'altar em casa altar doméstico oratorio cantinho de oração home altar prayer corner icon corner santuário'], [/^#\/dev\/rosario/, 'terço rosario rosary misterios contas'], [/Soul of Christ|Anima Christi/i, 'anima christi alma de cristo'], [/Saint Michael the Archangel|^#\/dev\/tradicoes\/6/, 'oração a são miguel arcanjo defendei-nos no combate leão XIII'], [/Memorare/, 'lembrai-vos são bernardo'], [/Salve Regina/, 'salve rainha'], [/^#\/dev\/ladainhas\/0/, 'ladainha lauretana loreto nossa senhora'], [/^#\/dev\/viasacra/, 'via crucis caminho da cruz'], [/Act of Contrition/, 'ato de contrição confissão pecados'], [/Veni, Sancte|Veni Creator/, 'vinde espirito santo'],
   [/eucaristia\/1 After/, 'ação de graças depois de comungar thanksgiving'], [/eucaristia\/0/, 'preparação para a missa preparation'], [/Happy Death/, 'boa morte agonizantes moribundos dying'], [/Trisagion/, 'santo Deus santo forte santo imortal holy mighty immortal'], [/^#\/dev\/chaplet/, 'terço rosário anglicano anglican rosary beads contas'], [/Litany of Humility/, 'humildade merry del val']];
 // a word with one letter wrong, missing or too many still finds what was meant, when nothing answers it exactly
 function near(a, b) { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; } } return e + (a.length - i) + (b.length - j) <= 1; }
