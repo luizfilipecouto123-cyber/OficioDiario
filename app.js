@@ -87,11 +87,23 @@ function staticText() {
   $$('#tabbar button').forEach(b => { const lbl = { home: 'Today', cal: 'Calendar', lib: 'Library', search: 'Search', more: 'More' }[b.dataset.tab]; const n = [...b.childNodes].find(x => x.nodeType === 3); if (n) n.textContent = t(lbl); });
   S('.brand .bt', 'Daily Office');
   document.title = LX('Daily Office · Divine Worship (NAE)', 'Ofício Divino · Divine Worship (NAE)');
-  const f = $('footer.foot'); if (f) f.innerHTML = LX('According to <cite>Divine Worship: Daily Office</cite>, North American Edition (Newman House Press, 2020), with the publisher’s errata.<br>Psalms from the Coverdale Psalter; Lessons from the Douay-Rheims Bible (Challoner). For personal use.', 'Segundo o <cite>Divine Worship: Daily Office</cite>, edição norte-americana (Newman House Press, 2020), com as erratas do editor. Salmos e Leituras na tradução do Pe. Antônio Pereira de Figueiredo. Para uso pessoal.');
+  const f = $('footer.foot'); if (f) f.innerHTML = LX('According to <cite>Divine Worship: Daily Office</cite>, North American Edition (Newman House Press, 2020), with the publisher’s errata.<br>Psalms from the Coverdale Psalter; Lessons from the Douay-Rheims Bible (Challoner). For personal use.<br><button class="erro" type="button">Found a mistake? Tell us</button>', 'Segundo o <cite>Divine Worship: Daily Office</cite>, edição norte-americana (Newman House Press, 2020), com as erratas do editor. Salmos e Leituras na tradução do Pe. Antônio Pereira de Figueiredo. Para uso pessoal.<br><button class="erro" type="button">Achou um erro? Avise</button>');
+  if (f) f.querySelector('.erro').onclick = avisoErro;
   // labels for screen readers follow the language too
   [['#homeBtn', 'Today'], ['#aaBtn', 'Settings'], ['#menuBtn', 'Menu'], ['#backtop', 'Back to top'], ['#ctx', 'Contents']].forEach(([sel, en]) => { const el = $(sel); if (el) { el.setAttribute('aria-label', t(en)); if (el.title) el.title = t(en); } });
   $$('#tabbar button').forEach(b => b.setAttribute('aria-label', t({ home: 'Today', cal: 'Calendar', lib: 'Library', search: 'Search', more: 'More' }[b.dataset.tab])));
   const ld = $('#app .loading'); if (ld && ld.lastChild && ld.lastChild.nodeType === 3) ld.lastChild.nodeValue = LX('Preparing the Office…', 'Preparando o Ofício…');
+}
+// a reader tells of a mistake: a letter with the page already named; it is sent, or not, from his own mail
+function avisoErro() {
+  const h = location.hash.split('/'), priv = /^(me|journal|int|log|search|g|patrono|padroeiro|regra)$/.test(h[1] || '');   // what is his own does not go into the letter
+  const pag = 'https://ofíciododia.com.br/' + (priv ? '#/' + h[1] : location.hash), onde = ($('#app .nm') || {}).textContent || '', of = state.view === 'office' ? ($('#app .of') || {}).textContent || '' : '';
+  const quando = /^(office|home|missa|mart)$/.test(state.view) ? E.iso(state.date) : '', C = ['luizfilipecouto123', 'gmail.com'].join('@');
+  const ass = LX('Daily Office: a mistake', 'Ofício: um erro') + (quando ? ` (${quando}${state.office ? ', ' + state.office + (state.hour ? '/' + state.hour : '') : ''})` : '');
+  const txt = [LX('What is wrong, and how it should read:', 'O que está errado, e como deveria estar:'), '', '', '', '---', LX('Page: ', 'Página: ') + pag, priv ? '' : [of.trim(), onde.trim()].filter(Boolean).join(' '), LX('Language and calendar: ', 'Língua e calendário: ') + (isPT() ? 'PT' : 'EN') + ', ' + OPT_REGION()].filter((x, i) => x || i < 4).join('\n');
+  openSheet(LX('Tell of a mistake', 'Avisar de um erro'), `<p>${LX('Your mail opens with the page already written in. Say what is wrong, and send it.', 'O seu e-mail abre com a página já escrita. Diga o que está errado e envie.')}</p><p class="muted">${LX('Nothing goes out from here by itself: only what you send. Your address will be seen by the one who receives it.', 'Daqui nada sai sozinho: só vai o que você enviar. Quem recebe verá o seu endereço.')}</p><div class="lact"><a class="btn solid" data-em href="mailto:${C}?subject=${encodeURIComponent(ass)}&body=${encodeURIComponent(txt)}">${LX('Open my mail', 'Abrir o e-mail')}</a><button class="btn" data-ec>${LX('Copy address and text', 'Copiar endereço e texto')}</button></div><p class="muted" style="user-select:all;overflow-wrap:anywhere">${C}</p>`, B => {
+    B.querySelector('[data-ec]').onclick = async () => { try { await navigator.clipboard.writeText(C + '\n' + ass + '\n\n' + txt); toast(t('Text copied')); } catch (e) { toast(LX('Copy the address below', 'Copie o endereço abaixo')); } };
+  });
 }
 function themeNow() { return UI.theme === 'auto' ? (MQD && MQD.matches ? 'dark' : 'light') : UI.theme; }
 function applyUI() {
@@ -1376,7 +1388,7 @@ function saintLine(d, c) {
   const lab = (fe ? (aqui ? LX('Feast of the day', 'Festa do dia') : LX('Feast of this date', 'Festa desta data')) : LX('Saint of the day', 'Santo do dia')) + (S.from === 'v62' ? LX(' · calendar of 1962', ' · calendário de 1962') : S.from === 'mart' ? LX(' · Roman Martyrology', ' · Martirológio Romano') : '') + (n > 1 ? ` · ${LX(`and ${n - 1} more`, `e mais ${n - 1}`)}` : '');
   const o = S.from === 'cal' && S.old[0];
   // a saint shown from 1962 or the Martyrology: his day in the present calendar, when he has one
-  const now = S.from === 'cal' || !pg || s.v ? [] : [...new Set((pg.cv || []).filter(z => z[1] === 'ord' || z[1] === 'no').map(z => z[0]))];
+  const now = S.from === 'cal' || !pg || s.v ? [] : [...new Set((pg.cv || []).filter(z => z[1] === 'ord' || z[1] === 'no').map(z => z[0]))].filter((x, i, L) => { const y = (SOB.days[x] || []).find(q => q.s === s.s), k = y && y.c.filter(q => q[0] === 'ord' || q[0] === 'no'), meu = { US: 'CSP (US)', CA: 'CSP (Can)', BR: 'BR' }[OPT_REGION()]; return L.length < 2 || !k || !k.length || k.some(q => !q[3] || q[3].includes('CSP') || q[3].includes(meu)); });
   const sub = S.uso ? (u => u ? `<div class="saint62"><span>${LX('Today in the calendar in use: ', 'Hoje no calendário em uso: ')}${u.s && u.s !== s.s ? `<button class="lk62" data-sob="${u.s}">${esc(SN(u))}</button>` : u.s ? LX('the same', 'o mesmo') : esc(SN(u))}</span></div>` : '')(S.uso[0]) : S.from !== 'cal' ? (now.length ? `<div class="saint62"><span>${LX('In the present calendar: ', 'No calendário atual: ')}${esc(now.map(PDAY).join(LX(' and ', ' e ')))}</span></div>` : '') : `<div class="saint62"><span>${esc(in62(s.s, d))}</span>${o ? `<span>${LX('Today in 1962: ', 'Hoje em 1962: ')}${o.s ? `<button class="lk62" data-sob="${o.s}">${esc(SN62(o, d))}</button>` : esc(SN62(o, d))}</span>` : ''}</div>`;
   const vai = !aqui && s.s === 'anunciacao-do-senhor' && E.iso(anunciacao(d.getUTCFullYear())) !== E.iso(d) ? `<div class="saint62"><span>${LX('This year it is kept on ', 'Neste ano, celebra-se em ')}${esc(PDAY(E.md(anunciacao(d.getUTCFullYear()))))}</span></div>` : '';
   const pa = REG.patronoDia(d), pat = pa ? `<div class="saint62 patrd"><span>${DWArt.icon('santo', 15)} ${LX('Your patron of ', 'O seu patrono de ')}${d.getUTCFullYear()}${pa.s === s.s ? '' : `: <button class="lk62" data-sob="${pa.s}">${esc(pa.nome)}</button>`}</span></div>` : '';
@@ -1705,7 +1717,8 @@ function noReadings(d, NL) {
   const Y = d.getUTCFullYear(), day = noYear(Y, NL)[E.iso(d)]; if (!day) return null;
   const code = day.code, R = NL.r, sun = 'ABC'[(Y - 1) % 3], adv = 'ABC'[Y % 3], ow = Y % 2 ? '1' : '2';
   const a1 = E.add(E.mk(Y, 11, 26), (7 - E.mk(Y, 11, 26).getUTCDay()) % 7 || 7), cyc = d >= a1 ? adv : sun; // from Advent, the next year's cycle
-  const keys = [code, code + ' ' + cyc, /^OW\d\d-[1-6]/.test(code) ? code + ' ' + ow : null].filter(Boolean);
+  // All Souls: one set every year, chosen among those of the Lectionary: in Brazil the first Mass, elsewhere what the bishops of the United States give
+  const almas = code === 'All Souls', keys = almas ? [OPT_REGION() === 'BR' ? 'All Souls BR' : code] : [code, code + ' ' + cyc, /^OW\d\d-[1-6]/.test(code) ? code + ' ' + ow : null].filter(Boolean);
   let r = {}; keys.forEach(k => (R[k] || []).forEach(([t, ref]) => { r[t] = ref; }));
   let masses = null;
   if (code === 'Nativity of the Lord') masses = [1, 2, 3, 4].map(n => { const o = {}; (R['Nativity of the Lord ' + n] || []).forEach(([t, ref]) => { o[t] = ref; }); return o; });
@@ -1718,7 +1731,7 @@ function noReadings(d, NL) {
     if (req.length) { const n = new Set(req.map(([t]) => Math.floor(+t))); for (const t of Object.keys(r)) if (n.has(Math.floor(+t))) delete r[t]; req.forEach(([t, ref]) => { r[t] = ref; }); m.used = true; }
     else if (L.length && m.type !== 'Commemoration') opt.push({ name: m.name, list: L });
   }
-  return { day, code, r, masses, opt, cyc: day.rank <= 6 || /-0Sun/.test(code) ? cyc : /^OW/.test(code) ? (ow === '1' ? 'I' : 'II') : '' };
+  return { day, code, r, masses, opt, cyc: almas ? '' : day.rank <= 6 || /-0Sun/.test(code) ? cyc : /^OW/.test(code) ? (ow === '1' ? 'I' : 'II') : '' };
 }
 const ORD_EN = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first', 'Twenty-second', 'Twenty-third', 'Twenty-fourth', 'Twenty-fifth', 'Twenty-sixth', 'Twenty-seventh', 'Twenty-eighth', 'Twenty-ninth', 'Thirtieth', 'Thirty-first', 'Thirty-second', 'Thirty-third', 'Thirty-fourth'];
 const WDE = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

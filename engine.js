@@ -283,7 +283,7 @@ function celebration(d) {
   if (res.sanct && /FAITHFUL DEPARTED/.test(res.sanct.title)) res.rank = 'Commemoration';
   if ((t.ember || t.rogation) && res.sanct && (res.sanct.prec >= 10 || (OPT.region === 'BR' && t.ember && res.sanct.prec > 2))) res.commemorations.unshift({ title: t.name, rank: t.ember ? 'Ember Day' : 'Rogation Day', ember: true });
   res.color = res.sanct ? sanctColor(res.sanct, t) : (t.sanctEntry ? sanctColor(t.sanctEntry, t) : t.color);
-  if (OPT.lang === 'pt') { res.label = ptName(res); res.cnbb = res.sanct && res.sanct.prec <= 8 || /Corpus Christi|Sacred Heart/.test(res.name) ? '' : cnbbName(d);   /* a solemnity or feast is not a day of the season there either */ res.commLabels = res.commemorations.map(x => x.ember ? cap(ptTemporal(x.title)) : ptTitle(x.title)); }
+  if (OPT.lang === 'pt') { res.label = ptName(res); res.cnbb = res.sanct && res.sanct.prec <= 8 || /Corpus Christi|Sacred Heart|Holy Family/.test(res.name) || t.sanctEntry && /Feast|Solemnity/.test(t.sanctEntry.rank) ? '' : cnbbName(d);   /* a solemnity or feast is not a day of the season there either */ res.commLabels = res.commemorations.map(x => x.ember ? cap(ptTemporal(x.title)) : ptTitle(x.title)); }
   else res.label = res.name;
   res.hasFE = (t.sunday && !res.sanct) || res.prec <= 3 || (res.sanct && res.sanct.lordFeast && t.sunday) || (t.sunday && res.sanct && res.sanct.prec <= 5);
   if (t.ashwed || (t.triduum && t.w !== 4) || t.holyweek && t.w >= 1 && t.w <= 4) res.hasFE = t.sunday ? res.hasFE : false;
@@ -360,6 +360,21 @@ function commonFor(ref) {
   const want = m[2] ? norm(m[2]).replace(/^for (a |an |any )?/, '') : '';
   return (want && g.find(c => norm(c.title).includes(want))) || g.find(c => Object.keys(c.antiphons).length) || g[0] || null;
 }
+// the Common that fits a saint whose Proper the book does not print
+function comumDe(PC, T, ET, nua) {
+  const pickC = (g, t) => PC.find(x => x.group && norm(x.group).includes(g) && (!t || norm(x.title).includes(t)));
+  let c = null;
+  if (nua && /Our Lady|Blessed Virgin Mary/i.test(T)) c = PC.find(x => x.group === 'of the Blessed Virgin Mary');
+  else if (/Innocents|Martyrs\b|& Companions/i.test(T)) c = pickC('martyrs', ET ? 'several martyrs in eastertide' : 'several martyrs out of eastertide');
+  else if (/Martyr/i.test(T)) c = pickC('martyrs', /Pope|Bishop/i.test(T) ? 'martyr pope or bishop' : /Virgin/i.test(T) ? 'virgin martyr' : (ET ? 'one martyr in eastertide' : 'one martyr out of eastertide'));
+  else if (/Doctor/i.test(T)) c = pickC('doctors');
+  else if (/Pope|Bishop/i.test(T)) c = pickC('confessors', 'bishop');
+  else if (/Priest/i.test(T)) c = pickC('confessors', 'priest');
+  else if (/Abbot|Abbess/i.test(T)) c = pickC('holy men', 'abbot');
+  else if (/Virgin/i.test(T)) c = pickC('virgins');
+  else if (/St\.|Sts\.|Bl\./.test(T)) c = pickC('holy men', /Religious/i.test(T) ? 'religious' : 'any holy man');
+  return c;
+}
 // the name in the place the Common leaves open (“blessed N.”, “especially N. (and N.)”), from the title of the day
 function comNome(txt, s, P) {
   const full = P ? ptTitle(s.title) : titleCase(s.title), comp = /& Companions|e companheir/i.test(full);
@@ -367,6 +382,8 @@ function comNome(txt, s, P) {
   const nm = full.split(/,\s*/).filter((x, i) => i === 0 || !OF.test(x)).join(', ').replace(/^(Sts?\.|Bl\.|São|Santos?|Santas?|Bem-aventurad[oa]s?|Beat[oa]s?)\s+/i, '').replace(/ (VI|XXIII|II|I|X|VII)$/, '').trim();
   const nome = (P ? nm : nm.replace(/ & /g, ' and ')) + (comp ? P ? ' e companheiros' : ' and companions' : '');
   const tit = full.split(/,\s*/)[0].replace(/^St\. /, 'Saint ').replace(/^Bl\. /, 'Blessed ');
+  const papa = /\bPope\b/.test(s.title);
+  txt = txt.replace(/\bPope \(Bishop\)/g, papa ? 'Pope' : 'Bishop').replace(/\bPapa \(Bispo\)/g, papa ? 'Papa' : 'Bispo');
   return txt.replace(/\bN\. \((?:and|e) N\.\)/g, tit).replace(/\bN\. (?:and|e) N\./g, nome).replace(/\bN\.(?=[ ,;)])/g, nome);
 }
 function propS(s, depth) {
@@ -589,17 +606,7 @@ function plan(d, office) {
   const nua = !!(sObj && pS && hasCol(pS) && cel.prec <= 7 && !Object.keys(pS.antiphons || {}).length && !Object.keys(pS.hymns || {}).length && !pS.commonUsed && !sObj.moveable);
   if (sObj && (!pS || !hasCol(pS) || nua) && !sObj.moveable) { // Proper not printed in the 2020 book: use the fitting Common
     const T = sObj.title, ET = ct.easter;
-    const pickC = (g, t) => PC.find(x => x.group && norm(x.group).includes(g) && (!t || norm(x.title).includes(t)));
-    let c = null;
-    if (nua && /Our Lady|Blessed Virgin Mary/i.test(T)) c = PC.find(x => x.group === 'of the Blessed Virgin Mary');
-    else if (/Innocents|Martyrs\b|& Companions/i.test(T)) c = pickC('martyrs', ET ? 'several martyrs in eastertide' : 'several martyrs out of eastertide');
-    else if (/Martyr/i.test(T)) c = pickC('martyrs', /Pope|Bishop/i.test(T) ? 'martyr pope or bishop' : /Virgin/i.test(T) ? 'virgin martyr' : (ET ? 'one martyr in eastertide' : 'one martyr out of eastertide'));
-    else if (/Doctor/i.test(T)) c = pickC('doctors');
-    else if (/Pope|Bishop/i.test(T)) c = pickC('confessors', 'bishop');
-    else if (/Priest/i.test(T)) c = pickC('confessors', 'priest');
-    else if (/Abbot|Abbess/i.test(T)) c = pickC('holy men', 'abbot');
-    else if (/Virgin/i.test(T)) c = pickC('virgins');
-    else if (/St\.|Sts\.|Bl\./.test(T)) c = pickC('holy men', /Religious/i.test(T) ? 'religious' : 'any holy man');
+    const c = comumDe(PC, T, ET, nua);
     if (c) {
       const base = pS || {};
       const cc = hasCol(c) ? c : (PC.find(x => x.group === c.group && hasCol(x)) || c);
@@ -672,7 +679,7 @@ function plan(d, office) {
   const PTL = OPT.lang === 'pt';
   if (main) cols.push({ title: cel.label || cel.name, text: main.text, ou: outras, note: pS && pS.commonUsed && !pS.soAnt ? (PTL ? (pS.notPrinted ? 'O Próprio deste dia não vem impresso no livro; do Comum ' : 'Do Comum ') + commonPT(pS.commonUsed) + '.' : (pS.notPrinted ? 'The Proper for this day is not printed in the book; from the Common ' : 'From the Common ') + pS.commonUsed + '.') : (o.noProper ? (PTL ? 'Não há Próprio impresso para esta observância; diz-se a Coleta do tempo.' : 'No Proper is printed for this observance; the Collect of the season is said.') : null) });
   if (pS && !cel.sanct && ct.sanctEntry) {/* octave saints */}
-  for (const m of c.commemorations) { if (!m.ember && cel !== c && cel.prec <= 7) continue; /* at the First Evensong of a Sunday or a solemnity the day that ends is no longer commemorated */ if (m.ember) { const pe = pick(propT(c.t.prop[0])); if (pe && office !== 'compline') cols.push({ title: (PTL ? 'Comemoração: ' + cap(ptTemporal(m.title)) : 'Commemoration: ' + m.title), text: pe.text, optional: true }); continue; } const pm = propS(m); const x = pick(pm); if (x && office !== 'compline') cols.push({ nomeDe: m, title: PTL ? 'Comemoração: ' + ptTitle(m.title) : 'Commemoration: ' + titleCase(m.title), text: x.text, optional: true }); }
+  for (const m of c.commemorations) { if (!m.ember && cel !== c && cel.prec <= 7) continue; /* at the First Evensong of a Sunday or a solemnity the day that ends is no longer commemorated */ if (m.ember) { const pe = pick(propT(c.t.prop[0])); if (pe && office !== 'compline') cols.push({ title: (PTL ? 'Comemoração: ' + cap(ptTemporal(m.title)) : 'Commemoration: ' + m.title), text: pe.text, optional: true }); continue; } let x = pick(propS(m)); if (!x && /St\.|Sts\.|Ss\.|Bl\./.test(m.title) && !m.moveable) { const k = comumDe(PC, m.title, ct.easter, false), kk = k && (hasCol(k) ? k : PC.find(z => z.group === k.group && hasCol(z))), y = kk && kk.collects.find(z => z.text && !/ \* /.test(z.text)); if (y) x = Object.assign({}, y); } if (x && office !== 'compline') cols.push({ nomeDe: m, title: PTL ? 'Comemoração: ' + ptTitle(m.title) : 'Commemoration: ' + titleCase(m.title), text: x.text, optional: true }); }
   if (ct.season === 'Advent' && !(ct.sunday && ct.week === 1)) { const a1 = pick(propT('THE FIRST SUNDAY OF ADVENT')); if (a1 && !cols.some(x => x.text === a1.text)) cols.push({ title: PTL ? 'Primeiro Domingo do Advento' : 'The First Sunday of Advent', text: a1.text, note: PTL ? 'Pode repetir-se todos os dias do Advento, depois da Coleta do dia.' : 'May be repeated every day of Advent, after the Collect of the Day.' }); }
   if (ct.lent && !ct.ashwed && !ct.holyweek && !ct.triduum) { const aw = pick(propT('THE FIRST DAY OF LENT')); if (aw && !cols.some(x => x.text === aw.text)) cols.push({ title: PTL ? 'Quarta-feira de Cinzas' : 'Ash Wednesday', text: aw.text, note: PTL ? 'Pode dizer-se todos os dias da Quaresma, depois da Coleta do dia, até o Domingo de Ramos.' : 'May be said every day in Lent, after the Collect of the Day, until Palm Sunday.' }); }
   if (ct.ember && ct.oDay && cel === c && !cel.sanct && office !== 'compline') { const pe = propT(ct.prop[1]), x = pick(pe); if (x && !cols.some(y => y.text === x.text)) cols.splice(1, 0, { title: cel.label || cel.name, text: x.text, ou: pe.collects.filter(y => y !== x && y.alt && y.text).map(y => y.text) }); }

@@ -219,7 +219,7 @@ function refPT(r) {
   if (LANG !== 'pt' || !r) return r;
   return String(r).replace(/\b([1-3]) ([A-Z][a-z]+)\b/g, (m, n, b) => ABPT[b] ? n + ABPT[b] : m)
     .replace(/\b([A-Z][a-z]+)\.?(?= \d)/g, (m, b) => ABPT[b] || m).replace(/^([A-Z][a-z]+)$/, (m, b) => ABPT[b] || m)
-    .replace(/(\d):(\d)/g, '$1,$2').replace(/–/g, '-').replace(/:end\b|-end\b/g, m => m[0] === ':' ? ',fim' : '-fim').replace(/\bend\b/g, 'fim').replace(/ or /g, ' ou ')
+    .replace(/(\d):(\d)/g, '$1,$2').replace(/–/g, '-').replace(/:end\b|-end\b/g, m => m[0] === ':' ? ',fim' : '-fim').replace(/\bend\b/g, 'fim').replace(/ or /g, ' ou ').replace(/ & (?=\d)/g, ' e ')
     .replace(/\b([1-3]) (?=[A-Z][a-z])/g, '$1').replace(/(,\d+[a-z]?(?:-\d+[a-z]?)?(?:\.\d+[a-z]?(?:-\d+[a-z]?)?)*)[,;] (?=\d+[a-z]?(?:-\d+[a-z]?)?(?![\d,]*,\d))/g, '$1.').replace(/(\.\d+(?:-\d+)?), (?=\d+(?:-\d+)?$)/, '$1.');   // At 10,34.42-48
 }
 const VG_PS = n => { n = +n; if (n <= 8 || n >= 148) return String(n); if (n === 9) return '9A(9)'; if (n === 10) return '9B(10)'; if (n <= 113) return `${n - 1}(${n})`; if (n === 114) return '113A(114)'; if (n === 115) return '113B(115)'; if (n === 116) return '114-115(116)'; if (n <= 146) return `${n - 1}(${n})`; return '146-147(147)'; };
@@ -671,7 +671,7 @@ function compline(p) {
   o += SEC('Compline', 'top') + `<p class="occasion">${esc(p.cel.label || p.cel.name)}${p.firstEvensong ? ' <span class="small">(' + tr('after First Evensong') + ')</span>' : ''}</p>`;
   if (t.triduum && w === 6) o += `<p class="rub">${LX('Today Compline is said only by those who are not present at the Easter Vigil.', 'Hoje só reza as Completas quem não participa da Vigília Pascal.')}${dirN(32)}</p>`;
   o += PRE() + rng(C, 2, 18, GPOK ? [] : [17, 18]);
-  if (t.prelent || t.lent) o += rng(C, 19, 20);
+  if (t.prelent || t.lent || NOALL && !t.triduum) o += rng(C, 19, 20);   // after the First Evensong of Septuagesima too
   o += SEC('Psalms', 'psalms') + blk(C, 21);
   const weekly = { 0: [23], 1: [26], 2: [29], 3: [32, 34], 4: [37], 5: [40], 6: [43, 45] };
   const inv = [43, 32, 23, 45];
