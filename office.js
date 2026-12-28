@@ -217,7 +217,7 @@ const ABPT = { Gen: 'Gn', Ex: 'Ex', Exod: 'Ex', Lev: 'Lv', Num: 'Nm', Deut: 'Dt'
 function refPT(r) {
   if (LANG !== 'pt' || !r) return r;
   return String(r).replace(/\b([1-3]) ([A-Z][a-z]+)\b/g, (m, n, b) => ABPT[b] ? n + ABPT[b] : m)
-    .replace(/\b([A-Z][a-z]+)\.?(?= \d)/g, (m, b) => ABPT[b] || m)
+    .replace(/\b([A-Z][a-z]+)\.?(?= \d)/g, (m, b) => ABPT[b] || m).replace(/^([A-Z][a-z]+)$/, (m, b) => ABPT[b] || m)
     .replace(/(\d):(\d)/g, '$1,$2').replace(/–/g, '-').replace(/:end\b|-end\b/g, m => m[0] === ':' ? ',fim' : '-fim').replace(/\bend\b/g, 'fim').replace(/ or /g, ' ou ');
 }
 const VG_PS = n => { n = +n; if (n <= 8 || n >= 148) return String(n); if (n === 9) return '9A(9)'; if (n === 10) return '9B(10)'; if (n <= 113) return `${n - 1}(${n})`; if (n === 114) return '113A(114)'; if (n === 115) return '113B(115)'; if (n === 116) return '114-115(116)'; if (n <= 146) return `${n - 1}(${n})`; return '146-147(147)'; };
@@ -242,7 +242,7 @@ function lessonPT(ref) {
     return `Leitura da ${ord} ${b}`; }
   return 'Leitura ' + b;
 }
-const BIB = (k, r) => r ? `<div class="bib" data-k="${k}" data-r="${esc(r)}"></div>` : '';
+const BIB = (k, r) => r ? `<div class="bib" data-k="${k}"${k === 'les' ? ' data-c="1"' : ''} data-r="${esc(r)}"></div>` : '';
 // English text of an Ordinary heading 'Psalm 143:1-11. <i>..</i>' -> '143:1-11'
 const ENPS = (off, n) => { const h = (D.ord[off][n - 1] || {}).h || ''; const m = String(h).match(/Psalm (\d[\d:–\-, ]*)/); return m ? m[1].replace(/[^\d]+$/, '') : ''; };
 // the Gloria Patri after a Psalm or Canticle, in its two lines (the same helper serves the devotions)
@@ -292,7 +292,7 @@ function psalmsHTML(p, gpNote) {
   const head = o, src = `<p class="srcp">${esc(LANG === 'pt' ? srcPT(p.psalmSource) : p.psalmSource.replace(/^The /, ''))}</p>`;
   const items = [];
   for (const x of p.psalms) for (const part of String(x).split(/,\s*(?=\d)/)) psJoin(items, part.trim());
-  const one = x => PSH((LANG === 'pt' ? 'Salmo ' + esc(psPT(E.psalmRef(x))) : 'Psalm ' + esc(E.psalmRef(x))), /:[IVX]/.test(x) ? esc(x) : '', E.psalmRef(x)) + BIB('ps', E.psalmRef(x)) + (gpNote ? GPP() : '');
+  const one = x => PSH((LANG === 'pt' ? 'Salmo ' + esc(psPT(E.psalmRef(x))) : 'Psalm ' + esc(E.psalmRef(x))), /:[IVX]/.test(x) ? esc(LANG === 'pt' ? psPT(x).replace(/:/g, ',') : x) : '', E.psalmRef(x)) + BIB('ps', E.psalmRef(x)) + (gpNote ? GPP() : '');
   const short = list => (LANG === 'pt' ? 'Sl ' : 'Ps ') + list.map(x => LANG === 'pt' ? psPT(E.psalmRef(x)) : E.psalmRef(x)).join(', ');
   const a = p.lessonsRaw && p.lessonsRaw.alt && OPT.psalter !== '30day' ? (p.office === 'morning' ? p.lessonsRaw.alt.mp : p.lessonsRaw.alt.ep) : null;
   // the other Psalter of the book (seven weeks or a month), where the day takes its Psalms from the course: a choice on the page, kept as in "Aa"
@@ -342,6 +342,8 @@ function hymnLines(html, cel) {
   const feb2 = d ? new Date(Date.UTC(d.getUTCFullYear(), 1, 2)) : null;
   const md = d ? E.md(d) : '';
   const cond = l => {
+    if (l === 'At Mattins') return HORA !== 'evening';
+    if (l === 'At Evensong') return HORA !== 'morning';
     if (l === 'Ordinary Doxology') return true;
     if (l === 'Before Candlemas') return d && d < feb2;
     if (l === 'After Candlemas') return d && d >= feb2;
@@ -373,6 +375,9 @@ function hymnLink(h, label) {
   const H = D.hymns.hymns; if (!HKEYS || HKEYS.of !== H) HKEYS = { of: H, m: new Map(Object.keys(H).map(k => [H[k], k])) };
   const k = HKEYS.m.get(h); return k && (h.html || []).length ? `<a class="hlk" data-volta href="#/hymns/${encodeURIComponent(k)}" aria-label="${label.replace(/"/g, '&quot;')}: ${LX('open the page of the hymn', 'abrir a página do hino')}">${label}</a>` : label;
 }
+// “(alleluia)” in the versicles of the hymns: silent from Septuagesima to the Vigil, as in the rest of the Office
+const ALPAR = /\s*(?:<span class="r">)?(?:<b>)?\((?:<\/b>)?(?:<\/span>)?\s*al+eluia\s*(?:<span class="r">)?(?:<b>)?\)(?:<\/b>)?(?:<\/span>)?/gi;
+let HORA = '';
 function hymnHTML(title, rubric, cel) {
   if (!title) return '';
   HINT = hintFor(cel);
@@ -381,7 +386,7 @@ function hymnHTML(title, rubric, cel) {
   const one = t => {
     const h = findHymn(t);
     if (!h) return H(esc(t)) + rub('(Text not found in the Hymnody.)');
-    const lines = hymnLines(h.html, cel);
+    const lines = hymnLines(h.html, cel).map(x => NOALL ? x.replace(ALPAR, '') : x);
     const labT = x => LANG === 'pt' ? x.replace(/^<span class="r">([^<]*?)(:?)<\/span><br>/, (m, l, c) => `<span class="r">${tr(l)}${c}</span><br>`) : x;
     return `<div class="hymn"><h3 class="sub">${hymnLink(h, esc(LANG === 'pt' ? h.title.replace(/^Antiphon: /, 'Antífona: ') : h.title))}</h3>${lines.map(x => `<p class="verse">${labT(x)}</p>`).join('')}${h.meter ? `<p class="meter">${esc(h.meter)}</p>` : ''}</div>`;
   };
@@ -400,11 +405,11 @@ const NOTE_PT = {
 };
 function notesHTML(p) { return (p.lectNotes || []).map(n => `<p class="small">${LX('Note', 'Nota')}: ${esc(LANG === 'pt' ? (NOTE_PT[n] || n) : n)}</p>`).join(''); }
 function collectHTML(c) {
-  return `<p class="ctitle">${esc(c.title)}${c.optional ? ' <span class="small">(optional)</span>' : ''}</p>${c.note ? rub(esc(c.note)) : ''}<p class="collect">${boldAmen(c.text)}</p>`;
+  return `<p class="ctitle">${esc(c.title)}${c.optional ? ` <span class="small">(${LX('optional', 'facultativa')})</span>` : ''}</p>${c.note ? rub(esc(c.note)) : ''}${c.ou && c.ou.length ? VG('col-alt', '0', [c.text, ...c.ou].map((x, i) => [String(i), i + 1 + 'ª', `<p class="collect">${boldAmen(x)}</p>`]).map(([v, l, h]) => [v, LX(['First Collect', 'Second', 'Third', 'Fourth'][+v], ['Primeira Coleta', 'Segunda', 'Terceira', 'Quarta'][+v]), h]), true) : `<p class="collect">${boldAmen(c.text)}</p>`}`;
 }
 function invAntBlocks(p) {
   const t = p.cel.t, c = p.cel, f = t.f, d = p.date;
-  if (c.sanct && /BLESSED VIRGIN|MARY|ANNUNCIATION|PRESENTATION OF THE LORD|NATIVITY OF THE BLESSED|VISITATION/i.test(c.sanct.title) && c.sanct.prec <= 7) return [48, 49];
+  if (c.sanct && !/JOSEPH, SPOUSE|JOACHIM/i.test(c.sanct.title) && /BLESSED VIRGIN|MARY|ANNUNCIATION|PRESENTATION OF THE LORD|NATIVITY OF THE BLESSED|VISITATION/i.test(c.sanct.title) && c.sanct.prec <= 7) return [48, 49];
   if (c.sanct && /TRANSFIGURATION/i.test(c.sanct.title)) return [24, 25];
   if (c.sanct && c.sanct.prec <= 7) return [50, 51];
   if (t.season === 'Advent') return t.week <= 2 ? [17, 18] : [19, 21];
@@ -436,7 +441,7 @@ function opening(off, p) {
   o += rng(off, 4, 7);
   if (!p.noGP) o += rng(off, 8, 9);
   if (t.easter) o += off === 'evening' ? rng(off, 13, 14) : rng(off, 13, 13);
-  else if (!(t.triduum)) o += rng(off, 10, 11);
+  else o += rng(off, 10, 11);   // in the Triduum too: the Directory (8) and the Proper leave out the Gloria Patri only
   return o;
 }
 function foreOffice(p) {
@@ -506,7 +511,7 @@ function morning(p) {
     // Second Lesson
     o += SEC('The Second Lesson', 'lesson2') + lessonHTML(M, 108, p.lessons[1], 'The Second Lesson');
   }
-  if (p.hymn) o += hymnHTML(p.hymn, 'A hymn may be sung before the Benedictus:', p.cel);
+  HORA = 'morning'; if (p.hymn) o += hymnHTML(p.hymn, 'A hymn may be sung before the Benedictus:', p.cel);
   o += SEC('Benedictus', 'benedictus') + blk(M, 112) + antHTML(p.antiphon) + LAT('benedictus', rng(M, 114, 114), 17) + antHTML(p.antiphon);
   o += creed(M, 116, 118, p);
   o += prayers(M, p, { lord: [120, 122], lay: [124, 126], kyrie: [127, 130], suff: { A: [132, 138], B: [139, 146], C: [147, 152] }, collectRub: 153, fixed: [156, 158], opt: [159, 160], wk: { 5: 161, 6: 162, 0: 163 }, extra: [164, 166], thanks: [167, 172], concl: [173, 175] });
@@ -601,7 +606,7 @@ function evening(p) {
   o += withMass(V, p);
   const uma = soUma(p);
   o += uma ? UMA(V, 34, p) : SEC('The First Lesson', 'lesson1') + lessonHTML(V, 22, p.lessons[0], 'The First Lesson') + notesHTML(p);
-  if (p.hymn) o += hymnHTML(p.hymn, 'A hymn may be sung before the Magnificat:', p.cel);
+  HORA = 'evening'; if (p.hymn) o += hymnHTML(p.hymn, 'A hymn may be sung before the Magnificat:', p.cel);
   o += SEC('Magnificat', 'magnificat') + blk(V, 29) + antHTML(p.antiphon) + LAT('magnificat', rng(V, 31, 32), 21) + antHTML(p.antiphon);
   if (!uma) {
     o += SEC('The Second Lesson', 'lesson2') + lessonHTML(V, 34, p.lessons[1], 'The Second Lesson');

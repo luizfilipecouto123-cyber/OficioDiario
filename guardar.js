@@ -21,7 +21,7 @@ window.DWGuardar = X => {
     const L = lang(), t = new Map(), x = new Map(), mo = E.iso(d).slice(5, 7), falta = [];
     const livro = p => { if (p && !t.has(`data/bible/${L}/${p.book}.js`)) t.set(`data/bible/${L}/${p.book}.js`, LX('Bible: ', 'Bíblia: ') + X.nomeLivro(p.book)); };
     const refs = r => String(r).split(/\s+or\s+/).forEach(y => livro(B.parse(y)));
-    const ler = h => { for (const m of String(h).matchAll(/class="bib" data-k="(ps|les)" data-r="([^"]+)"/g)) m[1] === 'ps' ? livro({ book: 21 }) : refs(m[2].replace(/&amp;/g, '&')); for (const m of String(h).matchAll(/href="#\/bib\/([^"]+)"/g)) refs(decodeURIComponent(m[1])); };
+    const ler = h => { for (const m of String(h).matchAll(/class="bib" data-k="(ps|les)"(?: data-c="\w+")? data-r="([^"]+)"/g)) m[1] === 'ps' ? livro({ book: 21 }) : refs(m[2].replace(/&amp;/g, '&')); for (const m of String(h).matchAll(/href="#\/bib\/([^"]+)"/g)) refs(decodeURIComponent(m[1])); };
     // the six Hours, of the day and of its optional memorial, and the shorter forms; the evening is of the feast that begins, when one begins
     const horas = (o, F, n) => withOpt(o, () => F.forEach(([off, h, form]) => { const p = E.plan(d, off === 'daytime' ? 'morning' : off); p.office = off; p.form = form; ler(O.render(p, h)); }), n);
     horas(false, HOURS); await pausa(); X.optMems(d).forEach((_, i) => horas(true, HOURS, i)); if (E.D.dev) horas(false, FORMS); else falta.push('devotions.json');

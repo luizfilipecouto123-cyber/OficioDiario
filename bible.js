@@ -24,6 +24,14 @@
     }
     return spans.length ? { book, spans } : null;
   }
+  // Where the numbering of the Table of Lessons (that of the English Bibles) parts from that of the Vulgate, which both our texts keep: {book: {chapter: [[from verse, chapter there, difference]…]}}.
+  // Made by comparing the Authorized Version, verse by verse, with the Douay, and read through at both ends of every Lesson (tools/numeracao.md). `no`: the present Lectionary, whose Old Testament mostly has the Hebrew numbers already
+  const NUM = {1:{49:[[1,49,0],[32,49,-1]]},2:{40:[[1,40,0],[13,40,-1],[14,40,-2]]},4:{12:[[1,12,0],[16,13,-15]],13:[[1,13,1]]},6:{21:[[1,21,0],[14,21,-1],[15,21,0],[36,21,-1],[39,21,-2]]},9:{23:[[1,23,0],[29,24,-28]],24:[[1,24,1]]},20:{40:[[1,39,30],[6,40,-5]],41:[[1,40,19],[10,41,-9]]},23:{5:[[1,4,16],[2,5,-1]],6:[[1,6,0],[12,7,-11]],7:[[1,7,1]]},25:{5:[[1,5,0],[14,5,1]],6:[[1,6,1],[22,6,2]],11:[[1,11,0],[5,11,1]]},26:{1:[[1,1,0],[14,1,2],[15,1,4],[19,1,5],[21,1,6],[25,1,7],[27,1,8],[30,1,9]],2:[[1,2,0],[10,2,2],[15,2,3],[18,2,4]],3:[[1,3,0],[2,3,1],[8,3,2],[19,3,1],[24,3,2],[25,3,1],[27,3,2],[30,3,3]],4:[[1,4,0],[10,4,1],[17,4,2],[19,4,3],[20,4,4],[23,4,5]],5:[[1,5,0],[7,5,2],[14,5,3]],6:[[1,6,0],[20,6,1],[35,6,0]],7:[[1,7,0],[9,7,2],[10,7,1],[16,7,2],[31,7,4]],10:[[1,10,0],[12,10,2],[13,10,3],[18,10,4],[21,10,3]],11:[[1,11,0],[19,11,1],[21,11,2]],14:[[1,14,0],[17,14,1],[19,14,2],[22,14,1],[25,14,0]],15:[[1,15,0],[8,15,-1],[9,15,0],[15,15,1]],17:[[1,17,0],[5,17,-1],[10,17,-2],[16,17,-3],[21,17,-4],[25,17,-4],[27,17,-2],[29,17,-1]],18:[[1,18,0],[2,18,-1],[10,18,-2],[13,18,-1],[14,18,0]],19:[[1,19,0],[5,19,-1],[7,19,0],[18,19,-1],[19,19,-2],[21,19,-3]],21:[[1,21,0],[3,21,1],[11,21,2],[13,21,3]],22:[[1,22,0],[8,22,1],[13,22,2],[14,22,3],[19,22,5],[24,22,6]],23:[[1,23,0],[4,23,1],[5,23,0],[10,23,1],[12,23,4],[14,23,5],[17,23,6],[18,23,8],[19,23,9],[22,23,10]],24:[[1,24,0],[3,24,2],[4,24,3],[7,24,4],[9,24,5],[11,24,4],[15,24,5],[16,24,6],[19,24,7],[21,24,8],[23,24,9],[24,24,10],[30,24,11],[32,24,12],[33,24,13]],27:[[1,27,0],[3,27,1],[17,27,2],[21,27,3]],28:[[1,28,0],[7,28,2],[14,28,3],[15,28,4]],34:[[1,34,0],[11,34,1],[13,34,2],[15,34,3],[19,34,4],[22,34,5]],37:[[1,37,0],[7,37,1],[9,37,2],[10,37,1],[12,37,3],[13,37,4],[17,37,3],[19,37,2],[20,37,3]],38:[[1,38,0],[18,38,1],[29,38,3],[31,38,4],[33,38,5]],39:[[1,39,0],[5,39,1],[6,39,2],[7,39,3],[9,39,4],[14,39,5],[28,39,6]],43:[[1,43,0],[8,43,1],[18,43,2],[30,43,4]],44:[[1,44,0],[12,44,1],[13,44,0],[17,44,1],[21,44,2],[22,44,4]],48:[[1,48,0],[12,48,1],[16,48,2],[21,48,3]],50:[[1,50,0],[9,50,1],[15,50,2]],51:[[1,51,0],[2,51,1],[4,51,2],[6,51,3],[8,51,4],[12,51,5],[17,51,6],[19,51,7],[20,51,8]],16:[[1,16,0],[17,16,-1],[18,16,0]]},32:{4:[[1,3,97],[4,4,-3]]},33:{13:[[1,13,0],[16,14,-15]],14:[[1,14,1]]},37:{1:[[1,1,0],[17,2,-16]],2:[[1,2,1]]},42:{1:[[1,1,0],[15,2,-14]],2:[[1,2,1]]},45:{1:[[1,1,0],[4,1,1],[21,1,2],[22,1,1],[30,1,2],[42,1,1],[43,1,2],[46,1,3],[49,1,2],[52,1,3],[63,1,2],[64,1,3]]},47:{17:[[1,17,0],[15,17,-1]]},48:{9:[[1,8,38],[2,9,-1]]},50:{6:[[1,6,0],[51,6,1]]},51:{7:[[1,7,0],[56,7,-1]],14:[[1,14,0],[7,14,-1]]},59:{4:[[1,4,0],[12,4,-1]]},54:{13:[[1,13,0],[13,13,-1]]},17:{4:[[1,4,0],[5,4,1]]}}, NO = b => b >= 47 && b !== 54 || [25, 26, 42, 45].includes(b);
+  function comum(p, no) {
+    const B = p && NUM[p.book]; if (!B || no && !NO(p.book)) return p;
+    const at = (c, v) => { const x = (B[c] || []).filter(y => y[0] <= v).pop(); return x ? [x[1], x[2] + v] : [c, v]; }, antes = ([c, v]) => v > 1 ? [c, v - 1] : [c - 1, END];
+    return { book: p.book, spans: p.spans.map(([c1, v1, c2, v2]) => { const a = at(c1, v1), f = v2 === END ? (p.book === 4 && c2 === 12 ? [12, END] : B[c2 + 1] ? antes(at(c2 + 1, 1)) : [B[c2] ? B[c2][B[c2].length - 1][1] : c2, END]) : [at(c2, v2), antes(at(c2, v2 + 1))].sort((x, y) => x[0] - y[0] || x[1] - y[1])[1]; return [...a, ...f]; }) };
+  }
   const CACHE = { en: {}, pt: {} }, WAIT = {};
   G.__BIBCB = (lang, n, data) => { CACHE[lang][n] = data; (WAIT[lang + n] || []).forEach(f => f()); delete WAIT[lang + n]; };
   function load(lang, n) {
@@ -47,10 +55,13 @@
     }
     return out;
   }
-  function psalmHTML(data, ref) {
+  // Where the parts of the Psalms are cut: the numbers are those of Coverdale; in the Portuguese (the Vulgate) the same cut falls after another verse. {Psalm: {last verse of the part: last verse there}}
+  const CORTE = { 18: { 20: 21 }, 31: { 6: 5, 20: 18 }, 69: { 22: 21 }, 78: { 8: 7, 18: 17, 30: 29, 40: 39, 73: END }, 89: { 19: 18, 50: END }, 105: { 44: END }, 106: { 46: END }, 139: { 11: 12 } };
+  function psalmHTML(data, ref, lang) {
     const p = parse(ref, 21); if (!p) return '';
-    const vs = verses(data, p.spans);
-    const tt = data.tt ? p.spans.filter(([c1, v1]) => v1 === 1 && data.tt[c1]).map(([c1]) => data.tt[c1]) : [];
+    const cut = (n, v) => lang === 'pt' && CORTE[n] && CORTE[n][v] || v;
+    const vs = verses(data, p.spans.map(([c1, v1, c2, v2]) => c1 !== c2 ? [c1, v1, c2, v2] : [c1, v1 > 1 ? cut(c1, v1 - 1) + 1 : 1, c2, cut(c2, v2)]));
+    const tt = data.tt ? p.spans.filter(([c1, v1]) => v1 === 1 && data.tt[c1] && !/^Aleluia\.?$/.test(data.tt[c1])).map(([c1]) => data.tt[c1]) : [];
     if (!vs.length) return '';
     return '<div class="bibtx bps">' + tt.map(t => `<p class="psv pst">${esc(t)}</p>`).join('') + vs.map(([c, v, t]) => `<p class="psv"><sup>${v}</sup>${esc(t).replace(/ \* /, ' <span class="r">*</span> ')}</p>`).join('') + '</div>';
   }
@@ -73,14 +84,15 @@
       // "113–114 or 118", "Ex 18:13–26 or Is 49:14–25": every alternative is printed, divided by a rubric
       const parts = []; let falta = false;
       for (const x of r.split(/\s+or\s+/)) {
-        const p = k === 'ps' ? { book: 21 } : parse(x); if (!p) continue;
+        const p = k === 'ps' ? { book: 21 } : el.dataset.c ? comum(parse(x), el.dataset.c === 'no') : parse(x); if (!p) continue;
         const data = await load(L, p.book); if (!data) { falta = true; continue; }
-        parts.push(k === 'ps' ? psalmHTML(data, x) : lessonHTML(data, p));
+        const q = k === 'ps' ? null : el.dataset.c ? parse(x) : p, outra = q && JSON.stringify(q.spans) !== JSON.stringify(p.spans) && verses(data, p.spans);
+        parts.push(k === 'ps' ? psalmHTML(data, x, L) : lessonHTML(data, p) + (outra && outra.length ? `<p class="note">${L === 'pt' ? 'Números dos versículos conforme a Vulgata.' : 'The verses are numbered as in the Vulgate.'}</p>` : ''));
       }
       el.innerHTML = parts.filter(Boolean).join(OR);
       if (el.innerHTML) el.classList.add('on');
       if (falta) { delete el.dataset.done; document.dispatchEvent(new Event('bibfalta')); }   // the book did not come: it may be filled again (guardar.js says so to the reader)
     }
   }
-  G.DWBible = { parse, fill, load };
+  G.DWBible = { parse, comum, fill, load };
 })(typeof window !== 'undefined' ? window : globalThis);
