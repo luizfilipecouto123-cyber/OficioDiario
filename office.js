@@ -782,7 +782,7 @@ function family(p, hour) {
   // "or this": the options that follow one another, each introduced by its rubric
   const opts = (k, one) => { const R = []; while (true) { R.push(one()); if (at('!') && B[i + 1] && B[i + 1][0] === k) i++; else return R; } };
   if (off === 'daytime') { while (B[i][0] !== '##') i++; i++; }   // the Angelus of the text is the fold of every Hour
-  o += SEC(LX('Family Prayer', 'Ofício Familiar'), 'top') + `<p class="occasion">${esc((off === 'evening' || off === 'compline' ? p.cel : p.c).label || (off === 'evening' || off === 'compline' ? p.cel : p.c).name)}</p>`;
+  o += SEC(LX('Family Prayer', 'Ofício Familiar'), 'top') + `<p class="occasion">${esc((off === 'evening' || off === 'compline' ? p.cel : p.c).label || (off === 'evening' || off === 'compline' ? p.cel : p.c).name)}</p>` + ELOS([['#/dev/family/0', 'How this form is said', 'Como se reza esta forma']]);
   if (off !== 'compline') o += ANGELUS(off === 'daytime' ? 'sext' : off, t);
   o += PRE() + SEC(LX('Opening', 'Abertura'), 'opening') + skip() + VSL(B[i++]) + skip() + `<p>${dtx(B[i++])}</p>` + vr();
   const id = off + (off === 'daytime' ? '-' + hour : '');
@@ -796,7 +796,7 @@ function family(p, hour) {
   const rd = opts('P', () => { const h = dtx(B[i++]); return [label1(h), `<p>${h}</p>`]; });
   const ls = (off === 'compline' || off === 'daytime' ? [] : p.lessons || []).filter(Boolean);
   o += VG('fam-ls-' + id + E.iso(p.date), '0', rd.map((x, j) => [String(j), x[0] || LX('Reading ', 'Leitura ') + (j + 1), x[1]]).concat(ls.slice(0, 2).map((r, j) => ['d' + j, (j ? LX('2nd of the day', '2.ª do dia') : LX('1st of the day', '1.ª do dia')), dayLesson(r)])), true) + vr();
-  const quiet = skip();
+  const vari = h => h.replace(/, no fim(?=\.)|, at the end(?=\.)/g, ''), quiet = vari(skip());
   if (at('###')) {
     if (B[i + 1][0] === 'HY') { // Compline: the hymn of the season
       const hy = opts('###', () => { const h = B[i++], s = i; while (at('HY')) i++; return [dtx(h), `<h3 class="sub">${esc(dtx(h))}</h3>` + HYM(B.slice(s, i))]; });
@@ -804,11 +804,11 @@ function family(p, hour) {
     } else { // the Gospel Canticle, with the Antiphon the Office gives it today
       const h = B[i++]; i++; if (at('GP')) i++; // its text is that of the great Hour
       o += quiet + SEC(dtx(h), off === 'morning' ? 'benedictus' : 'magnificat') + (off === 'morning' ? blk('morning', 112) + antHTML(p.antiphon) + LAT('benedictus', rng('morning', 114, 114), 17) : blk('evening', 29) + antHTML(p.antiphon) + LAT('magnificat', rng('evening', 31, 32), 21)) + antHTML(p.antiphon);
-      o += IO('fam-creed', 1, 'The Apostles’ Creed', creed('morning', 116, 118, p)); skip(); i++;
+      const may = skip(); i++; o += IO('fam-creed', 1, 'The Apostles’ Creed', creed('morning', 116, 118, p).replace(/<p class="rub">.*?<\/p>/, () => may));
     }
   } else o += quiet;
   // the prayers for various occasions have their page: a link, not "at the end"
-  const vari = h => h.replace(/, no fim(?=\.)|, at the end(?=\.)/g, ''), OCC = ELOS([['#/dev/family/6', 'Prayers for Various Occasions', 'Orações Diversas']]);
+  const OCC = ELOS([['#/dev/family/6', 'Prayers for Various Occasions', 'Orações Diversas']]);
   o += SEC('The Prayers', 'prayers') + vari(skip());
   while (B[i] && B[i][0] !== 'PRIV') { o += `<p>${dtx(B[i++])}</p>` + vari(skip()); } i++; o += OCC;   // Compline: thanksgiving, examination, contrition
   o += PRIV() + PDV(off === 'daytime' ? hour : off, off === 'compline' ? IO('compline-death', 0, LX('Preparation for Death', 'Preparação para a morte'), DEATHPREP()) : '');
