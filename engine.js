@@ -481,6 +481,7 @@ const ROM = n => { const r = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I'
 function cnbbName(d) {
   const f = frame(d), w = d.getUTCDay(), sun = add(d, -w), WD = cap(PTW[WDL[w]] || '');
   const wk = (k, tail) => w ? `${WD} da ${ROM(k)} Semana ${tail}` : `${ROM(k)} Domingo ${tail}`;
+  if (iso(d) === iso(f.asc)) return 'Ascensão do Senhor';
   if (d < f.xmas) { if (iso(d) === iso(add(f.xmas, -1))) return 'Véspera do Natal'; return wk(Math.floor(diff(d, f.A1) / 7) + 1, 'do Advento'); }
   const md_ = md(d);
   if (md_ === '12-25') return 'Natal do Senhor';
@@ -649,9 +650,11 @@ function plan(d, office) {
     for (const p of cand) { const a = p.collects.find(x => x.text && / \* /.test(x.text) && !x.label); const n = (p.other || []).concat(p.notes || []).some(x => /in place of the Venite/.test(typeof x === 'string' ? x : x.text || '')); if (a && n) { o.anthem = a.text; break; } }
     if (o.anthem && !(ct.octave || ct.whitsun || (ct.season === 'Christmas' && ct.date <= add(ct.f.xmas, 7)) || /Good Friday|Easter Day|Pentecost/.test(ct.name))) o.anthem = null;
   }
-  const main = pick(pS) || pick(o.vigil) || pick(pT) || pick(pTsun);
+  // the three Rogation Days before the Ascension: their own Collects, printed after that of the Sixth Sunday of Easter
+  const pRog = cel === c && ct.rogation && !ct.litMaior && !cel.sanct ? propT('THE SIXTH SUNDAY OF EASTER') : null, cRog = pRog ? pRog.collects.filter(x => x.text && !/ \* /.test(x.text)).slice(1) : [];
+  const main = cRog[0] || pick(pS) || pick(o.vigil) || pick(pT) || pick(pTsun);
   // “Or:”, “Or one of these Collects:”: the others the Proper prints for the day, offered beside the first
-  const daMain = main && [pS, o.vigil, pT, pTsun].find(p => p && p.collects.includes(main)), outras = daMain && !daMain.commonUsed && !/SIXTH SUNDAY OF EASTER/.test(daMain.title) ? daMain.collects.filter(x => x !== main && x.alt && x.text).map(x => x.text) : [];
+  const daMain = main && [pS, o.vigil, pT, pTsun].find(p => p && p.collects.includes(main)), outras = cRog.length ? cRog.slice(1).map(x => x.text) : daMain && !daMain.commonUsed && !/SIXTH SUNDAY OF EASTER/.test(daMain.title) ? daMain.collects.filter(x => x !== main && x.alt && x.text).map(x => x.text) : [];
   const PTL = OPT.lang === 'pt';
   if (main) cols.push({ title: cel.label || cel.name, text: main.text, ou: outras, note: pS && pS.commonUsed ? (PTL ? (pS.notPrinted ? 'O Próprio deste dia não vem impresso no livro; do Comum ' : 'Do Comum ') + commonPT(pS.commonUsed) + '.' : (pS.notPrinted ? 'The Proper for this day is not printed in the book; from the Common ' : 'From the Common ') + pS.commonUsed + '.') : (o.noProper ? (PTL ? 'Não há Próprio impresso para esta observância; diz-se a Coleta do tempo.' : 'No Proper is printed for this observance; the Collect of the season is said.') : null) });
   if (pS && !cel.sanct && ct.sanctEntry) {/* octave saints */}

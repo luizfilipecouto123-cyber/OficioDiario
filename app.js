@@ -498,7 +498,8 @@ function dayhero(d) {
   let o = `<section class="frontal${pic ? ' com-pintura' : ''}${firstTime('h' + E.iso(d))}" data-lit="${colourOf(c)}">${pic ? picHTML(pic) : ''}${favBtn(dayKey(c))}${IMG.frontal(d)}${isToday(d) ? '' : `<button class="volta" data-today>${t('Back to today')}</button>`}<div class="data"><b>${d.getUTCDate()}</b><span>${esc(wd)}</span><span>${esc(my)}</span></div><div class="arte" aria-hidden="true"${pic ? ' style="aspect-ratio:1"' : ''}>${pic ? '' : DWArt.season(key, key === 'advento' ? { n: advWeek(d) } : {})}</div><h1 id="dayT">${dayTitle(c, d)}</h1><p class="grau" id="dayG">${dayGrau(c)}</p>`;
   const more = [];
   if (c.cnbb && c.cnbb !== NM(c)) more.push(`<i>CNBB: ${esc(c.cnbb)}</i>`);
-  if (mem) more.push(`${esc(t(mem.rank))}: <b>${esc(NM(mem))}</b>`);
+  if (/Second Sunday of Easter/.test(c.t.name || '') && !c.sanct) more.push(`<i>${LX('Divine Mercy Sunday', 'Domingo da Divina Misericórdia')}</i>`);
+  if (mem) optMems(d).forEach(m => more.push(`${esc(t(m.rank))}: <b>${esc(NM(m))}</b>`));
   if (out) more.push(`${t('Outranked:')} <b>${esc(out)}</b>`);
   if (c.sanct && c.sanct.transferred) more.push(t('Transferred to this day.'));
   if (more.length) o += `<p class="mais">${more.join('<br>')}</p>`;
@@ -1567,7 +1568,7 @@ function T62(d) {
   else if (d < sept) { const N = Math.floor(df(d, hf) / 7) + 1; key = `Epi${N}-${w}`; sun = `Epi${N}-0`; cls = w === 0 ? 2 : 4; }
   else if (d < q1) { const N = Math.floor(df(d, sept) / 7) + 1; key = `Quadp${N}-${w}`; sun = `Quadp${N}-0`; cls = w === 0 ? 2 : key === 'Quadp3-3' ? 1 : N === 3 && w > 3 ? 3 : 4; }
   else if (d < Ez) { const N = Math.floor(df(d, q1) / 7) + 1; key = `Quad${N}-${w}`; sun = `Quad${N}-0`; cls = w === 0 || N === 6 ? 1 : N === 1 && [3, 5, 6].includes(w) ? 2 : 3; }
-  else if (d < trin) { const N = Math.floor(df(d, Ez) / 7); key = `Pasc${N}-${w}`; sun = `Pasc${N}-0`; cls = N === 0 || N === 7 || w === 0 && N === 1 || key === 'Pasc5-4' || key === 'Pasc6-6' ? 1 : w === 0 ? 2 : 4; }
+  else if (d < trin) { const N = Math.floor(df(d, Ez) / 7); key = `Pasc${N}-${w}`; sun = `Pasc${N}-0`; cls = N === 0 || N === 7 || w === 0 && N === 1 || key === 'Pasc5-4' || key === 'Pasc6-6' ? 1 : w === 0 || key === 'Pasc5-3' ? 2 : 4; if (N === 5 && w > 4) sun = 'Pasc5-4'; }
   else {
     const S = Math.floor(df(A1, trin) / 7), N = Math.floor(df(d, trin) / 7) + 1;
     const wk = N <= 23 || N === S ? `Pent${pad(N === S ? 24 : N)}` : `Epi${6 - (S - 1 - N)}`;
@@ -1652,7 +1653,7 @@ const noRank = c => (NOR.find(([re]) => re.test(c)) || [0, 13.4])[1];
 const DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const NOY = {};
 function noYear(Y, NL) {
-  const key = Y + (OPT_REGION()); if (NOY[key]) return NOY[key];
+  const key = Y + OPT_REGION() + E.OPT.ascension; if (NOY[key]) return NOY[key];
   const BR = OPT_REGION() === 'BR', M = {}, D = (m, d) => E.mk(Y, m, d), I = E.iso, A = E.add, wd = x => x.getUTCDay();
   const next = (x, w) => A(x, ((w - wd(x) + 7) % 7) || 7);       // the next weekday w after x
   const set = (x, code, type) => { M[I(x)] = { code, rank: noRank(type || code), type: type || '', mem: [] }; };
@@ -1663,7 +1664,7 @@ function noYear(Y, NL) {
   for (let x = D(1, 1); x < epi; x = A(x, 1)) set(x, wd(x) === 0 ? 'CW02-0Sun' : `CW02-Jan${x.getUTCDate()}`);
   set(epi, 'CW03-Epiphany'); for (let x = A(epi, 1), n = 1; x < bap; x = A(x, 1)) set(x, 'CW03-Day' + n++); set(bap, 'CW04-Baptism');
   fill(ot1, ash, 'OW', 1); fill(ash, Ez, 'LW', 0); fill(Ez, ot2, 'EW', 0);
-  set(A(Ez, 42), 'EW07-Ascension'); set(A(Ez, 49), 'EW08-Pentecost');
+  set(A(Ez, E.OPT.ascension === 'thursday' ? 39 : 42), 'EW07-Ascension'); set(A(Ez, 49), 'EW08-Pentecost');
   const s1 = A(ot2, 6), sl = A(advent, -7); fill(ot2, advent, 'OW', 33 - E.diff(sl, s1) / 7);
   const trin = s1, corpus = BR ? A(trin, 4) : A(trin, 7), sh = A(trin, 12);
   set(trin, 'OW00-Trinity'); set(corpus, 'OW00-CorpusChristi'); set(sh, 'OW00-SacredHeart');
@@ -1793,7 +1794,7 @@ function litCards(d) {
     const box = $('#litcards'); if (!box || state.view !== 'home' || E.iso(state.date) !== E.iso(d)) return;
     const L = isPT() ? 'pt' : 'en', di = E.iso(d), o = [];
     const mart = []; if (x.day) { const first = MTX(x.day.e[0] || {}, L).replace(/<[^>]+>/g, ''); mart.push(devRow(`#/mart/${di}`, 'mart', LX('The Roman Martyrology', 'Martirológio Romano'), esc(first.length > 92 ? first.slice(0, 90).replace(/\s+\S*$/, '') + '…' : first))); }
-    const v = x.mass && x.mass.v, nr = x.no, g = r => r && (r['1'] || r['1.1'] || r['1.101'] || '') && [r['1'] || r['1.1'] || r['1.101'], r['6'] || r['6.1'] || r['6.101']].filter(Boolean).map(noRefLabel).join(' · ');
+    const v = x.mass && x.mass.v, nr = x.no, g = r => r && (r['1'] || r['1.1'] || r['1.101'] || r['1.109'] || '') && [r['1'] || r['1.1'] || r['1.101'] || r['1.109'], r['6'] || r['6.1'] || r['6.101'] || r['6.009']].filter(Boolean).map(noRefLabel).join(' · ');
     // Christmas has four Masses: the card names the Mass during the Day
     const nrr = nr && (nr.masses ? nr.masses[nr.masses.length - 1] : nr.r);
     const lines = [nrr && g(nrr) ? `${LX('Current', 'Atual')}: ${g(nrr)}` : '', v && (v[2] || v[5]) ? `1962: ${[v[2], v[5]].filter(Boolean).map(refDO).join(' · ')}` : ''].filter(Boolean);
@@ -1872,7 +1873,7 @@ function litPage(kind) {
     } else if ((UI.mass || 'no') === 'no' && x.no) {
       const N = x.no, cy = N.cyc ? (/^[ABC]$/.test(N.cyc) ? LX('Year ', 'Ano ') + N.cyc : LX('Weekday Year ', 'Ano ') + N.cyc) : '';
       o += `${PANO('verde', 'eucaristia')}<div class="of">${LX('Mass readings · present Lectionary', 'Leituras da Missa · Lecionário atual')}</div><div class="nm">${sobLink(massPg(N.code, x.NL), esc(noName(N.code, d, x.NL)))}</div><div class="dt">${esc(fmt(d))}${cy ? ' · ' + esc(cy) : ''}</div></div>` + massSeg();
-      const mem = N.day.mem.filter(m => m.type !== 'Commemoration' && !m.used).map(m => sobLink(massPg(m.name, x.NL), esc(noName(m.name, d, x.NL))));
+      const mem = N.day.mem.filter(m => m.type !== 'Commemoration').map(m => sobLink(massPg(m.name, x.NL), esc(noName(m.name, d, x.NL))));
       if (mem.length) body += `<p class="rub">${LX('Memorial', 'Memória') + (mem.length > 1 ? 's' : '') + ': ' + mem.join('; ')}.</p>`;
       body += noBody(N, x.NL) + noSource();
     } else {

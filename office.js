@@ -6,12 +6,13 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 let LANG = 'en', ORDPT = null, NOPP = false, ORD = null, GPOK = true, GPPASS = true, NOALL = false, OCTAVE = false, EASTER = false, INV = false;
 const PAR_RX = /\s*<span class="r">(?:<b>)?\((?:<\/b>)?([^<]*)<\/span>((?:(?!<span class="r">).){0,120}?)<span class="r">(?:<b>)?\)\s*(?:<\/b>)?<\/span>(<b>\.<\/b>|\.)?/g;
 function alleluias(h) {
-  const out = h.replace(PAR_RX, (m, label, inner, dot) => {
+  const out = h.replace(PAR_RX, (m, label, inner, dot, off, all) => {
     const txt = inner.replace(/<[^>]+>/g, '');
     if (!/al+eluia/i.test(txt)) return m;
     const easterOnly = INV || /Eastertide|Tempo Pascal/i.test(label) || /al+eluia,\s*al+eluia/i.test(txt);
-    if (easterOnly) return EASTER ? ' ' + inner + (dot || '') : (dot || '');
-    return NOALL ? (dot || '') : ' ' + inner + (dot || '');
+    const sep = !dot && /[A-Za-zÀ-ÿ]/.test(all[off + m.length] || '') ? ' ' : '';   // “(Alleluia.) The Word”: the space stood inside the bracket
+    if (easterOnly) return EASTER ? ' ' + inner + (dot || '') + sep : (dot || '');
+    return NOALL ? (dot || '') : ' ' + inner + (dot || '') + sep;
   });
   return out === h ? h : out.replace(/\.(\s*<\/b>)?\s*(?:<b>\.<\/b>|\.)(?!\.)/g, (m, b) => '.' + (b ? '</b>' : '')).replace(/\s+<\/b>(<b>\.<\/b>|\.)/g, '</b>$1'); // one full stop where the alleluia is left out
 }
@@ -218,10 +219,11 @@ function refPT(r) {
   if (LANG !== 'pt' || !r) return r;
   return String(r).replace(/\b([1-3]) ([A-Z][a-z]+)\b/g, (m, n, b) => ABPT[b] ? n + ABPT[b] : m)
     .replace(/\b([A-Z][a-z]+)\.?(?= \d)/g, (m, b) => ABPT[b] || m).replace(/^([A-Z][a-z]+)$/, (m, b) => ABPT[b] || m)
-    .replace(/(\d):(\d)/g, '$1,$2').replace(/–/g, '-').replace(/:end\b|-end\b/g, m => m[0] === ':' ? ',fim' : '-fim').replace(/\bend\b/g, 'fim').replace(/ or /g, ' ou ');
+    .replace(/(\d):(\d)/g, '$1,$2').replace(/–/g, '-').replace(/:end\b|-end\b/g, m => m[0] === ':' ? ',fim' : '-fim').replace(/\bend\b/g, 'fim').replace(/ or /g, ' ou ')
+    .replace(/\b([1-3]) (?=[A-Z][a-z])/g, '$1').replace(/(,\d+[a-z]?(?:-\d+[a-z]?)?(?:\.\d+[a-z]?(?:-\d+[a-z]?)?)*)[,;] (?=\d+[a-z]?(?:-\d+[a-z]?)?(?![\d,]*,\d))/g, '$1.');   // At 10,34.42-48
 }
 const VG_PS = n => { n = +n; if (n <= 8 || n >= 148) return String(n); if (n === 9) return '9A(9)'; if (n === 10) return '9B(10)'; if (n <= 113) return `${n - 1}(${n})`; if (n === 114) return '113A(114)'; if (n === 115) return '113B(115)'; if (n === 116) return '114-115(116)'; if (n <= 146) return `${n - 1}(${n})`; return '146-147(147)'; };
-function psPT(s) { if (LANG !== 'pt' || !s) return s; return String(s).replace(/\b(\d{1,3})(?=(:|,|\b))/g, (m, n, after, off, str) => (str[off - 1] === ':' || /:\d+[a-d]?[–-]$/.test(str.slice(0, off))) ? m : VG_PS(n)).replace(/(\))?:(\d)/g, '$1,$2').replace(/–/g, '-').replace(/ or /g, ' ou '); }
+function psPT(s) { if (LANG !== 'pt' || !s) return s; return String(s).replace(/\b(\d{1,3})(?=(:|,|\b))/g, (m, n, after, off, str) => (str[off - 1] === ':' || /:\d+[a-d]?[–-]$/.test(str.slice(0, off))) ? m : VG_PS(n)).replace(/(\))?:(\d)/g, '$1,$2').replace(/–/g, '-').replace(/ or /g, ' ou ').replace(/(\d+)\((\d+)\)-146-147\(147\)/g, '$1-147($2-147)'); }
 
 // Bible book names for the announcement of the Lessons
 const BOOKS = { Gen: 'Genesis', Ex: 'Exodus', Lev: 'Leviticus', Num: 'Numbers', Deut: 'Deuteronomy', Josh: 'Joshua', Judg: 'Judges', Ruth: 'Ruth', 'Sam': 'Samuel', Kings: 'Kings', Chron: 'Chronicles', Ezra: 'Ezra', Neh: 'Nehemiah', Tob: 'Tobit', Jdt: 'Judith', Esth: 'Esther', Mac: 'Maccabees', Job: 'Job', Ps: 'Psalms', Prov: 'Proverbs', Eccles: 'Ecclesiastes', Song: 'the Song of Songs', Wis: 'Wisdom', Sir: 'Ecclesiasticus', Is: 'Isaiah', Jer: 'Jeremiah', Lam: 'Lamentations', Bar: 'Baruch', Ezek: 'Ezekiel', Dan: 'Daniel', Hos: 'Hosea', Joel: 'Joel', Amos: 'Amos', Obad: 'Obadiah', Jon: 'Jonah', Mic: 'Micah', Nah: 'Nahum', Hab: 'Habakkuk', Zeph: 'Zephaniah', Hag: 'Haggai', Zech: 'Zechariah', Mal: 'Malachi', Mt: 'Matthew', Mk: 'Mark', Lk: 'Luke', Jn: 'John', Acts: 'the Acts of the Apostles', Rom: 'Romans', Cor: 'Corinthians', Gal: 'Galatians', Eph: 'Ephesians', Phil: 'Philippians', Col: 'Colossians', Thes: 'Thessalonians', Tim: 'Timothy', Tit: 'Titus', Philem: 'Philemon', Philm: 'Philemon', Heb: 'Hebrews', Jas: 'James', Pet: 'Peter', Jude: 'Jude', Rev: 'Revelation' };
@@ -450,7 +452,7 @@ function foreOffice(p) {
     // seasonal sentence groups: [label regex, block numbers]
     const groups = [[/Advent/, [6, 7, 8]], [/Christmas/, [9, 10]], [/Epiphany/, [11, 12, 13]], [/Pre-Lent|Lent/, [15, 17, 18, 19, 20, 21]], [/Passion/, [22, 23, 25]], [/Easter/, [26, 28, 29, 30]], [/Ascension/, [32, 33]], [/Whitsun/, [35, 37]], [/Trinity Sunday/, [38, 39]]];
     let g = null;
-    if (t.rogation) g = [/R/, [31]]; else if (t.passiontide) g = groups[4]; else if (t.whitsun || /Pentecost/.test(t.name)) g = groups[7]; else if (t.season === 'Easter' && p.date > t.f.asc) g = groups[6]; else if (/Trinity Sunday/.test(t.name)) g = groups[8];
+    if (t.rogation && !t.litMaior) g = [/R/, [31]]; else if (t.passiontide) g = groups[4]; else if (t.whitsun || /Pentecost/.test(t.name)) g = groups[7]; else if (t.season === 'Easter' && (p.date > t.f.asc || /Ascension of the Lord/.test(t.name))) g = groups[6]; else if (/Trinity Sunday/.test(t.name)) g = groups[8];
     else g = groups.find(x => x[0].test(t.season || '')) || null;
     if (p.cel.sanct && p.cel.sanct.prec <= 7) g = [/s/, /MARY|VIRGIN/i.test(p.cel.sanct.title) ? [41, 42, 43, 44] : /APOSTLE/i.test(p.cel.sanct.title) ? [48, 49, 50] : /MARTYR/i.test(p.cel.sanct.title) ? [52, 54, 55] : /ANGEL|MICHAEL/i.test(p.cel.sanct.title) ? [56, 58, 59] : [45, 46, 47]];
     if (!g) g = [/x/, p.office === 'morning' ? [62, 63, 64, 66, 67, 68, 69, 70] : [71, 72, 73, 74, 75, 77]];
@@ -576,7 +578,7 @@ function prayers(off, p, X) {
   // Directory 25 and the Litany's rubric: after the Creed the Litany may replace the Prayers, the General Thanksgiving, and the Conclusion,
   // especially in Advent and Lent and on Rogation Days (and, by Prayer Book custom, on Wednesdays and Fridays at Morning Prayer).
   // It is permitted, not ordered: on those days a rubric points to it, and the choice stands just below (the owner's decision, 25 December 2026)
-  const lit = t.rogation || (off === 'morning' && (t.season === 'Advent' || t.lent || t.passiontide) && (t.w === 3 || t.w === 5));
+  const lit = t.rogation && !(p.firstEvensong && t.litMaior) || (off === 'morning' && (t.season === 'Advent' || t.lent || t.passiontide) && (t.w === 3 || t.w === 5));
   const conv = lit ? `<p class="rub">${LX('By custom the Litany is fitting today. Said here, it takes the place of the Prayers, the General Thanksgiving and the Conclusion.', 'Hoje, por costume, convém a Ladainha. Dita aqui, ela substitui as Orações, a Ação de Graças Geral e a Conclusão.')}${dirN(25)}</p>` : '';
   return conv + VG('litany', 'prayers', [['prayers', 'The Prayers', SEC('The Prayers', 'prayers') + o], ['litany', 'The Litany', SEC('The Litany', 'litany') + litanyHTML(p, true)]], true);
 }
@@ -611,7 +613,7 @@ function evening(p) {
   if (!uma) {
     o += SEC('The Second Lesson', 'lesson2') + lessonHTML(V, 34, p.lessons[1], 'The Second Lesson');
     o += SEC('Canticle', 'canticle2');
-    const w = t.w, pen = t.prelent || t.lent;
+    const w = p.date.getUTCDay(), pen = t.prelent || t.lent;
     const pick = p.firstEvensong && w === 6 ? [114, 115] : w === 0 ? (pen ? [121, 122] : [117, 119]) : ({ 1: [124, 125], 5: [124, 125], 3: [127, 130], 2: [132, 133], 4: [132, 133], 6: [114, 115] })[w];
     const nm = B(V, pick[0]).h.replace(/<[^>]+>/g, '').split('.')[0];
     // Directory 45: when Compline is to be said later, a New Testament Canticle replaces the Nunc dimittis

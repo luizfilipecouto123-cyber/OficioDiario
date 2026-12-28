@@ -56,7 +56,7 @@
     return out;
   }
   // Where the parts of the Psalms are cut: the numbers are those of Coverdale; in the Portuguese (the Vulgate) the same cut falls after another verse. {Psalm: {last verse of the part: last verse there}}
-  const CORTE = { 18: { 20: 21 }, 31: { 6: 5, 20: 18 }, 69: { 22: 21 }, 78: { 8: 7, 18: 17, 30: 29, 40: 39, 73: END }, 89: { 19: 18, 50: END }, 105: { 44: END }, 106: { 46: END }, 139: { 11: 12 } };
+  const CORTE = { 31: { 6: 5, 20: 18 }, 69: { 22: 21 }, 78: { 8: 7, 18: 17, 30: 29, 40: 39, 73: END }, 89: { 19: 18, 50: END, 51: END }, 105: { 44: END }, 106: { 46: END }, 139: { 11: 12 } };
   function psalmHTML(data, ref, lang) {
     const p = parse(ref, 21); if (!p) return '';
     const cut = (n, v) => lang === 'pt' && CORTE[n] && CORTE[n][v] || v;
@@ -65,8 +65,11 @@
     if (!vs.length) return '';
     return '<div class="bibtx bps">' + tt.map(t => `<p class="psv pst">${esc(t)}</p>`).join('') + vs.map(([c, v, t]) => `<p class="psv"><sup>${v}</sup>${esc(t).replace(/ \* /, ' <span class="r">*</span> ')}</p>`).join('') + '</div>';
   }
+  // a verse of the Vulgate that runs on past the end of the Lesson: what follows the last words of the Lesson is not read
+  const RESTO = { '53:15:26': /\s*(?:And whereas he saith|E quando diz):\s*$/ };
   function lessonHTML(data, p) {
     const vs = verses(data, p.spans); if (!vs.length) return '';
+    { const u = vs[vs.length - 1], x = RESTO[p.book + ':' + u[0] + ':' + u[1]]; if (x) u[2] = u[2].replace(x, ''); }
     let o = '', lastC = null;
     for (const [c, v, t] of vs) {
       if (c !== lastC) { if (lastC !== null) o += '</p>'; o += '<p class="lv">'; if (lastC !== null || p.spans.length > 1 && c !== p.spans[0][0]) o += `<span class="chn">${c}</span> `; lastC = c; }
