@@ -17,6 +17,8 @@ window.DWContas = X => {
     setedores: [['The Crown of the Seven Sorrows', 'A Coroa das Sete Dores'], 'terço das dores nossa senhora das dores servite rosary seven sorrows dolours', 'lent/1', 'passion'],
     preciosissimo: [['The Chaplet of the Precious Blood', 'A Coroa do Preciosíssimo Sangue'], 'terço do preciosíssimo sangue precious blood chaplet', null, 'christ'],
     anglicano: [['The Anglican rosary', 'O rosário anglicano'], 'terço anglicano contas anglican beads weeks semanas', 'chaplet/0', 'chaplet'],
+    camaldulense: [['The Crown of the Lord, bead by bead', 'A Coroa do Senhor, conta a conta'], 'camaldulense camáldula são romualdo camaldolese 33 pai-nossos vida de cristo', 'ordens/0', 'christ'],
+    brigidina: [['The Crown of Saint Bridget, bead by bead', 'A Coroa de Santa Brígida, conta a conta'], 'rosário brigidino terço brigidino santa brígida bridgettine brigittine rosary 63 ave-marias', 'ordens/2', 'rosario'],
     walsingham: [['The Walsingham Chaplet, bead by bead', 'O Terço de Walsingham, conta a conta'], 'cinco chagas five wounds nossa senhora de walsingham', 'lent/2', 'lady']
   };
   const CONJ = ['gozosos', 'dolorosos', 'gloriosos', 'luminosos'];   // the parts of the devotion 'rosario', in its order
