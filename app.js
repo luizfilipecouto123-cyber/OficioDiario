@@ -2357,8 +2357,11 @@ function oratHoje() {
     li(LX('Cloth', 'Pano'), nu ? LX('none: only the cross', 'nenhum: só a cruz') : `<i class="lsw k-${k}"></i> ${esc(N)}${T.triduum ? '' : sem ? LX('; no flowers', '; sem flores') : ''}`) +
     li(LX('Office', 'Ofício'), esc(nm), hourHref(E.iso(d), i)) + li(LX('Of the day', 'Do dia'), esc(LX(s[0], s[1])), s[4]) + li(LX('Of the month', 'Do mês'), esc(LX(m[0], m[1])), m[2]) + '</ul></div>';
 }
+// the two measures of the Method of Prayer, kept on the device: the whole path, or the short
+const metModo = () => store.get('metodo', 'inteiro') === 'breve' ? 'breve' : 'inteiro';
+const metSeg = () => segHTML('met', [['breve', LX('Short', 'Breve')], ['inteiro', LX('Whole', 'Inteiro')]], metModo(), `id="metseg" role="group" aria-label="${LX('Measure of the Method', 'Medida do Método')}"`);
 function devBlocks(B) {
-  B = OPR.filtra(B, state.date).flatMap(b => b[0] === 'DE' ? devDe(b[1], b[2]) : [b]);
+  let md = ''; B = OPR.filtra(B, state.date).flatMap(b => b[0] === 'DE' ? devDe(b[1], b[2]) : [b]).filter(b => b[0] === 'MODO' ? (md = b[1], false) : !md || md === metModo()); // the Method: the short way or the whole
   const L = isPT(), br = x => x.replace(/ \/ /g, '<br>'), tx = b => br(L && b[2] ? b[2] : b[1]);
   let o = '', i = 0;
   while (i < B.length) {
@@ -2380,12 +2383,13 @@ function devBlocks(B) {
     if (k === 'HDEV') { o += window.DWOffice.hdev(b[1]); if (b[1] === 'hd-contrition' && state.view === 'dev' && state.dev === 'metodo' && state.devPart === 4) o += window.DWOffice.elos([['#/dev/metodo/2', 'The examination of every night', 'O exame de cada noite']]); continue; }
     if (k === 'PRIV') { o += `<p class="rub priv">${L ? 'Aqui podem inserir-se as devoções privadas.' : 'Here private devotions may be inserted.'}</p>`; continue; }
     if (k === 'COLDAY') { const cd = devCollect(); if (cd) o += `<p class="rub">${L ? 'Pode acrescentar-se a Coleta do dia' : 'The Collect of the Day may be added'} (${esc(cd.title)}):</p><p>${cd.text}</p>`; continue; }
-    if (k === 'MAIS') { // prayers folded under a line (the Method): read from where they stand, without their page's links and note
-      const q = b[3].flatMap(x => x[0] === 'DE' ? devDe(x[1], x[2]).filter(y => y[0] !== 'SMALL' && !(y[0] === 'LINK' && /dev\/metodo/.test(y[1])) && !(y[0] === 'HDEV' && y[1] === 'hd-jmj') && !(y[0] === 'P' && /^Santo Anjo/.test(y[2]))) : [x]);
-      o += `<details class="mais"><summary>${esc(L && b[2] ? b[2] : b[1])}</summary>${devBlocks(q)}</details>`; continue;
-    }
     if (k === 'ORAT') { o += oratHoje(); continue; } // the oratory at home, today: the cloth, the Hour, the devotions of the day and of the month
     if (k === 'TOM') { o += TOM.bloco(state.date); continue; } // the tone of the week of the Byzantine rite (tom.js)
+    if (k === 'MARIAN' && b[1] === 'texto') { // the Anthem itself, in its place on the path: without the Latin, and with the versicle and Collect of its part of the season
+      const m = devMarian(); if (!m) { o += `<p class="rub">${LX('From Maundy Thursday to Easter the Anthem is omitted.', 'Da Quinta-feira Santa à Páscoa omite-se a Antífona.')}</p>`; continue; }
+      const d = state.date, adv = d.getUTCMonth() === 10 || d.getUTCMonth() === 11 && d.getUTCDate() < 24; let on = true;
+      o += devBlocks(devDe('family/5', m).filter(x => x[0] === '!' ? (/^In Advent/.test(x[1]) ? on = adv : /^From First Evensong of Christmas/.test(x[1]) ? on = !adv : 0, false) : on && !/^<i>/.test(x[1]))); continue;
+    }
     if (k === 'MARIAN') { const m = devMarian(); o += m ? LNK('#/dev/family/5', L ? 'Antífona de hoje: ' + m : 'Today’s Anthem: ' + m) : `<p class="rub">${LX('From Maundy Thursday to Easter the Anthem is omitted.', 'Da Quinta-feira Santa à Páscoa omite-se a Antífona.')}</p>`; continue; }
     if (k === '##') o += `<h2 class="sec">${esc(L && b[2] ? b[2] : b[1])}</h2>`;
     else if (k === '###') o += `<h3 class="sub">${esc(L && b[2] ? b[2] : b[1])}</h3>`;
@@ -2481,7 +2485,7 @@ function devPage() {
   let o = `<div class="topbar"><button class="back" data-back>${SV.left} ${esc(bl)}</button><span></span></div>${PANOK(state.dev)}<div class="nm">${esc(DX(v.title))}</div>${v.sub ? `<div class="rk">${esc(DX(v.sub))}</div>` : ''}${serieHTML(pi)}</div>`;
   if (P.length > 1) o += `<div class="devparts" data-cor="${assunto(state.dev)[0]}">${P.map((p, i) => `<button data-dp="${i}" class="${i === pi ? 'on' : ''}">${esc(DX(p.t))}${hoje.includes(i) ? ` <small class="hj">${state.dev === 'copta' ? LX('Now', 'Agora') : t('Today')}</small>` : ''}</button>`).join('')}</div>`;
   o += `<div class="ohctl"><button class="btn sm tocbtn" data-toc>${SV.list} ${t('Contents')}</button><button class="btn sm" data-exp>${SV.share} ${t('Export')}</button></div>`;
-  o += `<p class="tpol">${REG.tempo('d/' + state.dev + '/' + pi)}</p><div class="ctbt">${CON.botao(state.dev, pi)}</div><div class="tomar" id="tomar"></div>${state.dev === 'exame' && pi === 1 ? REG.exameSeg() : ''}`;
+  o += `<p class="tpol">${REG.tempo('d/' + state.dev + '/' + pi)}</p><div class="ctbt">${CON.botao(state.dev, pi)}</div><div class="tomar" id="tomar"></div>${state.dev === 'exame' && pi === 1 ? REG.exameSeg() : ''}${part.b.some(b => b[0] === 'MODO') ? metSeg() : ''}`;
   // the part's title heads the text, unless the text opens with that same heading
   const b0 = part.b[0], opens = b0 && b0[0] === '##' && [b0[1], b0[2]].some(x => x && x.trim().toLowerCase() === String(DX(part.t)).trim().toLowerCase());
   o += `<article class="office" id="officeText">${P.length > 1 && DX(part.t) && !opens ? `<h2 class="sec">${esc(DX(part.t))}</h2>` : ''}${(DEVGP = !/^tenebrae/.test(state.dev), devBlocks(part.b))}</article>` + (state.dev === 'oratorio' ? '' : doneBarHTML());
@@ -2493,6 +2497,7 @@ function devPage() {
   A.querySelectorAll('[data-contas]').forEach(b => b.onclick = () => { location.hash = b.dataset.contas; });
   A.querySelectorAll('#officeText [data-gt]').forEach(b => b.onclick = () => { location.hash = b.dataset.gt; });
   if (state.dev === 'exame') { REG.exameBind(A); thumbs(A); }
+  if (A.querySelector('#metseg')) { A.querySelectorAll('#metseg button').forEach(b => { b.setAttribute('aria-pressed', b.classList.contains('on')); b.onclick = () => { store.set('metodo', b.dataset.v); keepScroll(devPage)(); }; }); thumbs(A); }
   const on = A.querySelector('.devparts .on'); if (on) on.parentElement.scrollLeft = on.offsetLeft - 20;
   setupReading($('#officeText'), DX(v.title));
   doneBar();

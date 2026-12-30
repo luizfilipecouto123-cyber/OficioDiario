@@ -10,7 +10,7 @@ window.DWRegra = X => {
   // ---------- the time a prayer takes: words read slowly, in a low voice (data/tempos.json, by tools/tempos_build.py) ----------
   let T = null; const WPM = 125;
   const load = X.doLoad('tempos.json').then(x => { T = x; document.querySelectorAll('[data-tempo-de]').forEach(z => { z.textContent = dizer(z.dataset.tempoDe); }); }).catch(() => {});
-  const words = k => { const L = T && T[isPT() ? 'pt' : 'en']; return L && L[k] || 0; };
+  const words = k => { const L = T && T[isPT() ? 'pt' : 'en'], b = store.get('metodo', '') === 'breve' && /^d\/metodo\/[012]$/.test(k) ? k + '~' : k; return L && (L[b] || L[k]) || 0; };
   const min = k => { const m = words(k) / WPM; return !m ? 0 : m < 1.5 ? 1 : m < 15 ? Math.round(m) : Math.round(m / 5) * 5; };
   const dizer = k => { const m = min(k); return m ? LX(`about ${m} min`, `cerca de ${m} min`) : ''; };
   // a place for it: filled now, or when the table comes in
