@@ -2380,6 +2380,10 @@ function devBlocks(B) {
     if (k === 'HDEV') { o += window.DWOffice.hdev(b[1]); if (b[1] === 'hd-contrition' && state.view === 'dev' && state.dev === 'metodo' && state.devPart === 4) o += window.DWOffice.elos([['#/dev/metodo/2', 'The examination of every night', 'O exame de cada noite']]); continue; }
     if (k === 'PRIV') { o += `<p class="rub priv">${L ? 'Aqui podem inserir-se as devoções privadas.' : 'Here private devotions may be inserted.'}</p>`; continue; }
     if (k === 'COLDAY') { const cd = devCollect(); if (cd) o += `<p class="rub">${L ? 'Pode acrescentar-se a Coleta do dia' : 'The Collect of the Day may be added'} (${esc(cd.title)}):</p><p>${cd.text}</p>`; continue; }
+    if (k === 'MAIS') { // prayers folded under a line (the Method): read from where they stand, without their page's links and note
+      const q = b[3].flatMap(x => x[0] === 'DE' ? devDe(x[1], x[2]).filter(y => y[0] !== 'SMALL' && !(y[0] === 'LINK' && /dev\/metodo/.test(y[1])) && !(y[0] === 'HDEV' && y[1] === 'hd-jmj') && !(y[0] === 'P' && /^Santo Anjo/.test(y[2]))) : [x]);
+      o += `<details class="mais"><summary>${esc(L && b[2] ? b[2] : b[1])}</summary>${devBlocks(q)}</details>`; continue;
+    }
     if (k === 'ORAT') { o += oratHoje(); continue; } // the oratory at home, today: the cloth, the Hour, the devotions of the day and of the month
     if (k === 'TOM') { o += TOM.bloco(state.date); continue; } // the tone of the week of the Byzantine rite (tom.js)
     if (k === 'MARIAN') { const m = devMarian(); o += m ? LNK('#/dev/family/5', L ? 'Antífona de hoje: ' + m : 'Today’s Anthem: ' + m) : `<p class="rub">${LX('From Maundy Thursday to Easter the Anthem is omitted.', 'Da Quinta-feira Santa à Páscoa omite-se a Antífona.')}</p>`; continue; }
